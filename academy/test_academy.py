@@ -2,7 +2,7 @@ from contextlib import closing
 import sqlite3
 import pytest
 from .data import build
-from .engine import curriculum,exercises,execute,grade,compare,public_curriculum
+from .engine import curriculum,exercises,execute,grade,compare,public_curriculum,GRADE_ROWS
 from .labs import LABS,grade_lab
 
 def test_database_integrity():
@@ -26,7 +26,7 @@ def test_curriculum_structure():
 def test_all_reference_queries(seed):
     with closing(build(seed,1 if seed==42 else 2)) as db:
         for e in exercises().values():
-            result=execute(db,e["solution"])
+            result=execute(db,e["solution"],GRADE_ROWS)
             assert result["rows"],e["id"]
             assert result["columns"]
 
@@ -91,3 +91,10 @@ def test_index_experiment():
     assert result["orders"]==12000
     assert result["before"]["rows"]==result["after"]["rows"]>0
     assert any("idx_orders_customer_date" in p for p in result["after"]["plan"])
+
+def test_grading_cap_accepts_valid_large_reconciliation():
+    with closing(build(117,2)) as db:
+        assert 10000 < len(execute(db,"SELECT order_id FROM orders WHERE status='Completed'",GRADE_ROWS)["rows"]) <= GRADE_ROWS
+    with closing(build()) as db:
+        with pytest.raises(ValueError,match="memory budget"):
+            execute(db,"SELECT replace(hex('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'),'61','abcdefghijklmnop') FROM order_lines LIMIT 10000")

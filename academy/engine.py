@@ -11,6 +11,8 @@ from .data import build, describe, DATA_VERSION
 
 ROOT=Path(__file__).resolve().parent
 MAX_ROWS=10000
+GRADE_ROWS=15000
+MAX_RESULT_BYTES=8_000_000
 MAX_SQL=12000
 MAX_SECONDS=2.5
 SEEDS=(42,117)
@@ -57,7 +59,7 @@ def validate_sql(sql):
         raise ValueError("SQL exceeds the practice editor limit.")
     return sql.strip()
 
-def execute(db,sql):
+def execute(db,sql,max_rows=MAX_ROWS):
     sql=validate_sql(sql)
     limits(db)
     deadline=time.monotonic()+MAX_SECONDS
@@ -68,10 +70,18 @@ def execute(db,sql):
         if cursor.description is None:
             raise ValueError("Return a SELECT result.")
         columns=[c[0] for c in cursor.description]
-        rows=cursor.fetchmany(MAX_ROWS+1)
-        if len(rows)>MAX_ROWS:
-            raise ValueError("Result exceeds 10,000 rows; narrow the query.")
-        return {"columns":columns,"rows":[list(r) for r in rows]}
+        rows=[]
+        result_bytes=0
+        for row in cursor:
+            if len(rows)>=max_rows:
+                raise ValueError(f"Result exceeds {max_rows:,} rows; narrow the query.")
+            result_bytes+=sum(len(v.encode("utf-8")) if isinstance(v,str) else len(v) if isinstance(v,bytes) else 16 for v in row)
+            if result_bytes>MAX_RESULT_BYTES:
+                raise ValueError("Result exceeds the memory budget; select fewer columns or rows.")
+            if any(isinstance(v,bytes) for v in row):
+                raise ValueError("Binary results are not supported by the practice editor.")
+            rows.append(list(row))
+        return {"columns":columns,"rows":rows}
     except sqlite3.Error as exc:
         msg=str(exc)
         if "interrupted" in msg:
@@ -112,7 +122,7 @@ def compare(actual,expected,ordered=False):
 @lru_cache(maxsize=160)
 def expected_result(exercise_id,seed):
     with closing(build(seed,SCALES[seed])) as db:
-        return execute(db,exercises()[exercise_id]["solution"])
+        return execute(db,exercises()[exercise_id]["solution"],GRADE_ROWS)
 
 def grade(exercise_id,sql):
     if exercise_id not in exercises():
@@ -121,7 +131,7 @@ def grade(exercise_id,sql):
     # First use the visible training dataset, then an independent deterministic dataset.
     for i,seed in enumerate(SEEDS):
         with closing(build(seed,SCALES[seed])) as db:
-            actual=execute(db,sql)
+            actual=execute(db,sql,GRADE_ROWS)
         passed,message=compare(actual,expected_result(exercise_id,seed),e["ordered"])
         if not passed:
             return {"passed":False,"message":message if i==0 else "The visible dataset matched, but a second dataset did not. Avoid hard-coded answers and check edge cases.","checked":i+1}

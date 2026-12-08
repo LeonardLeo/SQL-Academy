@@ -12,3 +12,11 @@ python -m academy.app
 ```
 
 Open http://127.0.0.1:8000. Local training only; not a multi-user or publicly hosted service.
+
+## Study resources
+
+- [Full curriculum](CURRICULUM.md)
+- [Independent projects and rubrics](PROJECTS.md)
+- [Database engineering and performance guide](ENGINEERING.md)
+
+Export a larger database with `python -m academy.export training-large.sqlite --seed 117 --scale 5`. The interactive academy uses its standard dataset; graded queries are also checked on a separately generated dataset with twice as many orders. For the measured index experiment, run `python -m academy.performance --scale 5 --seed 42`.
