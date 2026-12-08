@@ -46,6 +46,8 @@ def run():
             page.locator('[data-table="order_lines"]').click()
             page.locator("#sample").click()
             expect(page.locator("#results")).to_contain_text("10 rows")
+            expect(page.locator("#content")).to_contain_text("product_id")
+            assert page.locator(".schema-results").count()==1
             page.screenshot(path=str(ROOT/f"{label}-database.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-mode="projects"]').click()
             expect(page.locator("#content")).to_contain_text("Customer lifecycle")

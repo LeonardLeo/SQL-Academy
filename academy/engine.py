@@ -14,6 +14,7 @@ MAX_ROWS=10000
 MAX_SQL=12000
 MAX_SECONDS=2.5
 SEEDS=(42,117)
+SCALES={42:1,117:2}
 
 @lru_cache(maxsize=1)
 def curriculum():
@@ -110,7 +111,7 @@ def compare(actual,expected,ordered=False):
 
 @lru_cache(maxsize=160)
 def expected_result(exercise_id,seed):
-    with closing(build(seed)) as db:
+    with closing(build(seed,SCALES[seed])) as db:
         return execute(db,exercises()[exercise_id]["solution"])
 
 def grade(exercise_id,sql):
@@ -119,7 +120,7 @@ def grade(exercise_id,sql):
     e=exercises()[exercise_id]
     # First use the visible training dataset, then an independent deterministic dataset.
     for i,seed in enumerate(SEEDS):
-        with closing(build(seed)) as db:
+        with closing(build(seed,SCALES[seed])) as db:
             actual=execute(db,sql)
         passed,message=compare(actual,expected_result(exercise_id,seed),e["ordered"])
         if not passed:

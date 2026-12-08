@@ -24,7 +24,7 @@ def test_curriculum_structure():
 
 @pytest.mark.parametrize("seed",[42,117])
 def test_all_reference_queries(seed):
-    with closing(build(seed)) as db:
+    with closing(build(seed,1 if seed==42 else 2)) as db:
         for e in exercises().values():
             result=execute(db,e["solution"])
             assert result["rows"],e["id"]
@@ -32,6 +32,7 @@ def test_all_reference_queries(seed):
 
 def test_equivalent_query_and_hardcoded_answer():
     assert grade("B3-1","SELECT COUNT(customer_id) FROM customers")["passed"]
+    assert not grade("B3-1","SELECT 1200")["passed"]
     assert grade("B1-6","SELECT DISTINCT channel FROM orders ORDER BY channel")["passed"]
     assert not grade("B1-1","SELECT product_id,name,list_price_cents FROM products WHERE product_id=1")["passed"]
     with closing(build(42)) as db:
@@ -78,3 +79,15 @@ def test_export_large_and_preserve_existing(tmp_path):
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
     with pytest.raises(ValueError):export(file)
+
+def test_schema_references_are_explicit():
+    from .engine import schema_info
+    assert all(f["target"] for t in schema_info() for f in t["foreign_keys"])
+
+def test_index_experiment():
+    from .performance import measure
+    result=measure(2,117)
+    assert result["equal_results"]
+    assert result["orders"]==12000
+    assert result["before"]["rows"]==result["after"]["rows"]>0
+    assert any("idx_orders_customer_date" in p for p in result["after"]["plan"])

@@ -80,6 +80,9 @@ def describe(db):
     tables=[]
     for name,kind in db.execute("SELECT name,type FROM sqlite_schema WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type,name"):
         cols=[{"name":r[1],"type":r[2] or "derived","nullable":not bool(r[3] or r[5]),"pk":r[5]} for r in db.execute(f"PRAGMA table_info({name})")]
-        fk=[{"column":r[3],"table":r[2],"target":r[4]} for r in db.execute(f"PRAGMA foreign_key_list({name})")]
+        fk=[]
+        for r in db.execute(f"PRAGMA foreign_key_list({name})"):
+            target=r[4] or next(c[1] for c in db.execute(f"PRAGMA table_info({r[2]})") if c[5]==r[1]+1)
+            fk.append({"column":r[3],"table":r[2],"target":target})
         tables.append({"name":name,"kind":kind,"rows":db.execute(f"SELECT count(*) FROM {name}").fetchone()[0],"columns":cols,"foreign_keys":fk})
     return tables

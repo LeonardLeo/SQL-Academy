@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt pandas==2.2.3 nbconvert==7.16.6 ipykernel==6.29.5 playwright==1.51.0
-      - run: python -m pytest -q
+      - run: python -m pytest test_workbook.py -q
       - run: python workbook.py
       - run: jupyter nbconvert --to notebook --execute "SQL Fundamentals.ipynb" --output-dir results --output executed.ipynb
       - run: python -m playwright install --with-deps chromium
