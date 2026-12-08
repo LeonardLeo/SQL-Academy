@@ -23,9 +23,9 @@ Write a SQL query that supplies the data for a requested chart. The application 
 | Second database: category order | 5 |
 | **Total** | **100** |
 
-Category and value marks are proportional to matches. Extra and missing rows reduce those marks. Values are compared against their category, not just against an unrelated list of numbers. Column aliases may differ. The numeric comparison uses the same six-decimal normalisation as ordinary assessment. A perfect score requires an exact ordered match on both datasets. The second database reduces the usefulness of hard-coded answers but cannot prove a query is correct for all data. Some catalogue counts are unchanged between seeds.
+Category and value marks are proportional to matches. Extra and missing rows reduce those marks. Values are compared against their category, not just against an unrelated list of numbers. Column aliases may differ. The numeric comparison uses the same six-decimal normalisation as ordinary assessment. A perfect score requires an exact ordered match on both datasets. All 20 reference charts differ between the two assessment datasets. A hard-coded copy of the visible chart therefore cannot earn full marks. These checks still cannot prove a query is correct for all possible data.
 
-Scores are for local practice. They are not tamper-resistant examination records. The answer checker is read-only and limits each chart to 100 rows. Use the other practice workspace for larger result sets. Chart Studio does not execute PostgreSQL or SQL Server queries.
+Scores are for local practice. They are not tamper-resistant examination records. The answer checker accepts read-only queries with up to 100 rows. Charts display up to 60 rows with finite numeric values. Results that cannot be plotted are returned as a table. Use the other practice workspace for larger result sets. Chart Studio does not execute PostgreSQL or SQL Server queries.
 
 ## Challenges
 
@@ -45,11 +45,11 @@ Plot the number of customers who joined in each calendar year. Return the four-c
 
 **Output:** Year, Customers.
 
-### V-B3: Catalogue by category
+### V-B3: Higher-priced products by category
 
 **Level:** Beginner
 
-Show the number of products in each category. Return category ID and product count in ascending category ID order.
+Show how many products in each category have a list price of at least 15,000 cents. Return category ID and product count in ascending category ID order.
 
 **Output:** Category ID, Products.
 

@@ -30,15 +30,15 @@
   {
     "id": "V-B3",
     "level": "Beginner",
-    "title": "Catalogue by category",
-    "prompt": "Show the number of products in each category. Return category ID and product count in ascending category ID order.",
+    "title": "Higher-priced products by category",
+    "prompt": "Show how many products in each category have a list price of at least 15,000 cents. Return category ID and product count in ascending category ID order.",
     "kind": "bar",
     "columns": [
       "Category ID",
       "Products"
     ],
-    "solution": "SELECT category_id,COUNT(*) FROM products GROUP BY category_id ORDER BY category_id",
-    "hint": "Use the products table. No sales join is needed.",
+    "solution": "SELECT category_id,COUNT(*) FROM products WHERE list_price_cents>=15000 GROUP BY category_id ORDER BY category_id",
+    "hint": "Filter prices before grouping by category.",
     "ordered": true
   },
   {

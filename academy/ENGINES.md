@@ -6,7 +6,7 @@ The web academy uses SQLite. The native track runs against real PostgreSQL 16 an
 
 Use Docker Desktop or Docker Engine with Compose. SQL Server's Linux container requires a supported x86-64 host and sufficient memory. Review the Microsoft licence before setting ACCEPT_SQLSERVER_EULA=Y. See [Microsoft's Docker documentation](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker) and [PostgreSQL transaction documentation](https://www.postgresql.org/docs/current/sql-set-transaction.html).
 
-Copy `.env.engines.example` to `.env` in the repository root and choose three unique passwords; never commit the resulting file. Set ACCEPT_SQLSERVER_EULA=Y only if you accept the terms. The Docker services bind only to localhost. Do not expose these developer instances or use production credentials.
+Copy `.env.engines.example` to `.env` in the repository root and choose three unique passwords. Never commit the resulting file. Set ACCEPT_SQLSERVER_EULA=Y only if you accept the terms. The Docker services bind only to localhost. Do not expose these developer instances or use production credentials.
 
 ```bash
 python -m pip install -r academy/requirements-engines.txt
@@ -44,17 +44,19 @@ python -m academy.engines practice postgres --file answer.sql --exercise B-X1
 python -m academy.engines practice sqlserver --file answer.sql --exercise B-X1
 ```
 
-The CLI compares the supplied query with the SQLite reference on the matching seed and scale, prints feedback and displays up to 100 result rows. Native exercises are a separate, focused portability track; the 200 SQLite exercises are not all automatically translated. Provision with --seed and --scale and pass the same values to verification and practice if you use a different dataset.
+The CLI compares the supplied query with the SQLite reference on the matching seed and scale, prints feedback and displays up to 100 result rows. The native exercises form a separate track. The 200 SQLite exercises have not all been translated. Provision with --seed and --scale and pass the same values to verification and practice if you use a different dataset.
 
-For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back; the function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. The 40 assessed SQLite labs have not been ported in full to either native engine.
+For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back. The function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. The 40 assessed SQLite labs have not been ported in full to either native engine.
 
 ## Twenty native cross-engine challenges
 
-### B-X1 · Beginner: Top five expensive products
+### B-X1: Top five expensive products
+
+**Level:** Beginner
 
 Return five product IDs and prices, descending by price and ascending ID for ties.
 
-**Dialect concept:** LIMIT versus TOP.
+**What to notice:** LIMIT versus TOP.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -70,11 +72,13 @@ SELECT TOP (5) product_id,list_price_cents FROM products ORDER BY list_price_cen
 ```
 </details>
 
-### B-X2 · Beginner: Text length
+### B-X2: Text length
+
+**Level:** Beginner
 
 Return supplier IDs and character length of supplier names.
 
-**Dialect concept:** LENGTH versus LEN (trailing-space behaviour differs).
+**What to notice:** LENGTH versus LEN (trailing-space behaviour differs).
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -90,11 +94,13 @@ SELECT supplier_id,LEN(name) FROM suppliers
 ```
 </details>
 
-### B-X3 · Beginner: Customer labels
+### B-X3: Customer labels
 
-Return customer IDs 1–20 and name joined to segment with ' / '.
+**Level:** Beginner
 
-**Dialect concept:** Concatenation operator versus CONCAT.
+Return customer IDs 1 to 20 and name joined to segment with ' / '.
+
+**What to notice:** Concatenation operator versus CONCAT.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -110,11 +116,13 @@ SELECT customer_id,CONCAT(name,' / ',segment) FROM customers WHERE customer_id<=
 ```
 </details>
 
-### B-X4 · Beginner: Orders in January
+### B-X4: Orders in January
+
+**Level:** Beginner
 
 Return number of orders in January 2025.
 
-**Dialect concept:** Portable half-open date filters.
+**What to notice:** Portable half-open date filters.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -130,11 +138,13 @@ SELECT COUNT(*) FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-
 ```
 </details>
 
-### B-X5 · Beginner: Null-aware counts
+### B-X5: Null-aware counts
+
+**Level:** Beginner
 
 Return total, region-known and region-unknown customer counts.
 
-**Dialect concept:** COUNT ignores NULL only when given a column.
+**What to notice:** COUNT ignores NULL only when given a column.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -150,11 +160,13 @@ SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers
 ```
 </details>
 
-### I-X1 · Intermediate: Product categories
+### I-X1: Product categories
+
+**Level:** Intermediate
 
 Return product ID, product name and category name.
 
-**Dialect concept:** Explicit ON is portable; T-SQL has no USING.
+**What to notice:** Explicit ON is portable. T-SQL has no USING.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -170,11 +182,13 @@ SELECT p.product_id,p.name,c.name FROM products p JOIN categories c ON p.categor
 ```
 </details>
 
-### I-X2 · Intermediate: Unsold products
+### I-X2: Unsold products
+
+**Level:** Intermediate
 
 Return product IDs absent from order lines.
 
-**Dialect concept:** Correlated NOT EXISTS.
+**What to notice:** Correlated NOT EXISTS.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -190,11 +204,13 @@ SELECT p.product_id FROM products p WHERE NOT EXISTS(SELECT 1 FROM order_lines l
 ```
 </details>
 
-### I-X3 · Intermediate: Customer order counts
+### I-X3: Customer order counts
+
+**Level:** Intermediate
 
 Return customer ID and number of orders including zero-order customers.
 
-**Dialect concept:** LEFT JOIN and NULL-aware counts.
+**What to notice:** LEFT JOIN and NULL-aware counts.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -210,11 +226,13 @@ SELECT c.customer_id,COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.
 ```
 </details>
 
-### I-X4 · Intermediate: Average catalogue price
+### I-X4: Average catalogue price
+
+**Level:** Intermediate
 
 Return category ID and average price rounded to two decimal places.
 
-**Dialect concept:** Cast before AVG in SQL Server to avoid integer averaging.
+**What to notice:** Cast before AVG in SQL Server to avoid integer averaging.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -230,11 +248,13 @@ SELECT category_id,ROUND(AVG(CAST(list_price_cents AS DECIMAL(28,6))),2) FROM pr
 ```
 </details>
 
-### I-X5 · Intermediate: Order/ticket overlap
+### I-X5: Order/ticket overlap
+
+**Level:** Intermediate
 
 Return IDs of customers appearing in both orders and support tickets.
 
-**Dialect concept:** INTERSECT is portable.
+**What to notice:** INTERSECT is portable.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -250,11 +270,13 @@ SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM support_tickets
 ```
 </details>
 
-### A-X1 · Advanced: Top product in each category
+### A-X1: Top product in each category
 
-Return category ID and highest-priced product ID; tie by smallest product ID.
+**Level:** Advanced
 
-**Dialect concept:** Portable ROW_NUMBER.
+Return category ID and highest-priced product ID. Tie by smallest product ID.
+
+**What to notice:** Portable ROW_NUMBER.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -270,11 +292,13 @@ WITH t AS (SELECT category_id,product_id,ROW_NUMBER() OVER(PARTITION BY category
 ```
 </details>
 
-### A-X2 · Advanced: Next reference price date
+### A-X2: Next reference price date
+
+**Level:** Advanced
 
 Return product ID, effective date and following effective date.
 
-**Dialect concept:** Portable LEAD; typed dates normalised for comparison.
+**What to notice:** Portable LEAD. Typed dates normalised for comparison.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -290,11 +314,13 @@ SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id O
 ```
 </details>
 
-### A-X3 · Advanced: Ticket duration
+### A-X3: Ticket duration
+
+**Level:** Advanced
 
 Return average closed-ticket duration in days rounded to two decimals.
 
-**Dialect concept:** Date subtraction versus DATEDIFF.
+**What to notice:** Date subtraction versus DATEDIFF.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -310,11 +336,13 @@ SELECT ROUND(AVG(CAST(DATEDIFF(day,opened_on,closed_on) AS DECIMAL(28,6))),2) FR
 ```
 </details>
 
-### A-X4 · Advanced: Monthly orders
+### A-X4: Monthly orders
+
+**Level:** Advanced
 
 Return order month YYYY-MM and order count.
 
-**Dialect concept:** TO_CHAR versus CONVERT.
+**What to notice:** TO_CHAR versus CONVERT.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -330,11 +358,13 @@ SELECT CONVERT(char(7),ordered_on,120),COUNT(*) FROM orders GROUP BY CONVERT(cha
 ```
 </details>
 
-### A-X5 · Advanced: Settlement by order
+### A-X5: Settlement by order
+
+**Level:** Advanced
 
 Return completed order IDs with revenue and settled payment total.
 
-**Dialect concept:** Aggregate independently before joining.
+**What to notice:** Aggregate independently before joining.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -350,11 +380,13 @@ WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Se
 ```
 </details>
 
-### M-X1 · Mastery: Hierarchy depth
+### M-X1: Hierarchy depth
+
+**Level:** Mastery
 
 Return employee ID and reporting depth from director.
 
-**Dialect concept:** WITH RECURSIVE versus T-SQL recursive CTE.
+**What to notice:** WITH RECURSIVE versus T-SQL recursive CTE.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -370,11 +402,13 @@ WITH t(employee_id,depth) AS (SELECT employee_id,0 FROM employees WHERE manager_
 ```
 </details>
 
-### M-X2 · Mastery: Median order value
+### M-X2: Median order value
+
+**Level:** Mastery
 
 Return median completed order value in cents.
 
-**Dialect concept:** Exact integer middle positions, decimal average.
+**What to notice:** Exact integer middle positions, decimal average.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -390,11 +424,13 @@ WITH t AS (SELECT net_cents,ROW_NUMBER() OVER(ORDER BY net_cents,order_id) rn,CO
 ```
 </details>
 
-### M-X3 · Mastery: As-of reference prices
+### M-X3: As-of reference prices
 
-For lines 1–100 return line ID and latest reference price at or before order date.
+**Level:** Mastery
 
-**Dialect concept:** Correlated top-one temporal lookup.
+For lines 1 to 100 return line ID and latest reference price at or before order date.
+
+**What to notice:** Correlated top-one temporal lookup.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -410,11 +446,13 @@ SELECT l.line_id,(SELECT TOP (1) h.price_cents FROM price_history h WHERE h.prod
 ```
 </details>
 
-### M-X4 · Mastery: Revenue after returns
+### M-X4: Revenue after returns
+
+**Level:** Mastery
 
 Return completed revenue, returned value at original discounted price and revenue after returns.
 
-**Dialect concept:** Independent facts and quoted reserved identifier.
+**What to notice:** Independent facts and quoted reserved identifier.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -430,11 +468,13 @@ WITH s AS (SELECT SUM(net_cents) revenue FROM order_values WHERE status='Complet
 ```
 </details>
 
-### M-X5 · Mastery: Campaign window
+### M-X5: Campaign window
+
+**Level:** Mastery
 
 Return campaign ID and contacted customers with completed purchases between contact date and day 30 inclusive.
 
-**Dialect concept:** DATEADD versus date + integer; aggregate the flag in a separate stage.
+**What to notice:** DATEADD versus date + integer. Aggregate the flag in a separate stage.
 
 <details><summary>PostgreSQL reference</summary>
 
@@ -456,6 +496,6 @@ WITH t AS (SELECT cc.campaign_id,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o
 docker compose -f compose.engines.yml --profile postgres --profile sqlserver down
 ```
 
-Data volumes remain. Removing volumes with `down -v` deletes the dedicated local training databases; only do so when you intend to discard that data.
+Data volumes remain. Removing volumes with `down -v` deletes the dedicated local training databases. Only do so when you intend to discard that data.
 
 The setup uses pinned major engine versions rather than claiming identical behaviour across every release. SQL Server Developer edition is for development and testing, not production.

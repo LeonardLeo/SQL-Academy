@@ -19,6 +19,7 @@ def test_visual_references(task_id):
         assert chart_data(r,spec)
         assert len({row[0] for row in r["rows"]})==len(r["rows"])
     assert grade(task_id,spec["solution"])["score"]==100
+    assert expected(task_id,SEEDS[0])["rows"]!=expected(task_id,SEEDS[1])["rows"],task_id
 
 def test_partial_credit_and_second_dataset():
     ref=target("V-B1")

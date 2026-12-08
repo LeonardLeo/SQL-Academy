@@ -108,7 +108,6 @@ def run():
             expect(page.locator("#studio-attempted")).to_have_text("1/20")
             expect(page.locator("#studio-perfect")).to_have_text("1/20")
             page.evaluate("window.scrollTo(0,0)")
-            page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-studio.jpg"),type="jpeg",quality=85,full_page=True)
             page.select_option("#visual-level","Advanced")
             page.locator('[data-visual="V-A2"]').click()
@@ -123,6 +122,16 @@ def run():
             expect(page.locator("#studio-perfect")).to_have_text("1/20")
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-funnel.jpg"),type="jpeg",quality=85,full_page=True)
+            # Render every chart family with real query output from the target endpoint.
+            for level,challenge in (("Intermediate","V-I1"),("Intermediate","V-I2"),("Intermediate","V-I3"),("Intermediate","V-I4"),("Advanced","V-A1"),("Advanced","V-A4")):
+                page.select_option("#visual-level",level)
+                page.locator(f'[data-visual="{challenge}"]').click()
+                expect(page.locator("#visual-target svg")).to_be_visible(timeout=15000)
+                assert not page.locator("#visual-target svg").evaluate("(svg) => /NaN|Infinity/.test(svg.innerHTML)")
+                if challenge in ("V-A1","V-A4"):
+                    page.evaluate("window.scrollTo(0,0)")
+                    suffix="trend" if challenge=="V-A1" else "scatter"
+                    page.screenshot(path=str(ROOT/f"{label}-{suffix}.jpg"),type="jpeg",quality=85,full_page=True)
             page.locator('[data-module="M3"]').click()
             expect(page.locator("#content h2")).to_have_text("Complex analytical patterns")
             page.locator('[data-exercise="M3-6"]').click()
