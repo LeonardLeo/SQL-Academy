@@ -2,7 +2,7 @@
 
 Ocean Blue Sentries is a fictional retail business with sales, inventory, payments, suppliers, support tickets and website activity. The academy uses its database to teach SQL from basic queries to more demanding analytical and database engineering problems.
 
-[View the redesigned academy on desktop and mobile (browser screenshots)](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672322#artifacts)
+![Course overview](docs/academy/desktop-overview.jpg)
 
 ## Get started
 
@@ -29,7 +29,11 @@ The Course screen shows all four levels and your progress. Continue with the nex
 
 The editor highlights SQL and suggests keywords, table names and columns as you type. Press Ctrl+Space for suggestions or Tab to accept one. The practice workspace also lists the columns, types and keys of each table without leaving the editor. Your drafts and completed exercises are stored in your browser.
 
+![SQL practice and database reference](docs/academy/desktop-practice.jpg)
+
 ## Chart Studio
+
+![Chart Studio assessment](docs/academy/desktop-studio.jpg)
 
 Given a business question and a chart description, write the SQL that should produce its data. Run your query to draw your own chart and compare it with the target. The target can be hidden if you prefer to work from the brief alone.
 
@@ -40,6 +44,8 @@ There are 20 chart challenges, five at each level. They cover bars, grouped and 
 [Read the Chart Studio guide](academy/CHART-STUDIO.md) for the marking rules and task list.
 
 ## The training database
+
+![Interactive database relationship explorer](docs/academy/desktop-database.jpg)
 
 The standard dataset has 117,854 records in 24 tables, plus two views. It covers a fictional retail business during 2023 to 2025.
 
@@ -74,6 +80,20 @@ The writable labs let you practise inserts, updates, schema changes, transaction
 The [native engine guide](academy/ENGINES.md) explains how to start PostgreSQL 16 and SQL Server 2022 Developer with Docker. Both load the same training tables with typed dates and constraints. There are 20 additional cross-engine questions with a command-line answer checker and a native transaction exercise.
 
 The browser editor, Chart Studio and the 40 assessed labs run on SQLite. The native track is separate. The full course has not been ported to PostgreSQL and SQL Server.
+
+<details>
+<summary>Explore the other workspaces</summary>
+
+![Learning workspace](docs/academy/desktop-learn.jpg)
+![Writable labs](docs/academy/desktop-lab.jpg)
+![Independent projects](docs/academy/desktop-projects.jpg)
+![Native database engines](docs/academy/desktop-engines.jpg)
+
+[Mobile course](docs/academy/mobile-overview.jpg) | [Mobile learning](docs/academy/mobile-learn.jpg) | [Mobile practice](docs/academy/mobile-practice.jpg) | [Mobile Chart Studio](docs/academy/mobile-studio.jpg)
+
+[Funnel](docs/academy/desktop-funnel.jpg) | [Trend](docs/academy/desktop-trend.jpg) | [Scatter](docs/academy/desktop-scatter.jpg)
+
+</details>
 
 ## Original notebooks and workbook
 
