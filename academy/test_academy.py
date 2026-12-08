@@ -1,0 +1,70 @@
+from contextlib import closing
+import sqlite3
+import pytest
+from .data import build
+from .engine import curriculum,exercises,execute,grade,compare,public_curriculum
+from .labs import LABS,grade_lab
+
+def test_database_integrity():
+    with closing(build()) as db:
+        assert not db.execute("PRAGMA foreign_key_check").fetchall()
+        assert db.execute("SELECT COUNT(*) FROM customers").fetchone()[0]==1200
+        assert db.execute("SELECT COUNT(*) FROM orders").fetchone()[0]==6000
+        assert db.execute("SELECT COUNT(*) FROM products").fetchone()[0]==80
+        assert db.execute("SELECT COUNT(*) FROM order_lines").fetchone()[0]>12000
+        assert db.execute("SELECT COUNT(*) FROM returns r JOIN order_lines l USING(line_id) WHERE r.quantity>l.quantity").fetchone()[0]==0
+        assert db.execute("SELECT COUNT(*) FROM orders o JOIN customers c USING(customer_id) WHERE o.ordered_on<c.joined_on").fetchone()[0]==0
+        assert db.execute("SELECT COUNT(*) FROM order_values WHERE status='Completed'").fetchone()[0]>5000
+
+def test_curriculum_structure():
+    assert len(curriculum())==12
+    assert len(exercises())==72
+    assert {m["level"] for m in curriculum()}=={"Beginner","Intermediate","Advanced","Mastery"}
+    assert all("solution" not in e for m in public_curriculum() for e in m["exercises"])
+
+@pytest.mark.parametrize("seed",[42,117])
+def test_all_reference_queries(seed):
+    with closing(build(seed)) as db:
+        for e in exercises().values():
+            result=execute(db,e["solution"])
+            assert result["rows"],e["id"]
+            assert result["columns"]
+
+def test_equivalent_query_and_hardcoded_answer():
+    assert grade("B3-1","SELECT COUNT(customer_id) FROM customers")["passed"]
+    assert grade("B1-6","SELECT DISTINCT channel FROM orders ORDER BY channel")["passed"]
+    assert not grade("B1-1","SELECT product_id,name,list_price_cents FROM products WHERE product_id=1")["passed"]
+    with closing(build(42)) as db:
+        value=execute(db,"SELECT SUM(stock) FROM inventory")["rows"][0][0]
+    assert not grade("B3-2",f"SELECT {value}")["passed"]
+
+def test_readonly_and_limits():
+    with closing(build()) as db:
+        for sql in ["DELETE FROM products","ATTACH DATABASE ':memory:' AS x","PRAGMA writable_schema=ON","SELECT load_extension('x')","SELECT * FROM sqlite_schema","SELECT 1; SELECT 2","SELECT randomblob(1000000)"]:
+            with pytest.raises(ValueError):execute(db,sql)
+        with pytest.raises(ValueError,match="10,000"):execute(db,"SELECT * FROM order_lines")
+        assert execute(db,"SELECT COUNT(*) FROM products")["rows"]==[[80]]
+
+def test_multiset_and_order():
+    a={"columns":["a"],"rows":[[1],[1],[2]]}
+    b={"columns":["b"],"rows":[[2],[1],[1]]}
+    assert compare(a,b)[0]
+    assert not compare(a,b,True)[0]
+    assert not compare(a,{"columns":["x"],"rows":[[1],[2],[2]]})[0]
+
+@pytest.mark.parametrize("lab",LABS,ids=[l["id"] for l in LABS])
+def test_labs(lab):
+    assert grade_lab(lab["id"],lab["solution"])["passed"]
+    assert not grade_lab(lab["id"],"SELECT 1")["passed"] if lab["id"] in ("L1","L2","L3","L4","L6","L7","L8") else True
+
+def test_lab_security():
+    with pytest.raises(ValueError):grade_lab("L1","ATTACH DATABASE ':memory:' AS x")
+    assert grade_lab("L1",LABS[0]["solution"])["passed"]
+
+def test_api():
+    from .app import app
+    client=app.test_client()
+    assert client.get("/api/course").status_code==200
+    assert client.post("/api/practice",json={"action":"run","sql":"SELECT 1"},headers={"Origin":"https://other.example"}).status_code==403
+    assert client.post("/api/practice",json={"action":"run","sql":"SELECT 1"}).get_json()["rows"]==[[1]]
+    assert client.post("/api/practice",json={"action":"run","sql":"DROP TABLE products"}).status_code==400
