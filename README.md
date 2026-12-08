@@ -1,54 +1,72 @@
 # SQL Academy
 
-Learn SQL through the operations of Ocean Blue Sentries, a fictional retail business. Start with reading tables and filtering records, then work towards multi-table analytics, database engineering, window functions, temporal queries, cohorts, financial reconciliation and query optimisation.
+Ocean Blue Sentries is a fictional retail business with sales, inventory, payments, suppliers, support tickets and website activity. The academy uses its database to teach SQL from basic queries to more demanding analytical and database engineering problems.
 
-![SQL Academy learning workspace](docs/academy/desktop-learn.jpg)
+![Learning workspace](docs/academy/desktop-learn.jpg)
 
-## Start learning
+## Get started
+
+Install Python 3.11 or later, then run these commands from the repository folder.
 
 ```bash
 python -m pip install -r academy/requirements.txt
 python -m academy.app
 ```
 
-Open **http://127.0.0.1:8000**. The browser academy runs locally with Python 3.11+ and SQLite. No external database server or account is needed for the main learning path.
+Open http://127.0.0.1:8000 in your browser. You do not need a database server for the SQLite lessons.
 
-| Level | Modules | Assessed queries | Writable labs | Projects |
-| --- | ---: | ---: | ---: | ---: |
-| Beginner | 7 | 50 | 10 | 5 |
-| Intermediate | 7 | 50 | 10 | 5 |
-| Advanced | 7 | 50 | 10 | 5 |
-| Mastery | 7 | 50 | 10 | 5 |
-| **Total** | **28** | **200** | **40** | **20** |
+## What you can learn
 
-Every module explains the concept in simple language, connects it to earlier and later techniques, and provides prerequisites, detailed teaching notes, a worked database example, a miniature example with expected results, common pitfalls, dialect notes, exercises, hints and solutions.
+| Level | Lessons | Query exercises | Writable labs | Projects | Chart challenges |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Beginner | 7 | 50 | 10 | 5 | 5 |
+| Intermediate | 7 | 50 | 10 | 5 | 5 |
+| Advanced | 7 | 50 | 10 | 5 | 5 |
+| Mastery | 7 | 50 | 10 | 5 | 5 |
+| **Total** | **28** | **200** | **40** | **20** | **20** |
 
-The [complete curriculum](academy/CURRICULUM.md), [project briefs and assessment rubrics](academy/PROJECTS.md) and [database engineering guide](academy/ENGINEERING.md) are also available as text.
+Start with the [lessons](academy/CURRICULUM.md) and work through the exercises. Each lesson explains the idea in plain language, shows how it connects to previous lessons and includes examples with expected results. You can run your own queries, inspect the database and ask for hints.
 
-## Practise interactively
+![SQL practice workspace](docs/academy/desktop-practice.jpg)
 
-![SQL editor, feedback and query results](docs/academy/desktop-practice.jpg)
+The editor highlights SQL and suggests keywords, table names and columns as you type. Press Ctrl+Space for suggestions or Tab to accept one. Your drafts and completed exercises are stored in your browser.
 
-Write queries in the local SQL editor, run them and check your answer. Syntax highlighting distinguishes keywords, functions, relations, numbers, comments and strings. Autocomplete suggests keywords, tables and columns; it also recognises simple table aliases. Use Ctrl+Space for suggestions and Tab to accept them. Progress, drafts and solution-assisted completions are saved in the current browser.
+## Chart Studio
 
-The assessed query exercises compare values, duplicates, column order and explicit sorting requirements on two independently generated datasets of different sizes. Equivalent SQL is accepted. Results are bounded; up to 100 rows are shown in the preview. Passing the supplied cases is not proof that a query is correct for every possible input.
+![Chart Studio assessment](docs/academy/desktop-studio.jpg)
+
+Given a business question and a chart description, write the SQL that should produce its data. Run your query to draw your own chart and compare it with the target. The target can be hidden if you prefer to work from the brief alone.
+
+Submit your query for a mark out of 100. The assessment checks the requested columns, categories, numeric values and display order using two databases generated with different seeds and sizes. Correct values receive partial credit even when the full answer is wrong. A new attempt does not erase your previous marks. Opening the reference answer marks subsequent attempts as assisted.
+
+There are 20 chart challenges, five at each level. They cover bars, grouped and stacked columns, line charts, scatter plots and funnels. Chart Studio has its own scores and attempt history, separate from ordinary course progress.
+
+[Read the Chart Studio guide](academy/CHART-STUDIO.md) for the marking rules and task list.
 
 <details>
-<summary>Writable labs, database explorer, projects and native engines</summary>
+<summary>More screenshots</summary>
 
-![Writable SQL lab](docs/academy/desktop-lab.jpg)
+![Funnel challenge](docs/academy/desktop-funnel.jpg)
+
+![Moving average challenge](docs/academy/desktop-trend.jpg)
+
+![Supplier scatter plot](docs/academy/desktop-scatter.jpg)
+
+[Mobile learning workspace](docs/academy/mobile-learn.jpg) | [Mobile Chart Studio](docs/academy/mobile-studio.jpg)
+
+![Writable lab](docs/academy/desktop-lab.jpg)
 
 ![Database explorer](docs/academy/desktop-database.jpg)
 
-![Independent project workspace](docs/academy/desktop-projects.jpg)
+![Projects](docs/academy/desktop-projects.jpg)
 
-![Native SQL engine workspace](docs/academy/desktop-engines.jpg)
+![Native SQL engines](docs/academy/desktop-engines.jpg)
 
 </details>
 
-## Training database
+## The training database
 
-The 24-table database represents a fictional retail business across 2023–2025. The standard dataset contains 1,200 customers, 6,000 orders, 14,558 order lines, 12,000 web sessions, 34,373 web events and **117,854 physical records**. The generator supports scales 1–20; the largest configured scale is 120,000 orders and 240,000 web sessions.
+The standard dataset has 117,854 records in 24 tables, plus two views. It covers a fictional retail business during 2023 to 2025.
 
 | Domain | Tables |
 | --- | --- |
@@ -59,38 +77,39 @@ The 24-table database represents a fictional retail business across 2023–2025.
 | Digital activity and marketing | campaigns, campaign_contacts, web_sessions, web_events |
 | Dates | calendar |
 
-The `line_values` and `order_values` views provide line-level and order-level measures. Monetary amounts are integer cents. Completed orders are the default for sales metrics. Revenue is net of discounts and before returns unless otherwise specified. Payments, returns, stock snapshots and stock movements have distinct meanings and grains. The independently generated stock snapshot is not a closing balance derived from the movement ledger.
+The data includes customers without orders, unknown regions, repeated website events, partial returns, split payments and deliveries with no recorded arrival. Completed orders are the usual basis for sales measures. Monetary values are stored as integer cents. The inventory snapshot is generated separately from stock movements, so it cannot be treated as a reconciled closing balance.
 
-Use the data explorer or inspect [the core schema](academy/schema.sql) and [expanded operational schema](academy/expansion.sql). The data intentionally contains missing region values, unsold products, unpurchased customers, anonymous sessions, repeated events, split and incomplete payments, partial returns and undelivered dispatches.
+Inspect the [core schema](academy/schema.sql) and [operational schema](academy/expansion.sql), or use the database explorer.
 
-### Larger databases and query performance
+### Work with a larger database
 
 ```bash
-python -m academy.export training-large.sqlite --seed 117 --scale 5
+python -m academy.export training-large.sqlite --seed 117 --scale 20
 python -m academy.performance --scale 5 --seed 42
 ```
 
-The scale-5 database contains 6,000 customers, 30,000 orders, 73,235 order lines, 60,000 sessions, 172,099 web events and 89,211 stock movements. The index experiment compares measured execution plans and timings, checks result equality, and discusses the cost of maintaining indexes. The scale-20 export was also successfully exercised in CI, including 120,000 orders, 240,000 web sessions and 689,558 web events. Increase scale for independent practice in a SQLite client. The browser academy uses the standard dataset.
+The scale 20 export has 2,310,232 physical records, including 120,000 orders and 689,558 web events. The scale 5 performance exercise compares an indexed and unindexed query, verifies that the results match and reports the measured timings. Read the [database engineering guide](academy/ENGINEERING.md) for more detail.
 
-## Writable database labs and independent projects
+## Labs and projects
 
-The 40 labs progress from basic record changes to composite keys, constraints, views, transactions, savepoints, temporary tables, indexes, triggers and schema migrations. Each submission uses a disposable database and checks the expected state or behaviour.
-
-The 20 projects cover retail performance, supplier reliability, digital behaviour, support and fulfilment, financial exposure, temporal analysis and data quality. Each brief includes prerequisites, a business scenario, tasks, deliverables, verification checks and a rubric. Projects are self-assessed rather than automatically graded.
+The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment.
 
 ## PostgreSQL and SQL Server
 
-The [native engine guide](academy/ENGINES.md) provides real PostgreSQL 16 and SQL Server 2022 Developer training environments with Docker Compose. Each loads the same 24-table dataset, with typed dates and database constraints. The separate native track includes 20 cross-engine challenges, five per level, with equivalent SQLite results, engine-specific examples and a command-line answer checker.
+The [native engine guide](academy/ENGINES.md) explains how to start PostgreSQL 16 and SQL Server 2022 Developer with Docker. Both load the same training tables with typed dates and constraints. There are 20 additional cross-engine questions with a command-line answer checker and a native transaction exercise.
 
-Follow the guide to configure unique local passwords and, for SQL Server, review and accept its licence terms. The native engines use local database connections, not SQLite emulation. Both support a read-only student account and a native transactional DDL exercise. The browser editor and 40 assessed labs remain SQLite-based; the complete 200-query bank has not been ported to both native engines.
+The browser editor, Chart Studio and the 40 assessed labs run on SQLite. The native track is separate. The full course has not been ported to PostgreSQL and SQL Server.
 
 ## Original notebooks and workbook
 
-The original SQL Server practice notebook and its 26-query SQLite workbook remain available as separate introductory resources.
+The original SQL Server notebook and offline SQLite workbook remain available.
 
-[Original workbook documentation](docs/ORIGINAL-WORKBOOK.md) · [Downloadable offline workbook](docs/workbook.html) · [Original notebook](SQL%20Practice%20Questions%20Notebook.ipynb) · [Executable notebook](SQL%20Fundamentals.ipynb)
+- [Original SQL Server notebook](SQL%20Practice%20Questions%20Notebook.ipynb)
+- [Executable SQLite notebook](SQL%20Fundamentals.ipynb)
+- [Original workbook documentation](docs/ORIGINAL-WORKBOOK.md)
+- [Offline workbook](docs/workbook.html)
 
-## Verification
+## Test the academy
 
 ```bash
 python -m pip install -r academy/requirements.txt
@@ -98,8 +117,4 @@ python -m pytest academy -q
 python -m pytest test_workbook.py -q
 ```
 
-The automated workflows validate SQL exercises on two datasets, miniature examples, lab behaviour, database integrity, export, query plans, resource limits, the browser interface at desktop and mobile sizes, and equivalent queries on native PostgreSQL and SQL Server containers. The original workbook has a separate regression workflow.
-
-[Academy validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48059458114) · [Native engine validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48059458035) · [Original workbook validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48059458017)
-
-This is a local educational application, not a hosted multi-user platform or a professional certification. Do not expose the development server to a network.
+GitHub Actions runs the query and lab tests, verifies the larger exports, checks both native databases and exercises the live interface on desktop and mobile. Passing the supplied examples does not prove a query works for all possible data. The [latest application validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440139) includes 81 automated tests and browser checks at desktop and mobile sizes. The [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440161) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440413) also passed. The academy is designed for local study. Do not expose the unauthenticated development server to a network.

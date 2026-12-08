@@ -25,7 +25,7 @@
     "id": "B-X3",
     "level": "Beginner",
     "title": "Customer labels",
-    "prompt": "Return customer IDs 1–20 and name joined to segment with ' / '.",
+    "prompt": "Return customer IDs 1 to 20 and name joined to segment with ' / '.",
     "postgres": "SELECT customer_id,name||' / '||segment FROM customers WHERE customer_id<=20",
     "sqlserver": "SELECT customer_id,CONCAT(name,' / ',segment) FROM customers WHERE customer_id<=20",
     "sqlite": "SELECT customer_id,name||' / '||segment FROM customers WHERE customer_id<=20",
@@ -63,7 +63,7 @@
     "sqlserver": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c ON p.category_id=c.category_id",
     "sqlite": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c ON p.category_id=c.category_id",
     "ordered": false,
-    "note": "Explicit ON is portable; T-SQL has no USING"
+    "note": "Explicit ON is portable. T-SQL has no USING"
   },
   {
     "id": "I-X2",
@@ -113,7 +113,7 @@
     "id": "A-X1",
     "level": "Advanced",
     "title": "Top product in each category",
-    "prompt": "Return category ID and highest-priced product ID; tie by smallest product ID.",
+    "prompt": "Return category ID and highest-priced product ID. Tie by smallest product ID.",
     "postgres": "WITH t AS (SELECT category_id,product_id,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC,product_id) rn FROM products) SELECT category_id,product_id FROM t WHERE rn=1",
     "sqlserver": "WITH t AS (SELECT category_id,product_id,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC,product_id) rn FROM products) SELECT category_id,product_id FROM t WHERE rn=1",
     "sqlite": "WITH t AS (SELECT category_id,product_id,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC,product_id) rn FROM products) SELECT category_id,product_id FROM t WHERE rn=1",
@@ -129,7 +129,7 @@
     "sqlserver": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) FROM price_history",
     "sqlite": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) FROM price_history",
     "ordered": false,
-    "note": "Portable LEAD; typed dates normalised for comparison"
+    "note": "Portable LEAD. Typed dates normalised for comparison"
   },
   {
     "id": "A-X3",
@@ -190,7 +190,7 @@
     "id": "M-X3",
     "level": "Mastery",
     "title": "As-of reference prices",
-    "prompt": "For lines 1–100 return line ID and latest reference price at or before order date.",
+    "prompt": "For lines 1 to 100 return line ID and latest reference price at or before order date.",
     "postgres": "SELECT l.line_id,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE l.line_id<=100",
     "sqlserver": "SELECT l.line_id,(SELECT TOP (1) h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC) FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE l.line_id<=100",
     "sqlite": "SELECT l.line_id,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE l.line_id<=100",
@@ -217,6 +217,6 @@
     "sqlserver": "WITH t AS (SELECT cc.campaign_id,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND DATEADD(day,30,cc.contacted_on)) THEN 1 ELSE 0 END AS bought FROM campaign_contacts cc) SELECT campaign_id,SUM(bought) FROM t GROUP BY campaign_id",
     "sqlite": "SELECT cc.campaign_id,SUM(CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND DATE(cc.contacted_on,'+30 days')) THEN 1 ELSE 0 END) FROM campaign_contacts cc GROUP BY cc.campaign_id",
     "ordered": false,
-    "note": "DATEADD versus date + integer; aggregate the flag in a separate stage"
+    "note": "DATEADD versus date + integer. Aggregate the flag in a separate stage"
   }
 ]

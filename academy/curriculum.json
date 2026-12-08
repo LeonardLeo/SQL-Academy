@@ -3,7 +3,7 @@
     "id": "B1",
     "level": "Beginner",
     "title": "Reading tables",
-    "lesson": "Rows represent records; columns describe their attributes. SELECT projects columns, WHERE filters rows, and ORDER BY makes output deterministic. NULL is missing, not zero.",
+    "lesson": "Choose which rows and columns you want to see, then put the results in order.",
     "example": "SELECT product_id, name FROM products ORDER BY product_id LIMIT 3;",
     "exercises": [
       {
@@ -57,23 +57,19 @@
     ],
     "sections": [
       {
-        "heading": "What a table represents",
-        "body": "Start by identifying the key and what one row means. products has one row per product, not one row per sale. SELECT * is useful for inspection, but named columns make the result easier to understand and protect it from unexpected schema changes."
+        "heading": "What does one row represent?",
+        "body": "In products, one row represents a product in the catalogue. It does not represent a sale. Look at product_id, which identifies a product even when names or prices change. A primary key lets you distinguish records that otherwise look similar."
       },
       {
-        "heading": "Filter, project, sort",
-        "body": "WHERE decides which rows survive. SELECT decides which columns appear. ORDER BY controls presentation; without it the database may return rows in any order. LIMIT without a deterministic sort is not a reliable top-N calculation."
+        "heading": "Read, filter and sort",
+        "body": "FROM tells the database where to look. WHERE keeps the records that meet your conditions. SELECT chooses the columns you want to see. ORDER BY sorts the result. Try selecting two columns from products before adding a price filter."
       },
       {
-        "heading": "Missing values",
-        "body": "NULL is an unknown value. Both NULL = NULL and NULL <> NULL evaluate to unknown; use IS NULL and IS NOT NULL. A zero stock level is a known quantity and has different meaning from missing stock."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "SELECT is a projection: it chooses which facts are displayed. WHERE is a selection: it chooses which records qualify. ORDER BY then controls their presentation. Imagine three products with prices 10, 30 and 20. Filtering for prices above 10 leaves two records; sorting descending puts 30 before 20."
+        "heading": "Choosing a fixed number of rows",
+        "body": "LIMIT 5 gives you five rows, but not necessarily the five most expensive products. Sort by list_price_cents DESC first. If two prices are equal, add product_id as a second sort key so the same data gives a consistent result."
       }
     ],
-    "dialect": "SQL Server uses TOP or OFFSET/FETCH instead of SQLite LIMIT.",
+    "dialect": "SQLite and PostgreSQL use LIMIT. SQL Server uses TOP or OFFSET/FETCH.",
     "outcomes": [
       "List products",
       "Active catalogue",
@@ -83,24 +79,10 @@
       "Unique channels"
     ],
     "prerequisite": "No prior SQL experience",
-    "plain": "A table is like a spreadsheet with rules. Each row is a thing and each column is one fact about it.",
-    "connection": "This is the foundation for every later lesson. Selecting columns is different from filtering rows; joins later add columns from related tables.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "SELECT is a projection: it chooses which facts are displayed. WHERE is a selection: it chooses which records qualify. ORDER BY then controls their presentation. Imagine three products with prices 10, 30 and 20. Filtering for prices above 10 leaves two records; sorting descending puts 30 before 20."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Only IDs 2 and 3 survive the filter. The ORDER BY places ID 2 first even though ID 3 follows it in the input."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "The database is free to change row order unless ORDER BY is present. SELECT * often makes output harder to read and fragile if the schema changes."
-      }
-    ],
+    "plain": "Imagine a spreadsheet of products. If you want just the names and prices of the expensive ones, you don't need to copy the whole sheet.",
+    "connection": "This is the starting point for filters, summaries and joins. Every query depends on knowing what a row in the source table represents.",
     "pitfalls": [
-      "The database is free to change row order unless ORDER BY is present. SELECT * often makes output harder to read and fragile if the schema changes."
+      "Without ORDER BY, a query has no guaranteed presentation order. NULL is a missing value, not a zero. Use IS NULL to find it."
     ],
     "mini_example": {
       "sql": "WITH t(id,price) AS (VALUES(1,10),(2,30),(3,20)) SELECT id,price FROM t WHERE price>10 ORDER BY price DESC",
@@ -121,7 +103,7 @@
     "id": "B2",
     "level": "Beginner",
     "title": "Expressions and filters",
-    "lesson": "Boolean conditions combine with AND and OR; parentheses matter. CASE creates derived categories. Integer cents avoid currency rounding in this dataset.",
+    "lesson": "Write conditions, calculate new values and give records useful labels.",
     "example": "SELECT name, CASE WHEN active=1 THEN 'Live' ELSE 'Retired' END AS state FROM products LIMIT 3;",
     "exercises": [
       {
@@ -151,7 +133,7 @@
       {
         "id": "B2-4",
         "title": "Gross line amount",
-        "prompt": "For line IDs 1–50 return line_id and gross amount in cents (quantity times unit price).",
+        "prompt": "For line IDs 1 to 50 return line_id and gross amount in cents (quantity times unit price).",
         "solution": "SELECT line_id,quantity*unit_price_cents FROM order_lines WHERE line_id BETWEEN 1 AND 50",
         "hint": "Multiply quantity by price before discounts.",
         "ordered": false
@@ -167,7 +149,7 @@
       {
         "id": "B2-6",
         "title": "Missing shipment labels",
-        "prompt": "For orders 1–100 return order_id and shipping_method, replacing NULL with 'Not applicable'.",
+        "prompt": "For orders 1 to 100 return order_id and shipping_method, replacing NULL with 'Not applicable'.",
         "solution": "SELECT order_id,COALESCE(shipping_method,'Not applicable') FROM orders WHERE order_id<=100",
         "hint": "COALESCE returns the first non-null value.",
         "ordered": false
@@ -175,23 +157,19 @@
     ],
     "sections": [
       {
-        "heading": "Logical expressions",
-        "body": "AND binds more tightly than OR. Put parentheses around a group of alternatives. BETWEEN is inclusive on both sides, while a half-open date range (>= start and < next period) works reliably for dates and timestamps."
+        "heading": "Combine conditions",
+        "body": "AND requires both conditions to be true. OR requires at least one. SQL evaluates AND before OR. For active products in either category 1 or 2, write active = 1 AND (category_id = 1 OR category_id = 2). Without the brackets, inactive products in category 2 could qualify."
       },
       {
-        "heading": "Calculated columns",
-        "body": "Arithmetic acts on each selected row. Multiplication precedes addition; use parentheses where the calculation is not obvious. Integer division in SQLite truncates, so use 100.0 instead of 100 for fractional ratios."
+        "heading": "Calculate a value",
+        "body": "An expression in SELECT can multiply quantity by unit_price_cents to calculate gross sales value. It does not update the table. Use parentheses when discounts are involved. SQLite divides integers as integers, so 5 / 2 gives 2 but 5 / 2.0 gives 2.5."
       },
       {
-        "heading": "Conditional expressions",
-        "body": "CASE evaluates conditions in order and returns the first matching branch. COALESCE supplies a fallback but does not change the underlying stored data. Avoid replacing missing values with zero unless the business definition warrants it."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "SQL evaluates a predicate for each record. AND requires both conditions; OR requires at least one. Use parentheses when both appear. CASE creates a derived value for each row, and the first true WHEN wins."
+        "heading": "Classify with CASE",
+        "body": "CASE checks WHEN conditions in order and stops at the first true condition. For example, label stock of zero as Out of stock before checking stock <= reorder_point. ELSE gives a fallback if no earlier condition matches."
       }
     ],
-    "dialect": "SQL Server has different date functions and does not accept SQLite's date() modifiers.",
+    "dialect": "CASE and basic Boolean conditions work in all three engines. SQL Server uses different date functions.",
     "outcomes": [
       "Customer segments",
       "January orders",
@@ -201,24 +179,10 @@
       "Missing shipment labels"
     ],
     "prerequisite": "Earlier beginner lessons",
-    "plain": "A filter asks yes-or-no questions of each row. A calculated column writes a new answer beside each row.",
-    "connection": "Combines B1 selection with conditions. CASE and arithmetic later appear inside aggregates and financial metrics.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "SQL evaluates a predicate for each record. AND requires both conditions; OR requires at least one. Use parentheses when both appear. CASE creates a derived value for each row, and the first true WHEN wins."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Both zero and exactly five are low because the condition includes equality. Twelve falls into ELSE."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Without parentheses, a condition such as A OR B AND C means A OR (B AND C), not (A OR B) AND C. Integer division truncates; use a real or decimal operand for rates."
-      }
-    ],
+    "plain": "A filter asks a question about each row. Is the price above 1000 cents? Is the product active? Keep the rows that satisfy the question.",
+    "connection": "B1 showed how to read rows. Conditions now decide which rows qualify. Later we will use CASE inside totals and other business calculations.",
     "pitfalls": [
-      "Without parentheses, a condition such as A OR B AND C means A OR (B AND C), not (A OR B) AND C. Integer division truncates; use a real or decimal operand for rates."
+      "BETWEEN includes both ends. When mixing AND and OR, put brackets around the alternatives you want considered together."
     ],
     "mini_example": {
       "sql": "WITH t(stock,reorder_point) AS (VALUES(0,5),(5,5),(12,5)) SELECT stock,CASE WHEN stock<=reorder_point THEN 'Low' ELSE 'OK' END FROM t ORDER BY stock",
@@ -243,7 +207,7 @@
     "id": "B3",
     "level": "Beginner",
     "title": "Aggregation",
-    "lesson": "COUNT(*) counts rows, COUNT(column) ignores NULL, and SUM adds values. GROUP BY changes the grain. HAVING filters grouped results.",
+    "lesson": "Turn a list of individual records into counts, totals and averages.",
     "example": "SELECT channel, COUNT(*) AS orders FROM orders GROUP BY channel;",
     "exercises": [
       {
@@ -283,7 +247,7 @@
         "title": "Busy stores",
         "prompt": "Return store_id and number of completed orders for stores with at least 300 completed orders.",
         "solution": "SELECT store_id,COUNT(*) FROM orders WHERE status='Completed' GROUP BY store_id HAVING COUNT(*)>=300",
-        "hint": "WHERE filters orders; HAVING filters counts.",
+        "hint": "WHERE filters orders. HAVING filters counts.",
         "ordered": false
       },
       {
@@ -297,23 +261,19 @@
     ],
     "sections": [
       {
-        "heading": "The grain of an aggregation",
-        "body": "One output row per group is a new grain. A category total has one row per category, not per product. Include every nonaggregated selected column in the grouping; SQLite sometimes accepts ambiguous bare columns that stricter engines reject."
+        "heading": "One row per group",
+        "body": "GROUP BY store_id puts all rows with the same store ID into one group. SELECT store_id, COUNT(*) FROM orders GROUP BY store_id gives one count per store. A selected column that isn't aggregated must identify the group. SQLite permits some ambiguous expressions that other engines reject."
       },
       {
-        "heading": "Counting correctly",
-        "body": "COUNT(*) counts result rows; COUNT(region_id) ignores NULL; COUNT(DISTINCT customer_id) counts distinct non-null IDs. SUM on an empty set returns NULL. Decide whether zero is the correct representation for a missing group."
+        "heading": "Choose the right count",
+        "body": "COUNT(*) counts rows. COUNT(region_id) skips rows where the region is unknown. COUNT(DISTINCT customer_id) counts different customers once each. SUM adds quantities or amounts, while AVG divides the sum of non-null values by their count."
       },
       {
-        "heading": "WHERE versus HAVING",
-        "body": "WHERE filters input records before grouping. HAVING filters the result of GROUP BY. To find stores with at least 300 completed orders, restrict completed orders first and filter COUNT(*) afterward."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "GROUP BY combines records with the same key. Before grouping, each input row still exists independently. After grouping, the result has one row per key, so COUNT(*) counts records inside each group. HAVING then removes groups rather than individual records."
+        "heading": "Filter before or after grouping",
+        "body": "WHERE status = 'Completed' removes unfinished orders before counting. HAVING COUNT(*) >= 300 removes stores with fewer than 300 completed orders after grouping. The two filters answer different questions."
       }
     ],
-    "dialect": "Do not rely on SQLite's permissive treatment of nonaggregated columns; PostgreSQL and SQL Server are stricter.",
+    "dialect": "Use explicit GROUP BY columns in all three engines. PostgreSQL and SQL Server reject many bare columns that SQLite accepts.",
     "outcomes": [
       "Customer count",
       "Product stock total",
@@ -323,24 +283,10 @@
       "Null-aware count"
     ],
     "prerequisite": "Earlier beginner lessons",
-    "plain": "Put similar records in piles, then count or total each pile.",
-    "connection": "B1 reads individual rows; B3 changes the grain to groups. I2 business measures rely on choosing the right pile.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "GROUP BY combines records with the same key. Before grouping, each input row still exists independently. After grouping, the result has one row per key, so COUNT(*) counts records inside each group. HAVING then removes groups rather than individual records."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Region A has two records and a total of 30. Region B has only one and is removed after aggregation."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "A COUNT(column) ignores NULL. SUM on no qualifying records can return NULL. Never use a product quantity as a count of orders."
-      }
-    ],
+    "plain": "Put receipts from each shop into separate piles. Count the receipts or add their amounts to get one answer for each shop.",
+    "connection": "The key distinction from B1 is that grouping changes what one output row means. That matters when we join tables in I1 and calculate sales figures in I2.",
     "pitfalls": [
-      "A COUNT(column) ignores NULL. SUM on no qualifying records can return NULL. Never use a product quantity as a count of orders."
+      "SUM can return NULL when no rows qualify. Do not count order lines and call the result a count of orders."
     ],
     "mini_example": {
       "sql": "WITH t(region,amount) AS (VALUES('A',10),('A',20),('B',5)) SELECT region,COUNT(*),SUM(amount) FROM t GROUP BY region HAVING COUNT(*)>=2 ORDER BY region",
@@ -358,47 +304,29 @@
     "id": "B4",
     "level": "Beginner",
     "title": "Text, aliases and readable results",
-    "plain": "Think of text functions as stationery tools: a ruler to measure, scissors to cut, and a label maker to rename. They change what you see, not the stored record.",
-    "connection": "After selecting columns in B1, learn to shape those columns. The derived labels here become grouping keys in B7 and join keys in I7. Never transform a key casually: two different source strings can become the same transformed value.",
-    "lesson": "UPPER and LOWER change case; LENGTH counts characters; SUBSTR extracts a portion. LIKE matches a pattern, where % means zero or more characters and _ means one character. Use aliases to communicate what a calculation means. SQLite concatenates with ||; SQL Server typically uses CONCAT or +.",
+    "plain": "If a product name ends in 01, you can pull out that suffix without changing the original name.",
+    "connection": "Text expressions build on B2. They also help prepare labels for grouping in B7 and inspect inconsistent text in I7.",
+    "lesson": "Extract parts of text, change its appearance and search for patterns.",
     "example": "SELECT product_id, UPPER(name) AS product_label FROM products ORDER BY product_id LIMIT 5",
     "prerequisite": "Earlier beginner lessons",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "UPPER and LOWER change case; LENGTH counts characters; SUBSTR extracts a portion. LIKE matches a pattern, where % means zero or more characters and _ means one character. Use aliases to communicate what a calculation means. SQLite concatenates with ||; SQL Server typically uses CONCAT or +."
+        "heading": "Case and length",
+        "body": "UPPER and LOWER change the case of text in the result. LENGTH tells you how many characters SQLite sees. SUBSTR extracts a section, and a negative starting position counts from the end. Check the original and transformed value side by side."
       },
       {
-        "heading": "How this connects",
-        "body": "After selecting columns in B1, learn to shape those columns. The derived labels here become grouping keys in B7 and join keys in I7. Never transform a key casually: two different source strings can become the same transformed value."
+        "heading": "Search for a pattern",
+        "body": "LIKE 'Cable%' finds text beginning with Cable. LIKE '%Cable%' also finds it in the middle. An underscore matches exactly one character. Pattern matching and ordinary equality are different tools."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Think of text functions as stationery tools: a ruler to measure, scissors to cut, and a label maker to rename. They change what you see, not the stored record. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "Text functions transform values in the result. An alias changes the result label, not the underlying table column. LIKE uses patterns, not regular expressions. Prefix matching is different from finding a substring anywhere in a value."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "Text functions transform values in the result. An alias changes the result label, not the underlying table column. LIKE uses patterns, not regular expressions. Prefix matching is different from finding a substring anywhere in a value."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "The prefix filter retains Cable 01. The suffix has two characters; the length includes the separating space."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Do not use string functions on keys merely to make joins work. Different raw keys can collapse into one transformed value. LEN and LENGTH handle trailing spaces differently across engines."
+        "heading": "Give results readable names",
+        "body": "AS gives a column a useful label. Combine names and segments with || in SQLite when you want one display label. Avoid changing a key merely to make a join succeed, because two different values can become the same after transformation."
       }
     ],
     "pitfalls": [
-      "Do not use string functions on keys merely to make joins work. Different raw keys can collapse into one transformed value. LEN and LENGTH handle trailing spaces differently across engines."
+      "A pattern with % at the start may be expensive on large tables. LEN in SQL Server can ignore trailing spaces."
     ],
-    "dialect": "SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.",
+    "dialect": "SQLite and PostgreSQL use || for concatenation. SQL Server commonly uses CONCAT. SQL Server uses LEN instead of LENGTH.",
     "outcomes": [
       "Uppercase suppliers",
       "Supplier name length",
@@ -437,7 +365,7 @@
       {
         "id": "B4-4",
         "title": "Delivery ticket labels",
-        "prompt": "Return ticket_id and topic for tickets 1–100 whose topic begins with D.",
+        "prompt": "Return ticket_id and topic for tickets 1 to 100 whose topic begins with D.",
         "solution": "SELECT ticket_id,topic FROM support_tickets WHERE ticket_id<=100 AND topic LIKE 'D%'",
         "hint": "Use a prefix pattern.",
         "ordered": false
@@ -445,7 +373,7 @@
       {
         "id": "B4-5",
         "title": "Customer display labels",
-        "prompt": "Return customer_id and name joined with segment using the separator ' / ' for customer IDs 1–50.",
+        "prompt": "Return customer_id and name joined with segment using the separator ' / ' for customer IDs 1 to 50.",
         "solution": "SELECT customer_id,name||' / '||segment FROM customers WHERE customer_id<=50",
         "hint": "Concatenate text using ||.",
         "ordered": false
@@ -469,7 +397,7 @@
       {
         "id": "B4-8",
         "title": "Explicit result labels",
-        "prompt": "For products 1–10 return product_id and list price as decimal currency units rounded to two decimals.",
+        "prompt": "For products 1 to 10 return product_id and list price as decimal currency units rounded to two decimals.",
         "solution": "SELECT product_id,ROUND(list_price_cents/100.0,2) FROM products WHERE product_id<=10",
         "hint": "Use 100.0, not integer division.",
         "ordered": false
@@ -484,54 +412,36 @@
           8
         ]
       ],
-      "explanation": "The prefix filter retains Cable 01. The suffix has two characters; the length includes the separating space."
+      "explanation": "The prefix filter retains Cable 01. The suffix has two characters. The length includes the separating space."
     }
   },
   {
     "id": "B5",
     "level": "Beginner",
     "title": "Dates and calendar boundaries",
-    "plain": "A date filter is like a doorway: start at the beginning of the first day and stop before the first day of the next period.",
-    "connection": "B2 introduced comparisons. Dates apply the same idea to time. B5 supplies the date keys used by A2 calendar spines and M1 cohort calculations. A month is not always 30 days.",
-    "lesson": "Dates are ISO strings in this dataset. Extract year or month with strftime, calculate elapsed days with julianday, and use date modifiers for relative calendar boundaries. Always distinguish order, shipment, delivery and return dates.",
+    "plain": "To find February's orders, start on 1 February and stop just before 1 March. You do not need to remember whether February has 28 or 29 days.",
+    "connection": "Date filters use the comparisons from B2. The calendar becomes particularly useful for the moving averages in A2 and retention analysis in M1.",
+    "lesson": "Work with calendar periods, elapsed days and the right event date.",
     "example": "SELECT ordered_on, STRFTIME('%Y-%m',ordered_on) AS month FROM orders ORDER BY order_id LIMIT 5",
     "prerequisite": "Earlier beginner lessons",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Dates are ISO strings in this dataset. Extract year or month with strftime, calculate elapsed days with julianday, and use date modifiers for relative calendar boundaries. Always distinguish order, shipment, delivery and return dates."
+        "heading": "Read date values",
+        "body": "The SQLite training tables use ISO dates such as 2025-02-01. In this format, text sorting also sorts by date. STRFTIME('%Y-%m', ordered_on) gives a month label. Use the calendar table when a report needs dates even if no sale took place."
       },
       {
-        "heading": "How this connects",
-        "body": "B2 introduced comparisons. Dates apply the same idea to time. B5 supplies the date keys used by A2 calendar spines and M1 cohort calculations. A month is not always 30 days."
+        "heading": "Set boundaries",
+        "body": "A filter of ordered_on >= '2025-01-01' AND ordered_on < '2025-02-01' includes every January date and excludes February. This convention also works for timestamps. BETWEEN includes both endpoints and can accidentally include the beginning of the next period."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A date filter is like a doorway: start at the beginning of the first day and stop before the first day of the next period. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "For period filters, use >= the start and < the next period. Dates of events are not interchangeable. A shipment can occur after the sale month, so choosing a different date column changes the population."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "For period filters, use >= the start and < the next period. Dates of events are not interchangeable. A shipment can occur after the sale month, so choosing a different date column changes the population."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "The leap day belongs to February. March 1 is outside the half-open interval."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "BETWEEN includes both endpoints. Using a fixed 30-day interval to describe a calendar month is wrong for most months. Apply date functions only after deciding which event date belongs in the metric."
+        "heading": "Measure elapsed time",
+        "body": "JULIANDAY(received_on) - JULIANDAY(ordered_on) calculates elapsed days in SQLite. A missing receipt date means the duration is not yet known. Decide whether the report is about order date, shipment date or delivery date before using a time filter."
       }
     ],
     "pitfalls": [
-      "BETWEEN includes both endpoints. Using a fixed 30-day interval to describe a calendar month is wrong for most months. Apply date functions only after deciding which event date belongs in the metric."
+      "A calendar month is not a fixed 30 days. Do not substitute today's date for an unknown event date without stating the reason."
     ],
-    "dialect": "SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.",
+    "dialect": "PostgreSQL supports date subtraction and date_trunc. SQL Server uses DATEDIFF and DATEADD. See the native engine exercises.",
     "outcomes": [
       "2024 campaigns",
       "Expected purchase month",
@@ -554,7 +464,7 @@
       {
         "id": "B5-2",
         "title": "Expected purchase month",
-        "prompt": "For purchase orders 1–100 return po_id and expected month YYYY-MM.",
+        "prompt": "For purchase orders 1 to 100 return po_id and expected month YYYY-MM.",
         "solution": "SELECT po_id,SUBSTR(expected_on,1,7) FROM purchase_orders WHERE po_id<=100",
         "hint": "ISO dates start with year and month.",
         "ordered": false
@@ -602,7 +512,7 @@
       {
         "id": "B5-8",
         "title": "Resolved ticket days",
-        "prompt": "For closed tickets 1–100 return ticket_id and elapsed whole days to closure.",
+        "prompt": "For closed tickets 1 to 100 return ticket_id and elapsed whole days to closure.",
         "solution": "SELECT ticket_id,CAST(JULIANDAY(closed_on)-JULIANDAY(opened_on) AS INTEGER) FROM support_tickets WHERE ticket_id<=100 AND closed_on IS NOT NULL",
         "hint": "Do not calculate duration for open tickets.",
         "ordered": false
@@ -625,47 +535,29 @@
     "id": "B6",
     "level": "Beginner",
     "title": "Boolean logic and missing values",
-    "plain": "A missing rating is an unanswered question, not a bad rating. Ask whether a value exists before comparing it.",
-    "connection": "Build on B2 expressions and B3 counting. This prepares left joins and denominator calculations: missing records, unknown values and zero totals require different decisions.",
-    "lesson": "Use IS NULL, IS NOT NULL, CASE, COALESCE and NULLIF. AND is evaluated before OR; parentheses express intent. COUNT ignores NULL only when given a column.",
+    "plain": "An unrated support ticket is not a ticket rated zero. There simply is no rating to average.",
+    "connection": "This builds on filtering in B2 and counting in B3. Missing rows and unknown values become important when working with LEFT JOIN in I1.",
+    "lesson": "Handle missing values without accidentally treating them as zero.",
     "example": "SELECT ticket_id, COALESCE(satisfaction,-1) AS rating_or_unknown FROM support_tickets ORDER BY ticket_id LIMIT 5",
     "prerequisite": "Earlier beginner lessons",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Use IS NULL, IS NOT NULL, CASE, COALESCE and NULLIF. AND is evaluated before OR; parentheses express intent. COUNT ignores NULL only when given a column."
+        "heading": "SQL has an unknown result",
+        "body": "A comparison with NULL does not give true or false in the usual way. It gives unknown. WHERE keeps only true conditions, which is why rating <> 5 excludes missing ratings as well as fives. Use IS NULL when you want the missing records."
       },
       {
-        "heading": "How this connects",
-        "body": "Build on B2 expressions and B3 counting. This prepares left joins and denominator calculations: missing records, unknown values and zero totals require different decisions."
+        "heading": "Use a fallback carefully",
+        "body": "COALESCE returns the first non-null argument. It can display 'Unknown region' without changing stored data. Replacing a missing score with zero changes the meaning of the result, so do that only when zero is the correct business value."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A missing rating is an unanswered question, not a bad rating. Ask whether a value exists before comparing it. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "NULL is unknown, not zero or an empty string. Comparisons involving NULL produce unknown, which WHERE does not retain. COALESCE supplies a result fallback; NULLIF turns an unwanted denominator into NULL so the division does not fail."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "NULL is unknown, not zero or an empty string. Comparisons involving NULL produce unknown, which WHERE does not retain. COALESCE supplies a result fallback; NULLIF turns an unwanted denominator into NULL so the division does not fail."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "There are three records but two known ratings. The average is (5 + 3) / 2 = 4."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "WHERE rating<>5 also excludes unknown ratings. If you want unknown records, say so with IS NULL. A missing rating is not evidence that a customer rated service zero."
+        "heading": "Protect calculations",
+        "body": "NULLIF(reorder_point, 0) turns a zero denominator into NULL. Divide using a decimal operand when fractions matter. COUNT(*) and COUNT(satisfaction) tell you the total number of tickets and the number with a known rating."
       }
     ],
     "pitfalls": [
-      "WHERE rating<>5 also excludes unknown ratings. If you want unknown records, say so with IS NULL. A missing rating is not evidence that a customer rated service zero."
+      "Do not write = NULL or <> NULL. Both comparisons fail to express whether a value is missing."
     ],
-    "dialect": "SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.",
+    "dialect": "IS NULL, COALESCE and NULLIF work across SQLite, PostgreSQL and SQL Server.",
     "outcomes": [
       "Unrated closed tickets",
       "Open high-priority tickets",
@@ -696,7 +588,7 @@
       {
         "id": "B6-3",
         "title": "Ticket status labels",
-        "prompt": "Return ticket_id and 'Open' or 'Closed' for tickets 1–100.",
+        "prompt": "Return ticket_id and 'Open' or 'Closed' for tickets 1 to 100.",
         "solution": "SELECT ticket_id,CASE WHEN closed_on IS NULL THEN 'Open' ELSE 'Closed' END FROM support_tickets WHERE ticket_id<=100",
         "hint": "Use CASE on closure date.",
         "ordered": false
@@ -736,9 +628,9 @@
       {
         "id": "B6-8",
         "title": "Safe stock ratio",
-        "prompt": "For store 1 return product_id and stock divided by reorder point, rounded to two decimals; use NULL if reorder point is zero.",
+        "prompt": "For store 1, return product_id and stock divided by reorder point, rounded to two decimals. Return NULL when the reorder point is zero.",
         "solution": "SELECT product_id,ROUND(1.0*stock/NULLIF(reorder_point,0),2) FROM inventory WHERE store_id=1",
-        "hint": "Use NULLIF and real division.",
+        "hint": "Use NULLIF to protect the denominator and use decimal division.",
         "ordered": false
       }
     ],
@@ -758,47 +650,29 @@
     "id": "B7",
     "level": "Beginner",
     "title": "Summary tables and conditional totals",
-    "plain": "Sorting receipts into piles and counting each pile is GROUP BY. Counting only red receipts within every pile is conditional aggregation.",
-    "connection": "Combine B3 grouping, B5 dates and B6 conditions. This leads directly to multi-measure business reports in I2 and M2; remember that counting records is different from summing quantities.",
-    "lesson": "One row per group. Use CASE within SUM for conditional counts and quantities; AVG ignores missing values. HAVING applies after aggregation.",
+    "plain": "Instead of making a separate pile for open and closed tickets, keep each topic together and count both statuses within it.",
+    "connection": "This lesson combines GROUP BY, CASE and NULL handling. It prepares you for reports on sales, procurement and website conversion.",
+    "lesson": "Build reports with several counts and totals in the same row.",
     "example": "SELECT priority,COUNT(*) AS tickets,SUM(CASE WHEN closed_on IS NULL THEN 1 ELSE 0 END) AS open_tickets FROM support_tickets GROUP BY priority",
     "prerequisite": "Earlier beginner lessons",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "One row per group. Use CASE within SUM for conditional counts and quantities; AVG ignores missing values. HAVING applies after aggregation."
+        "heading": "Count a subset of each group",
+        "body": "SUM(CASE WHEN closed_on IS NULL THEN 1 ELSE 0 END) counts open tickets. Add another expression for closed tickets in the same SELECT. Each output row still represents the topic or priority in GROUP BY."
       },
       {
-        "heading": "How this connects",
-        "body": "Combine B3 grouping, B5 dates and B6 conditions. This leads directly to multi-measure business reports in I2 and M2; remember that counting records is different from summing quantities."
+        "heading": "Use a consistent population",
+        "body": "If you calculate the closure rate, the denominator should include all tickets in the chosen population. If you calculate the average rating, only known ratings should enter the denominator. The two percentages answer different questions."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Sorting receipts into piles and counting each pile is GROUP BY. Counting only red receipts within every pile is conditional aggregation. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "Conditional aggregation is several counters inside the same group. CASE returns one for a qualifying row and zero otherwise; SUM then adds the ones. Keep denominators and numerators in the same eligible population."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "Conditional aggregation is several counters inside the same group. CASE returns one for a qualifying row and zero otherwise; SUM then adds the ones. Keep denominators and numerators in the same eligible population."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "The two conditional counts add back to three, a useful reconciliation check."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Counting a Boolean expression using COUNT(expression) can count false values as well as true values, because false is still non-null. Use SUM(CASE...) for a conditional count."
+        "heading": "Check your report",
+        "body": "Open and closed counts should sum to the total. SUM(delta) for stock movements includes both positive and negative changes. HAVING can remove groups below a threshold once their measures have been calculated."
       }
     ],
     "pitfalls": [
-      "Counting a Boolean expression using COUNT(expression) can count false values as well as true values, because false is still non-null. Use SUM(CASE...) for a conditional count."
+      "COUNT(condition) can count false values because false is still non-null. Use SUM(CASE WHEN condition THEN 1 ELSE 0 END) instead."
     ],
-    "dialect": "SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.",
+    "dialect": "Conditional SUM with CASE is portable. SQLite also permits summing Boolean expressions, which is not portable to every engine.",
     "outcomes": [
       "Supplier regional counts",
       "Campaign budgets by channel",
@@ -891,7 +765,7 @@
     "id": "I1",
     "level": "Intermediate",
     "title": "Relationships and joins",
-    "lesson": "Identify the grain before joining. An inner join retains matches; LEFT JOIN keeps unmatched left rows. Joining two one-to-many tables without preaggregation can multiply rows.",
+    "lesson": "Match records across tables and keep track of how many rows a join creates.",
     "example": "SELECT p.name,c.name AS category FROM products p JOIN categories c USING(category_id) LIMIT 3;",
     "exercises": [
       {
@@ -913,7 +787,7 @@
       {
         "id": "I1-3",
         "title": "Orders and employees",
-        "prompt": "Return order_id and employee name for orders 1–100, including online orders without an employee.",
+        "prompt": "Return order_id and employee name for orders 1 to 100, including online orders without an employee.",
         "solution": "SELECT o.order_id,e.name FROM orders o LEFT JOIN employees e USING(employee_id) WHERE o.order_id<=100",
         "hint": "Use LEFT JOIN, not INNER JOIN.",
         "ordered": false
@@ -945,23 +819,19 @@
     ],
     "sections": [
       {
-        "heading": "Keys and cardinality",
-        "body": "A foreign key points to another table's key. orders has many rows for one customer. order_lines has many rows for one order. Joining a customer to orders changes the grain to orders, potentially dropping customers or multiplying their attributes."
+        "heading": "Understand the relationship",
+        "body": "customers.customer_id identifies a customer. orders.customer_id refers to that customer. A customer can have no orders or many orders. INNER JOIN keeps matching records, whereas LEFT JOIN also keeps the customer without an order and supplies NULL for order fields."
       },
       {
-        "heading": "Preserving unmatched records",
-        "body": "LEFT JOIN keeps the left record when no match exists, setting right columns to NULL. A filter on the right table in WHERE can accidentally turn a left join into an inner join. Move such a restriction into ON when retaining unmatched rows matters."
+        "heading": "Keep unmatched records",
+        "body": "For a report of all customers with their completed-order counts, put status = 'Completed' in the ON condition. If you put it in WHERE, customers with no matching completed order disappear. COUNT(o.order_id) then gives zero for the remaining unmatched customer."
       },
       {
-        "heading": "Anti-joins and self-joins",
-        "body": "NOT EXISTS checks for absence without the NULL complications of NOT IN. Self-joins use two aliases of the same table, for example employee and manager. Name aliases so each role is clear."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "The join key defines which rows match. LEFT JOIN produces one null-extended row for an unmatched left record; a customer with two orders appears twice. Decide whether the output is at customer or order grain before selecting measures."
+        "heading": "Check for absence and self-joins",
+        "body": "NOT EXISTS asks whether no matching record exists. It is useful for finding products never sold. Use two aliases for an employee self-join so employee and manager roles are clear. Check the result count before adding a further join."
       }
     ],
-    "dialect": "RIGHT and FULL OUTER JOIN require SQLite 3.39+; this course uses portable LEFT JOIN patterns.",
+    "dialect": "Explicit JOIN ... ON works in all three engines. SQL Server does not support the USING shorthand.",
     "outcomes": [
       "Product categories",
       "All customer regions",
@@ -971,24 +841,10 @@
       "Manager relationships"
     ],
     "prerequisite": "Beginner lessons and safe data-change labs",
-    "plain": "A join looks up matching information in another table. One customer can match many orders, so one original row may become several.",
-    "connection": "Uses B1 keys and B3 grain. A3 explains what happens when two independent one-to-many joins multiply records.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "The join key defines which rows match. LEFT JOIN produces one null-extended row for an unmatched left record; a customer with two orders appears twice. Decide whether the output is at customer or order grain before selecting measures."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Customer 1 has two matches. Customer 2 remains visible with zero matched order IDs."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "A right-side WHERE filter after LEFT JOIN removes NULL-extended rows. Put the qualifying predicate in ON when the left record must survive. COUNT(*) after a left join counts the unmatched row too."
-      }
-    ],
+    "plain": "A customer can place three orders. When you join customers to orders, that customer's name appears three times. Nothing has gone wrong, but the result is now a list of orders.",
+    "connection": "B1 introduced keys and B3 introduced grouping. A3 will show why joining two sets of detail records can inflate totals.",
     "pitfalls": [
-      "A right-side WHERE filter after LEFT JOIN removes NULL-extended rows. Put the qualifying predicate in ON when the left record must survive. COUNT(*) after a left join counts the unmatched row too."
+      "A left join can return more rows than the left table. COUNT(*) counts the NULL-extended row even when there is no matching order."
     ],
     "mini_example": {
       "sql": "WITH c(id) AS (VALUES(1),(2)),o(id,cid) AS (VALUES(10,1),(11,1)) SELECT c.id,COUNT(o.id) FROM c LEFT JOIN o ON o.cid=c.id GROUP BY c.id ORDER BY c.id",
@@ -1009,7 +865,7 @@
     "id": "I2",
     "level": "Intermediate",
     "title": "Business metrics",
-    "lesson": "Revenue here means completed-order line value after discounts, before returns. Costs are captured at purchase. Always distinguish orders, lines, units and customers.",
+    "lesson": "Calculate business measures at the level where they make sense.",
     "example": "SELECT SUM(net_cents) FROM order_values WHERE status='Completed';",
     "exercises": [
       {
@@ -1063,23 +919,19 @@
     ],
     "sections": [
       {
-        "heading": "Define a metric before writing SQL",
-        "body": "Use completed orders unless told otherwise. net_cents is discounted line revenue before returns. Units, line count, order count and distinct customers are different denominators. A line with three units still belongs to one order."
+        "heading": "Define the measure",
+        "body": "A completed-order revenue figure uses line_values.net_cents after discounts and before returns. Unless the exercise says otherwise, exclude cancelled and pending orders from sales measures. Count DISTINCT order_id when your source is order lines."
       },
       {
-        "heading": "Historical values",
-        "body": "The line price and cost describe the transaction at purchase, while the product price is a current catalogue value. Calculate historical revenue and margin from line values, not the current catalogue."
+        "heading": "Use the price at purchase",
+        "body": "products.list_price_cents is the current catalogue price. order_lines.unit_price_cents and unit_cost_cents record values at the transaction. Historical revenue should use the line price, not a current catalogue value."
       },
       {
-        "heading": "Zero groups and averages",
-        "body": "To retain a customer with no completed order, use a left join and put the status condition in ON. COALESCE the aggregate to zero. Average order value is SUM(order revenue) / number of orders; do not average raw lines."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A metric has a grain, a measure and an eligible population. For average order value, sum lines within each order first. Then average those order totals. The order containing more lines must not get more influence just because it has more rows."
+        "heading": "Average order value",
+        "body": "First calculate one total per order. Then average those totals. An order with five lines must not carry five times the weight of a single-line order. Use a LEFT JOIN for customers without completed orders when the question calls for them."
       }
     ],
-    "dialect": "Integer cents are exact here. In other engines, DECIMAL is also appropriate for monetary calculations.",
+    "dialect": "Integer cents avoid floating-point currency errors here. DECIMAL is useful in PostgreSQL and SQL Server.",
     "outcomes": [
       "Completed revenue",
       "Revenue per customer",
@@ -1089,24 +941,10 @@
       "Return units"
     ],
     "prerequisite": "Beginner lessons and safe data-change labs",
-    "plain": "Count baskets for orders, count items for units, and add prices times quantities for revenue.",
-    "connection": "B3 aggregates and I1 joins combine here. A3 and M2 separate orders, payments and returns before calculation.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A metric has a grain, a measure and an eligible population. For average order value, sum lines within each order first. Then average those order totals. The order containing more lines must not get more influence just because it has more rows."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Order 1 totals 50 and order 2 totals 100. Their average is 75, not the line average of 50."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "A current catalogue price is not a historical selling price. Averaging line values gives a different result from averaging order values. Completed status must be applied consistently."
-      }
-    ],
+    "plain": "One basket with five items is still one order. Count baskets for orders, add quantities for units and add discounted line values for revenue.",
+    "connection": "Use aggregation from B3 and relationships from I1. A3 and M2 extend these rules to settlement and returns.",
     "pitfalls": [
-      "A current catalogue price is not a historical selling price. Averaging line values gives a different result from averaging order values. Completed status must be applied consistently."
+      "Do not mix revenue with payment amounts. Split payments and failed attempts are separate from the value of a completed sale."
     ],
     "mini_example": {
       "sql": "WITH l(oid,amount) AS (VALUES(1,20),(1,30),(2,100)),o AS (SELECT oid,SUM(amount) total FROM l GROUP BY oid) SELECT AVG(total) FROM o",
@@ -1122,7 +960,7 @@
     "id": "I3",
     "level": "Intermediate",
     "title": "Subqueries and CTEs",
-    "lesson": "A common table expression names an intermediate relation. Scalar subqueries return a single value; correlated EXISTS tests whether a matching row exists. UNION combines compatible result sets.",
+    "lesson": "Break a longer query into smaller queries that you can inspect independently.",
     "example": "WITH totals AS (SELECT customer_id,SUM(net_cents) AS revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT COUNT(*) FROM totals;",
     "exercises": [
       {
@@ -1176,23 +1014,19 @@
     ],
     "sections": [
       {
-        "heading": "Subquery shapes",
-        "body": "A scalar subquery returns a single value, such as an average. A multirow subquery can be used with EXISTS or IN. Correlated subqueries refer to outer rows; a join or aggregation can often express the same logic."
+        "heading": "A query inside a query",
+        "body": "A scalar subquery should return one value, such as AVG(total). A subquery used with EXISTS only asks whether a row exists. A correlated subquery refers to the current outer row, which can be useful for checking whether a specific customer ordered."
       },
       {
-        "heading": "CTEs and set operators",
-        "body": "A CTE is a named query scoped to a statement. It helps separate business logic into readable steps; it is not necessarily materialised. UNION removes duplicates, UNION ALL preserves them, INTERSECT returns shared rows, EXCEPT left-only rows."
+        "heading": "Name a step with WITH",
+        "body": "A common table expression is available to the statement that follows it. Give the expression a descriptive name such as order_totals. Run its SELECT separately before combining it with a second expression. CTEs do not necessarily create stored tables."
       },
       {
-        "heading": "Check intermediate results",
-        "body": "Run the CTE body independently to inspect its grain and row counts. Only then join or filter. Compare equivalent queries on a second dataset, especially where NULL or duplicate values affect set operations."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A CTE is a named result available to one statement. Write the inner question first, inspect its rows, and then use its output as an input to the next question. A correlated subquery uses values from the current outer row."
+        "heading": "Choose a set operator",
+        "body": "UNION removes duplicate output rows. UNION ALL keeps them. INTERSECT gives shared rows and EXCEPT gives rows found only in the first input. I6 explores what each means for customer sets."
       }
     ],
-    "dialect": "SQL Server requires a preceding statement to be terminated before WITH; SQLite accepts a standalone WITH query.",
+    "dialect": "All three engines support nonrecursive CTEs. In SQL Server, a preceding statement must be terminated before WITH.",
     "outcomes": [
       "Above-average price",
       "Repeat completed buyers",
@@ -1202,24 +1036,10 @@
       "Regional sales"
     ],
     "prerequisite": "Beginner lessons and safe data-change labs",
-    "plain": "A CTE gives a temporary name to a question so you can use its answer in the next question.",
-    "connection": "Builds on subqueries and grouped results. A1 uses CTEs to rank already aggregated rows; M1 uses them to isolate first purchases.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A CTE is a named result available to one statement. Write the inner question first, inspect its rows, and then use its output as an input to the next question. A correlated subquery uses values from the current outer row."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "The CTE creates two totals, 50 and 100. The scalar subquery calculates 75, so only order 2 qualifies."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "A CTE does not automatically materialise or speed up a query. A scalar subquery should return one value. NOT IN can behave unexpectedly if its subquery contains NULL."
-      }
-    ],
+    "plain": "Suppose you need orders worth more than the average order. First work out the order totals, then the average, then filter the totals.",
+    "connection": "CTEs build on aggregation and joins. We use them to prepare ranked results in A1, and to find first purchases in M1.",
     "pitfalls": [
-      "A CTE does not automatically materialise or speed up a query. A scalar subquery should return one value. NOT IN can behave unexpectedly if its subquery contains NULL."
+      "A scalar subquery with multiple rows is ambiguous. NOT IN can produce unexpected results if the subquery contains NULL."
     ],
     "mini_example": {
       "sql": "WITH l(oid,amount) AS (VALUES(1,20),(1,30),(2,100)),totals AS (SELECT oid,SUM(amount) total FROM l GROUP BY oid) SELECT oid,total FROM totals WHERE total>(SELECT AVG(total) FROM totals)",
@@ -1236,47 +1056,29 @@
     "id": "I4",
     "level": "Intermediate",
     "title": "Procurement and many-to-many joins",
-    "plain": "A supplier can sell many products, and a product can have many suppliers. The linking table is the address book that connects them.",
-    "connection": "Build on I1 cardinality. Procurement introduces bridge tables and order headers/lines. In M4 you will measure supplier performance without counting the same order repeatedly.",
-    "lesson": "A bridge has one row per valid pair. Join on both columns where the relationship has a composite key. Aggregate line costs before combining them with order-level measures.",
+    "plain": "One product can come from several suppliers, and each supplier can offer several products. A supplier catalogue lists the valid pairs.",
+    "connection": "The join rules from I1 apply here to two keys. M4 uses these same relationships to calculate procurement costs and stock coverage.",
+    "lesson": "Use a linking table to connect products, suppliers and purchase orders.",
     "example": "SELECT sp.product_id,s.name,sp.wholesale_cents FROM supplier_products sp JOIN suppliers s USING(supplier_id) WHERE sp.product_id=1",
     "prerequisite": "Beginner modules and earlier intermediate joins",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "A bridge has one row per valid pair. Join on both columns where the relationship has a composite key. Aggregate line costs before combining them with order-level measures."
+        "heading": "Read the bridge table",
+        "body": "supplier_products has one record for each supplier_id and product_id pair. The two columns together identify an offer. A purchase line should match the supplier attached to its purchase order as well as the product on the line."
       },
       {
-        "heading": "How this connects",
-        "body": "Build on I1 cardinality. Procurement introduces bridge tables and order headers/lines. In M4 you will measure supplier performance without counting the same order repeatedly."
+        "heading": "Purchase headers and lines",
+        "body": "purchase_orders records one purchase order and its status. purchase_lines records the items and quantities bought. Multiply quantity by unit_cost_cents for the line cost. Count purchase orders from the header, not the lines."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A supplier can sell many products, and a product can have many suppliers. The linking table is the address book that connects them. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A many-to-many relationship requires a linking relation containing each valid pair. In procurement, supplier ID plus product ID identifies an offer. Group purchase lines to an order before counting orders or calculating order-level delivery rates."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A many-to-many relationship requires a linking relation containing each valid pair. In procurement, supplier ID plus product ID identifies an offer. Group purchase lines to an order before counting orders or calculating order-level delivery rates."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Product 10 has two suppliers, but remains one product. Product 11 has one. The bridge's grain is supplier/product."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Joining supplier offers only on product_id can duplicate a purchase line for each supplier. Join both supplier and product when checking whether a particular supplier offers that product."
+        "heading": "Combine supply with inventory",
+        "body": "Inventory is recorded by store and product. Open supply must first be totalled using both store_id and product_id. Join those totals to inventory using both keys. Matching on product_id alone can mix stock from different stores."
       }
     ],
     "pitfalls": [
-      "Joining supplier offers only on product_id can duplicate a purchase line for each supplier. Join both supplier and product when checking whether a particular supplier offers that product."
+      "Joining an offer only on product_id can duplicate a purchase line for every possible supplier. Match both relevant keys."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "Composite primary and foreign keys work across the three databases. SQL Server requires explicit ON clauses.",
     "outcomes": [
       "Supplier catalogue",
       "Suppliers per product",
@@ -1315,7 +1117,7 @@
       {
         "id": "I4-4",
         "title": "Purchase order units",
-        "prompt": "Return po_id and total units per purchase order for IDs 1–100.",
+        "prompt": "Return po_id and total units per purchase order for IDs 1 to 100.",
         "solution": "SELECT po_id,SUM(quantity) FROM purchase_lines WHERE po_id<=100 GROUP BY po_id",
         "hint": "Group line quantities by header.",
         "ordered": false
@@ -1372,47 +1174,29 @@
     "id": "I5",
     "level": "Intermediate",
     "title": "Web sessions and event data",
-    "plain": "A session is a visit; events are the steps taken during that visit. Counting clicks does not tell you how many people visited.",
-    "connection": "The order/line distinction in I2 becomes session/event here. A7 and M5 use this grain distinction to calculate conversion and funnels without inflating counts.",
-    "lesson": "One visit may contain repeat views and several events. Count distinct session IDs to describe sessions, count events for activity, and count distinct customers only for identified users.",
+    "plain": "A shopper opens a product page twice in one visit. That is two views, one session and possibly one known customer.",
+    "connection": "The header and detail distinction from I2 applies to sessions and events. A7 and M5 use that distinction to calculate conversion without counting people twice.",
+    "lesson": "Work out whether a website measure describes visits, clicks or people.",
     "example": "SELECT s.session_id,s.device,e.event_type FROM web_sessions s JOIN web_events e USING(session_id) WHERE s.session_id=1 ORDER BY e.event_no",
     "prerequisite": "Beginner modules and earlier intermediate joins",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "One visit may contain repeat views and several events. Count distinct session IDs to describe sessions, count events for activity, and count distinct customers only for identified users."
+        "heading": "The session and the event",
+        "body": "web_sessions has one row per visit. web_events has a sequence of actions for each session_id. The event_no records their order. A session may have multiple Product view events, so a direct join repeats the session details."
       },
       {
-        "heading": "How this connects",
-        "body": "The order/line distinction in I2 becomes session/event here. A7 and M5 use this grain distinction to calculate conversion and funnels without inflating counts."
+        "heading": "Choose a denominator",
+        "body": "To count views, count event records. To count sessions that viewed a product, count DISTINCT session_id after filtering. To count identified customers, count distinct non-null customer_id. Anonymous visitors have no customer ID and should not be grouped into one person."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A session is a visit; events are the steps taken during that visit. Counting clicks does not tell you how many people visited. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A session is one visit. A view, cart click and checkout are individual events inside it. Repeated views may be useful for click volume but should not inflate a session count."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A session is one visit. A view, cart click and checkout are individual events inside it. Repeated views may be useful for click volume but should not inflate a session count."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "There are three view events but only two sessions containing a view."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Counting events is not the same as counting sessions or customers. An anonymous session has no known customer; never group all anonymous sessions into one person."
+        "heading": "Trace an individual visit",
+        "body": "Filter web_events to one session_id and order by event_no. Follow the landing, view, cart, checkout and purchase steps. Later we will group these events into flags and compare the order of the stages."
       }
     ],
     "pitfalls": [
-      "Counting events is not the same as counting sessions or customers. An anonymous session has no known customer; never group all anonymous sessions into one person."
+      "A synthetic Purchase event represents web behaviour in this dataset. It is not a matched retail order or a proof of payment."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "COUNT(DISTINCT column) and sequence ordering are portable. The date functions used in time-based visitor reports differ.",
     "outcomes": [
       "Sessions by device",
       "Event types",
@@ -1443,7 +1227,7 @@
       {
         "id": "I5-3",
         "title": "Session event count",
-        "prompt": "Return session_id and number of events for sessions 1–100.",
+        "prompt": "Return session_id and number of events for sessions 1 to 100.",
         "solution": "SELECT session_id,COUNT(*) FROM web_events WHERE session_id<=100 GROUP BY session_id",
         "hint": "Group by session.",
         "ordered": false
@@ -1504,47 +1288,29 @@
     "id": "I6",
     "level": "Intermediate",
     "title": "Set operations and reusable query stages",
-    "plain": "Imagine comparing two membership lists: UNION combines them, INTERSECT keeps shared members, and EXCEPT keeps only members of the first list.",
-    "connection": "I3 introduced CTEs; here set operations combine equivalent grains. M1 uses the same concepts for retention, and A3 uses them for exception checks.",
-    "lesson": "Each branch of a set operation must have compatible columns. UNION removes duplicates; UNION ALL preserves them. Use a CTE to name a set before counting it.",
+    "plain": "If one list contains buyers and another contains support customers, you can find who is in both, who is only in one or everyone in either.",
+    "connection": "I3 introduced set operators. Here we work at customer ID level. The same thinking supports cohort analysis and quality checks later.",
+    "lesson": "Compare membership lists without confusing shared rows with repeated events.",
     "example": "SELECT customer_id FROM orders WHERE status='Completed' INTERSECT SELECT customer_id FROM support_tickets",
     "prerequisite": "Beginner modules and earlier intermediate joins",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Each branch of a set operation must have compatible columns. UNION removes duplicates; UNION ALL preserves them. Use a CTE to name a set before counting it."
+        "heading": "Choose the correct set",
+        "body": "UNION combines distinct members from both inputs. INTERSECT returns members present in both. EXCEPT returns the members of the first input absent from the second. UNION ALL concatenates rows and deliberately retains duplicates."
       },
       {
-        "heading": "How this connects",
-        "body": "I3 introduced CTEs; here set operations combine equivalent grains. M1 uses the same concepts for retention, and A3 uses them for exception checks."
+        "heading": "Make the columns compatible",
+        "body": "Each branch needs the same number of columns in the same positions with comparable types. When combining ticket IDs and purchase order IDs, they refer to different entities. Include a source label if you need to preserve that distinction."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Imagine comparing two membership lists: UNION combines them, INTERSECT keeps shared members, and EXCEPT keeps only members of the first list. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "Each set branch must return columns representing the same kind of value. UNION gives the combined distinct set, UNION ALL retains repeated records, INTERSECT gives overlap, EXCEPT gives left-only records."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "Each set branch must return columns representing the same kind of value. UNION gives the combined distinct set, UNION ALL retains repeated records, INTERSECT gives overlap, EXCEPT gives left-only records."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "ID 2 is the only shared member. The duplicate in set A is not returned twice."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Using UNION when duplicates represent real events can erase legitimate activity. Combining IDs from different business entities without labels produces numbers that look comparable but are not."
+        "heading": "Use sets in a report",
+        "body": "Put a distinct customer set into a CTE. Join it to customers when you need segment information. Check that an intersection cannot contain more distinct customers than either input set. Exclude NULL customer IDs from sets of identified visitors."
       }
     ],
     "pitfalls": [
-      "Using UNION when duplicates represent real events can erase legitimate activity. Combining IDs from different business entities without labels produces numbers that look comparable but are not."
+      "UNION can remove legitimate repeated observations. Use UNION ALL for an event log unless duplicates are explicitly unwanted."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "UNION, UNION ALL, INTERSECT and EXCEPT are supported by all three engines.",
     "outcomes": [
       "Customers with orders and tickets",
       "Order customers without tickets",
@@ -1593,7 +1359,7 @@
         "title": "Total operational records",
         "prompt": "Return number of rows from combining all purchase order IDs and all ticket IDs, preserving duplicates.",
         "solution": "WITH x AS (SELECT po_id id FROM purchase_orders UNION ALL SELECT ticket_id FROM support_tickets) SELECT COUNT(*) FROM x",
-        "hint": "Use UNION ALL; IDs belong to different domains.",
+        "hint": "Use UNION ALL. IDs belong to different domains.",
         "ordered": false
       },
       {
@@ -1635,47 +1401,29 @@
     "id": "I7",
     "level": "Intermediate",
     "title": "Data profiling and business rules",
-    "plain": "Before calculating a metric, inspect the ingredients. A missing field, duplicate key or impossible date can change the answer.",
-    "connection": "Use keys from I1, NULL handling from B6 and grouped metrics from I2. Profiling is the foundation for A3 and the mastery quality audit.",
-    "lesson": "Compare row count with distinct key count, inspect nulls, check expected domains and chronological order. A count of zero exceptions is a result, not a missing answer.",
+    "plain": "If a list has duplicate IDs, missing ratings or dates in the wrong order, you want to find those issues before producing a report.",
+    "connection": "Use keys, counts, joins and missing-value checks from earlier lessons. M7 combines these into an audit with separate totals and exception rules.",
+    "lesson": "Check the data before relying on a business figure.",
     "example": "SELECT COUNT(*) AS rows,COUNT(DISTINCT customer_id) AS distinct_keys,COUNT(region_id) AS known_regions FROM customers",
     "prerequisite": "Beginner modules and earlier intermediate joins",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Compare row count with distinct key count, inspect nulls, check expected domains and chronological order. A count of zero exceptions is a result, not a missing answer."
+        "heading": "Check key uniqueness",
+        "body": "Compare COUNT(*) with COUNT(DISTINCT customer_id) for the customers table. For composite keys, group by all key columns and check HAVING COUNT(*) > 1. A repeated product ID in purchase lines is normal, but a repeated line ID is not."
       },
       {
-        "heading": "How this connects",
-        "body": "Use keys from I1, NULL handling from B6 and grouped metrics from I2. Profiling is the foundation for A3 and the mastery quality audit."
+        "heading": "Test a business rule",
+        "body": "Find tickets where closed_on < opened_on. Count received orders without received dates. These are different rules and should each have their own result. A zero exception count is useful information."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Before calculating a metric, inspect the ingredients. A missing field, duplicate key or impossible date can change the answer. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A profile counts records, distinct keys and missing values before business analysis. Test explicit rules, such as a child row needing a valid parent. An exception register identifies which rules fail and how often."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A profile counts records, distinct keys and missing values before business analysis. Test explicit rules, such as a child row needing a valid parent. An exception register identifies which rules fail and how often."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "There are three rows, only two distinct keys and one missing rating. These checks describe different problems."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Zero exceptions is a meaningful result. A declared foreign key is not necessarily enforced on every SQLite connection. Verify data and constraint settings rather than inferring quality from the schema name."
+        "heading": "Inspect relationships and missing fields",
+        "body": "LEFT JOIN a child to its parent and look for missing matches. A constraint definition is not always proof that all imported data was checked. In SQLite, foreign key enforcement must be enabled per connection. Record which population and rule you tested."
       }
     ],
     "pitfalls": [
-      "Zero exceptions is a meaningful result. A declared foreign key is not necessarily enforced on every SQLite connection. Verify data and constraint settings rather than inferring quality from the schema name."
+      "A missing rating may be normal. A missing required parent record is a different problem. Do not label every missing value as a data defect."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "Constraint enforcement and catalog inspection differ among engines. The basic count and anti-join checks are portable.",
     "outcomes": [
       "Customer key profile",
       "Ticket date exceptions",
@@ -1768,13 +1516,13 @@
     "id": "A1",
     "level": "Advanced",
     "title": "Window functions",
-    "lesson": "Windows calculate over related rows without collapsing them. PARTITION BY restarts a calculation; ORDER BY defines sequence. ROW_NUMBER selects one deterministic row; RANK retains ties. ROWS frames explicitly define running totals.",
+    "lesson": "Calculate totals and rankings alongside individual rows instead of collapsing them.",
     "example": "SELECT order_id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) FROM orders LIMIT 5;",
     "exercises": [
       {
         "id": "A1-1",
         "title": "First completed order",
-        "prompt": "Return customer_id, order_id and ordered_on for each customer's first completed order; break same-day ties by order_id.",
+        "prompt": "Return customer_id, order_id and ordered_on for each customer's first completed order. For orders on the same day, choose the lowest order_id.",
         "solution": "WITH x AS (SELECT customer_id,order_id,ordered_on,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) rn FROM orders WHERE status='Completed') SELECT customer_id,order_id,ordered_on FROM x WHERE rn=1",
         "hint": "Rank within customers, then filter in an outer query.",
         "ordered": false
@@ -1814,7 +1562,7 @@
       {
         "id": "A1-6",
         "title": "Revenue quartiles",
-        "prompt": "Return customer_id and NTILE(4) by descending completed revenue, breaking ties by customer_id; exclude customers without completed orders.",
+        "prompt": "Return customer_id and NTILE(4) by descending completed revenue. Break ties by customer_id and exclude customers without completed orders.",
         "solution": "WITH t AS (SELECT customer_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,NTILE(4) OVER(ORDER BY revenue DESC,customer_id) FROM t",
         "hint": "NTILE divides ordered rows, not total revenue.",
         "ordered": false
@@ -1822,23 +1570,19 @@
     ],
     "sections": [
       {
-        "heading": "Aggregate versus window",
-        "body": "GROUP BY collapses rows, while window functions attach calculations to existing rows. First aggregate to the business grain (monthly totals or product revenue), then use a window on that relation."
+        "heading": "Partition and order",
+        "body": "PARTITION BY tells the function where to start a new group. ORDER BY inside OVER tells it how to sequence that group. SUM(amount) OVER(PARTITION BY region) displays the regional total beside every row. It does not sort the final result."
       },
       {
-        "heading": "Ranks, ties and deterministic selection",
-        "body": "ROW_NUMBER gives each row a distinct position, RANK leaves gaps after ties, and DENSE_RANK does not. For top three products per category use ROW_NUMBER with a stable tie-break. Do not add a tie-break to RANK if ties should share ranks."
+        "heading": "Rank the right input",
+        "body": "To rank store revenue, first calculate one revenue value per store. Then apply RANK or ROW_NUMBER to those totals. Ranking order lines instead would answer a different question. Use a CTE to separate the two stages."
       },
       {
-        "heading": "Frames and ordering",
-        "body": "PARTITION BY restarts a window. ORDER BY within OVER controls its calculation, not final presentation. Specify ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW for a running row-based total, avoiding default peer-group behaviour."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "An aggregate returns one row per group; a window can use the same group without removing its individual rows. PARTITION BY starts a new group; ORDER BY determines the sequence inside it. Apply rank after aggregating to the business grain."
+        "heading": "Use neighbouring rows",
+        "body": "LAG returns an earlier row's value and LEAD returns a later value. They are useful for comparing months once the input contains one row per month. A missing previous row produces NULL, which is often preferable to an invented zero."
       }
     ],
-    "dialect": "Window functions require SQLite 3.25+. QUALIFY is not supported; filter in an outer SELECT.",
+    "dialect": "SQLite, PostgreSQL and SQL Server support common window functions. Their default frame and null-handling details need attention.",
     "outcomes": [
       "First completed order",
       "Price ranking",
@@ -1848,24 +1592,10 @@
       "Revenue quartiles"
     ],
     "prerequisite": "Intermediate joins and aggregation",
-    "plain": "Instead of reducing each pile to one number, write the pile's number beside every record. That is a window function.",
-    "connection": "B3 GROUP BY collapses rows. Windows preserve rows and add information; A2 uses frames across dates and M3 uses ranks after aggregation.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "An aggregate returns one row per group; a window can use the same group without removing its individual rows. PARTITION BY starts a new group; ORDER BY determines the sequence inside it. Apply rank after aggregating to the business grain."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Both A rows remain, with the group total 30 attached. The B row has 5. GROUP BY alone would return only two rows."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Adding a unique ID to RANK removes ties; use the ID only when deterministic ROW_NUMBER is intended. A window's ORDER BY does not guarantee final result ordering."
-      }
-    ],
+    "plain": "A shop has sales of 10 and 20. GROUP BY gives you one total of 30. A window function can put 30 beside both sales while keeping the two original rows.",
+    "connection": "You already know grouped totals from B3. Windows preserve those rows or add calculations to grouped output. A2 uses windows across dates and A4 examines ranks and frames.",
     "pitfalls": [
-      "Adding a unique ID to RANK removes ties; use the ID only when deterministic ROW_NUMBER is intended. A window's ORDER BY does not guarantee final result ordering."
+      "ORDER BY inside OVER does not guarantee final display order. Put an ORDER BY at the end if presentation order matters."
     ],
     "mini_example": {
       "sql": "WITH t(id,region,amount) AS (VALUES(1,'A',10),(2,'A',20),(3,'B',5)) SELECT id,SUM(amount) OVER(PARTITION BY region) FROM t ORDER BY id",
@@ -1890,7 +1620,7 @@
     "id": "A2",
     "level": "Advanced",
     "title": "Time series and missing periods",
-    "lesson": "Calendar tables preserve dates without activity. LAG compares periods, and explicit windows define moving statistics. Date arithmetic in SQLite uses date(), strftime() and julianday().",
+    "lesson": "Make time-series calculations that include days without recorded activity.",
     "example": "SELECT day FROM calendar WHERE day BETWEEN '2025-01-01' AND '2025-01-07';",
     "exercises": [
       {
@@ -1904,7 +1634,7 @@
       {
         "id": "A2-2",
         "title": "Monthly change",
-        "prompt": "Return month, completed revenue and difference from preceding month's revenue; first difference NULL.",
+        "prompt": "Return month, completed revenue and the difference from the previous month's revenue. The first difference should be NULL.",
         "solution": "WITH t AS (SELECT substr(ordered_on,1,7) month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month,revenue,revenue-LAG(revenue) OVER(ORDER BY month) FROM t",
         "hint": "Subtract LAG(revenue).",
         "ordered": false
@@ -1944,23 +1674,19 @@
     ],
     "sections": [
       {
-        "heading": "Calendar spine",
-        "body": "Observed order dates omit days without activity. Build a complete set of dates from calendar and left join the daily totals. A seven-row window means seven calendar days only when every calendar day is represented."
+        "heading": "Build a calendar first",
+        "body": "Select the days or months you need from calendar. Aggregate completed orders to the same period and left join the result. Use COALESCE to fill a genuine no-sales period with zero. Do not turn an unknown or incomplete source period into zero without evidence."
       },
       {
-        "heading": "Period arithmetic",
-        "body": "ISO date strings sort chronologically. strftime groups by month; julianday supports elapsed days. A monthly change is current revenue minus previous period revenue. The first period has no predecessor, so leave its change NULL."
+        "heading": "Use a frame",
+        "body": "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW includes seven records. It represents seven calendar days only when each day appears exactly once. Aggregate to day level before calculating the window."
       },
       {
-        "heading": "Observation windows",
-        "body": "A cohort is defined by its first qualifying event. Restrict completed purchases when identifying first purchase. A cohort near the end of the dataset has less follow-up time; avoid comparing incomplete periods as if exposure were equal."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A row-based moving window counts rows, not elapsed days. If a quiet day is absent from the input, a three-row window might span more than three calendar days. Generate or select a calendar first, fill genuine no-activity days with zero, then calculate the moving sum."
+        "heading": "Keep the earlier days needed by the window",
+        "body": "For a March seven-day moving average, include the final six February days in the input to the window calculation. Filter to March in a later query. Filtering first would shorten the early March windows and change their values."
       }
     ],
-    "dialect": "SQLite date modifiers differ from SQL Server DATEADD/DATEDIFF and PostgreSQL interval expressions.",
+    "dialect": "SQLite uses date and strftime. PostgreSQL has generate_series and date_trunc. SQL Server can use a calendar table with DATEADD.",
     "outcomes": [
       "Daily revenue with zero days",
       "Monthly change",
@@ -1970,24 +1696,10 @@
       "Customers active in final 90 days"
     ],
     "prerequisite": "Intermediate joins and aggregation",
-    "plain": "Make a calendar with every day written down, even days when nobody bought anything. Then the previous six rows really are six previous days.",
-    "connection": "B5 date boundaries and A1 windows connect here. M1 cohorts depend on the same calendar definitions.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A row-based moving window counts rows, not elapsed days. If a quiet day is absent from the input, a three-row window might span more than three calendar days. Generate or select a calendar first, fill genuine no-activity days with zero, then calculate the moving sum."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Day 2 is present as zero. On day 3 the two-day sum is 0 + 4, not 2 + 4 from the last two observed sales rows."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "A date spine does not mean every missing value should be zero. Distinguish known no-activity from missing source data. Compute the rolling window over the intended period before filtering if earlier days are needed."
-      }
-    ],
+    "plain": "If sales happened on Monday and Wednesday but not Tuesday, a report of three calendar days must still show Tuesday.",
+    "connection": "B5 established date boundaries. A1 introduced LAG and running calculations. The complete calendar makes those tools reliable for fixed-day windows.",
     "pitfalls": [
-      "A date spine does not mean every missing value should be zero. Distinguish known no-activity from missing source data. Compute the rolling window over the intended period before filtering if earlier days are needed."
+      "LAG on observed sales days skips empty dates. A complete time series avoids that problem."
     ],
     "mini_example": {
       "sql": "WITH c(day) AS (VALUES(1),(2),(3),(4)),s(day,n) AS (VALUES(1,2),(3,4)),d AS (SELECT c.day,COALESCE(s.n,0) n FROM c LEFT JOIN s USING(day)) SELECT day,n,SUM(n) OVER(ORDER BY day ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM d ORDER BY day",
@@ -2020,7 +1732,7 @@
     "id": "A3",
     "level": "Advanced",
     "title": "Data quality and dimensional analysis",
-    "lesson": "Separate measures with different grains before joining. A failed payment is not settlement; a returned unit is not necessarily an entire line. Reconciliation exposes differences rather than hiding them.",
+    "lesson": "Recognise when joins multiply money or quantities, and repair the query.",
     "example": "SELECT order_id,SUM(amount_cents) FROM payments WHERE status='Settled' GROUP BY order_id LIMIT 5;",
     "exercises": [
       {
@@ -2042,7 +1754,7 @@
       {
         "id": "A3-3",
         "title": "Return rate by product",
-        "prompt": "Return product_id, completed units, returned units and returned percentage rounded to two decimals; only products with completed sales.",
+        "prompt": "Return product_id, completed units, returned units and the returned percentage rounded to two decimals. Include only products with completed sales.",
         "solution": "WITH s AS (SELECT l.product_id,SUM(l.quantity) units FROM order_lines l JOIN orders o USING(order_id) WHERE o.status='Completed' GROUP BY l.product_id),r AS (SELECT l.product_id,SUM(r.quantity) units FROM returns r JOIN order_lines l USING(line_id) GROUP BY l.product_id) SELECT s.product_id,s.units,COALESCE(r.units,0),ROUND(100.0*COALESCE(r.units,0)/s.units,2) FROM s LEFT JOIN r USING(product_id)",
         "hint": "Use separately aggregated numerator and denominator.",
         "ordered": false
@@ -2074,23 +1786,19 @@
     ],
     "sections": [
       {
-        "heading": "Fan-out traps",
-        "body": "An order with three lines and two settled payments yields six rows when the tables are joined directly. Adding line revenue on that join doubles it; adding payments triples them. Aggregate each side to order grain first."
+        "heading": "Spot the fan-out",
+        "body": "An order can have several lines and several payment records. Joining them both to orders at once creates one row for every matching line and payment pair. Inspect the joined row count and compare it with the distinct line and payment IDs."
       },
       {
-        "heading": "Denominator and numerator",
-        "body": "Return rate is returned units divided by completed units, not count of return records divided by orders. Retain sold products with no returns. Use 100.0 for percentages and guard zero denominators."
+        "heading": "Aggregate separately",
+        "body": "Sum line_values by order_id in one CTE. Sum settled payments by order_id in another. Join those two results at order level. Keep the sale when a payment is missing, and decide how to display the settlement amount."
       },
       {
-        "heading": "Reconciliation",
-        "body": "Compare expected revenue and settlement without assuming equality. Failed payments are not settled payments; deliberately underpaid orders are present. Report the difference and investigate, rather than interpreting it as fraud or profit."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "When one order has multiple lines and payments, a join pairs every line with every payment. This multiplies both sums. Aggregate lines and payments independently to order grain, then join one row to one row. Keep failed attempts out of settlement."
+        "heading": "Check the totals",
+        "body": "Compare total revenue from the independent line aggregation with the sum from order_values. Report payment differences separately. A partial payment can produce a genuine difference rather than an error."
       }
     ],
-    "dialect": "GROUPING SETS, ROLLUP and CUBE are not native SQLite features. Use separate grouped queries with UNION ALL, or see the companion DuckDB OLAP repository.",
+    "dialect": "CTEs and preaggregation work in all three engines. Use equivalent conditional CASE expressions for portability.",
     "outcomes": [
       "Settlement by order",
       "Settlement discrepancies",
@@ -2100,24 +1808,10 @@
       "Employee hierarchy"
     ],
     "prerequisite": "Intermediate joins and aggregation",
-    "plain": "If one order has three lines and two payments, pairing every line with every payment creates six rows. Total each side first to avoid counting money twice.",
-    "connection": "I1 explains join cardinality and I2 defines order revenue. M2 applies the same repair to returns, settlement and margin.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "When one order has multiple lines and payments, a join pairs every line with every payment. This multiplies both sums. Aggregate lines and payments independently to order grain, then join one row to one row. Keep failed attempts out of settlement."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "There are two lines and two payments. Their true totals are both 50; a raw join would produce four rows and inflated sums."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "SUM(DISTINCT amount) is not a valid fan-out repair: two genuinely different lines can have the same amount. Always repair the grain, not the arithmetic symptom."
-      }
-    ],
+    "plain": "Two order lines and two payments make four combinations when joined directly. Adding those rows counts each original amount twice.",
+    "connection": "I1 introduced one-to-many relationships. I2 explained what a business measure counts. M2 applies the same repair to revenue, payments and returns.",
     "pitfalls": [
-      "SUM(DISTINCT amount) is not a valid fan-out repair: two genuinely different lines can have the same amount. Always repair the grain, not the arithmetic symptom."
+      "SUM(DISTINCT amount) is not a repair. Two separate payments can have identical amounts and both need to be counted."
     ],
     "mini_example": {
       "sql": "WITH l(oid,v) AS (VALUES(1,20),(1,30)),p(oid,v) AS (VALUES(1,25),(1,25)),a AS (SELECT oid,SUM(v) revenue FROM l GROUP BY oid),b AS (SELECT oid,SUM(v) paid FROM p GROUP BY oid) SELECT a.oid,revenue,paid,revenue-paid FROM a JOIN b USING(oid)",
@@ -2129,54 +1823,36 @@
           0
         ]
       ],
-      "explanation": "There are two lines and two payments. Their true totals are both 50; a raw join would produce four rows and inflated sums."
+      "explanation": "There are two lines and two payments. Their true totals are both 50. A raw join would produce four rows and inflated sums."
     }
   },
   {
     "id": "A4",
     "level": "Advanced",
     "title": "Window frames, ranks and distributions",
-    "plain": "Imagine looking at a row through a moving window. The row stays on the page, but its calculation can see neighbouring rows or the whole group.",
-    "connection": "A1 introduced windows. Here explicitly choose frames, rank methods and partitions. M1 uses distributions and M7 uses windows to diagnose temporal patterns.",
-    "lesson": "ROW_NUMBER, RANK and DENSE_RANK differ on ties. ROWS counts positions; RANGE groups peers. FIRST_VALUE and LAST_VALUE depend on frame boundaries. LEAD and LAG retrieve neighbouring values.",
+    "plain": "Two runners finishing at the same time share a rank. A moving average instead looks at a defined number of neighbouring records.",
+    "connection": "A1 introduced partitions. This lesson adds explicit frames and tie handling, which are important for distributions, supplier rankings and later temporal queries.",
+    "lesson": "Decide how ties should be handled and exactly which rows a window calculation can see.",
     "example": "SELECT product_id,category_id,list_price_cents,DENSE_RANK() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC) FROM products",
     "prerequisite": "Previous levels and earlier advanced modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "ROW_NUMBER, RANK and DENSE_RANK differ on ties. ROWS counts positions; RANGE groups peers. FIRST_VALUE and LAST_VALUE depend on frame boundaries. LEAD and LAG retrieve neighbouring values."
+        "heading": "Three ways to rank",
+        "body": "ROW_NUMBER gives each row a unique position. RANK assigns tied rows the same rank and skips the positions they occupy. DENSE_RANK also shares ranks but leaves no gaps. Add a unique tie-break for ROW_NUMBER when you need one reproducible winner."
       },
       {
-        "heading": "How this connects",
-        "body": "A1 introduced windows. Here explicitly choose frames, rank methods and partitions. M1 uses distributions and M7 uses windows to diagnose temporal patterns."
+        "heading": "Rows and peers",
+        "body": "ROWS specifies a frame by record position. RANGE can include peers with the same ordering value. When you use an ordered SUM, an explicit ROWS frame avoids surprising jumps caused by ties. Choose a unique ordering key for a row-by-row calculation."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Imagine looking at a row through a moving window. The row stays on the page, but its calculation can see neighbouring rows or the whole group. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "ROW_NUMBER assigns one position per row; RANK assigns tied rows the same position and leaves gaps; DENSE_RANK shares ranks without gaps. A ROWS frame is a range of row positions, while a RANGE frame can include peer rows. LAST_VALUE uses the current frame, not automatically the entire partition."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "ROW_NUMBER assigns one position per row; RANK assigns tied rows the same position and leaves gaps; DENSE_RANK shares ranks without gaps. A ROWS frame is a range of row positions, while a RANGE frame can include peer rows. LAST_VALUE uses the current frame, not automatically the entire partition."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "The tied 100s both rank first. The next RANK is 3; DENSE_RANK is 2. ROW_NUMBER uses the ID to choose a distinct position."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Use an explicit frame for first/last and running calculations. A unique tie-break is appropriate for choosing one row but changes tie-sensitive RANK semantics."
+        "heading": "First and last values",
+        "body": "FIRST_VALUE and LAST_VALUE return values from the current frame. LAST_VALUE does not automatically mean the final record of the partition. Use ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING when the whole group should be visible."
       }
     ],
     "pitfalls": [
-      "Use an explicit frame for first/last and running calculations. A unique tie-break is appropriate for choosing one row but changes tie-sensitive RANK semantics."
+      "Adding a unique ID to RANK's ordering removes ties. Keep the value-only order when tied values should share the rank."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "Window functions are available in all three engines. Explicit frames help avoid relying on engine defaults.",
     "outcomes": [
       "Dense price ranks",
       "Category price difference",
@@ -2247,9 +1923,9 @@
       {
         "id": "A4-8",
         "title": "Rolling supplier lead average",
-        "prompt": "Return supplier_id,po_id and average actual receipt days over current and previous two received POs per supplier, ordered internally by ordered_on,po_id; round to two decimals.",
+        "prompt": "Return supplier_id, po_id and average receipt days for the current and previous two received purchase orders per supplier. Use ordered_on and po_id to order each window. Round the average to two decimals.",
         "solution": "SELECT supplier_id,po_id,ROUND(AVG(JULIANDAY(received_on)-JULIANDAY(ordered_on)) OVER(PARTITION BY supplier_id ORDER BY ordered_on,po_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),2) FROM purchase_orders WHERE status='Received'",
-        "hint": "Filter before the window; use a three-row frame.",
+        "hint": "Filter to received orders before using a three-row window.",
         "ordered": false
       }
     ],
@@ -2275,54 +1951,36 @@
           3
         ]
       ],
-      "explanation": "The tied 100s both rank first. The next RANK is 3; DENSE_RANK is 2. ROW_NUMBER uses the ID to choose a distinct position."
+      "explanation": "The tied 100s both rank first. The next RANK is 3. DENSE_RANK is 2. ROW_NUMBER uses the ID to choose a distinct position."
     }
   },
   {
     "id": "A5",
     "level": "Advanced",
     "title": "Inventory movements and time-series analysis",
-    "plain": "A stock movement is money in or out of a wallet, except the units are products. A running balance adds signed movements in order.",
-    "connection": "B7 covers signed totals and A2 calendar windows. Inventory is a snapshot, not the same measure as movement history; later M4 combines procurement and demand without pretending that the snapshot reconciles to an unspecified opening balance.",
-    "lesson": "Aggregate daily movements before running totals. Use a calendar spine when missing days must appear. The snapshot is independently generated; cumulative movements alone are not actual stock.",
+    "plain": "If five units arrive and two are sold, stock has changed by three. You still need the starting quantity to know the ending stock.",
+    "connection": "B7 showed signed totals. A2 showed calendar windows. M4 combines inventory snapshots and open procurement at the correct level.",
+    "lesson": "Analyse changes in stock over time without confusing movements with balances.",
     "example": "SELECT moved_on,SUM(delta) FROM stock_movements WHERE store_id=1 AND product_id=1 GROUP BY moved_on ORDER BY moved_on",
     "prerequisite": "Previous levels and earlier advanced modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Aggregate daily movements before running totals. Use a calendar spine when missing days must appear. The snapshot is independently generated; cumulative movements alone are not actual stock."
+        "heading": "Stock and movement are different",
+        "body": "inventory stores a snapshot for each store and product. stock_movements records changes such as receipts, sales and adjustments. Sum delta to calculate net change. For a report of units sold, use -delta for rows whose reason is Sale."
       },
       {
-        "heading": "How this connects",
-        "body": "B7 covers signed totals and A2 calendar windows. Inventory is a snapshot, not the same measure as movement history; later M4 combines procurement and demand without pretending that the snapshot reconciles to an unspecified opening balance."
+        "heading": "Summarise movements by day",
+        "body": "Several changes can happen on the same date. Group by store, product and moved_on before taking a running total. Use a calendar left join if you need days with no movement."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A stock movement is money in or out of a wallet, except the units are products. A running balance adds signed movements in order. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "Inventory stock is a snapshot of quantity at one time. A movement is a signed change. Summing movements gives net movement over a period, not closing stock without a known opening balance. First group movements by date and store/product, then use a cumulative sum."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "Inventory stock is a snapshot of quantity at one time. A movement is a signed change. Summing movements gives net movement over a period, not closing stock without a known opening balance. First group movements by date and store/product, then use a cumulative sum."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Net movements are +10, -5 and +4, so cumulative net change is +9. Actual ending stock would require an opening quantity."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Do not add stock snapshots from different days as though they were flows. Keep sale units positive for demand reports but signed in the movement ledger. A generated snapshot need not reconcile to an independent movement series."
+        "heading": "Interpret the result",
+        "body": "A cumulative sum of movements gives the change since the start of the selected period. Add a documented opening balance to get an ending quantity. The training inventory snapshot was generated independently, so it is not a balance reconciled from these movements."
       }
     ],
     "pitfalls": [
-      "Do not add stock snapshots from different days as though they were flows. Keep sale units positive for demand reports but signed in the movement ledger. A generated snapshot need not reconcile to an independent movement series."
+      "Do not sum stock snapshots across time as if they were sales or receipts. Keep unit measures and monetary measures separate."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "Use date functions appropriate to the engine and explicit window frames for cumulative movement.",
     "outcomes": [
       "Movement by store and month",
       "Stock movement components",
@@ -2369,7 +2027,7 @@
       {
         "id": "A5-5",
         "title": "Peak sale movement month",
-        "prompt": "Return month and positive sold units for the highest sold-unit month; earliest month breaks ties.",
+        "prompt": "Return the month with the highest number of units sold and the positive number of units sold. If months tie, choose the earliest.",
         "solution": "SELECT SUBSTR(moved_on,1,7) m,SUM(-delta) n FROM stock_movements WHERE reason='Sale' GROUP BY m ORDER BY n DESC,m LIMIT 1",
         "hint": "Filter sale movements and invert sign.",
         "ordered": false
@@ -2425,47 +2083,29 @@
     "id": "A6",
     "level": "Advanced",
     "title": "Service and fulfilment metrics",
-    "plain": "A clock starts when a ticket opens and stops when it closes. Open tickets have no end yet; averaging them as zero would make service look better than it is.",
-    "connection": "B5 dates and I1 left joins support service analysis. A3 denominator discipline applies to SLA rates; M6 later links event timestamps and exceptions across operational facts.",
-    "lesson": "Closed-ticket duration excludes open tickets. Rates specify the eligible population. Shipment events are separate from order status; delivered orders are not assumed to include all dispatched orders.",
+    "plain": "A ticket has a clock that starts when it is opened. Until it is closed, you know how long it has been open but not its final resolution time.",
+    "connection": "B5 dealt with elapsed days. A3 dealt with separate sources. M6 will use opening and closing events to reconstruct historical backlogs.",
+    "lesson": "Measure service workload, resolution times and delivery performance.",
     "example": "SELECT topic,COUNT(*) AS tickets,COUNT(closed_on) AS closed FROM support_tickets GROUP BY topic",
     "prerequisite": "Previous levels and earlier advanced modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Closed-ticket duration excludes open tickets. Rates specify the eligible population. Shipment events are separate from order status; delivered orders are not assumed to include all dispatched orders."
+        "heading": "Define a service population",
+        "body": "COUNT(*) gives the number of tickets and COUNT(closed_on) gives the number closed. A closure rate uses all tickets as the denominator. A three-day target among closed tickets uses only closed tickets. These are different measures."
       },
       {
-        "heading": "How this connects",
-        "body": "B5 dates and I1 left joins support service analysis. A3 denominator discipline applies to SLA rates; M6 later links event timestamps and exceptions across operational facts."
+        "heading": "Calculate duration",
+        "body": "Subtract opened_on from closed_on for closed tickets. Average these durations and report how many tickets were included. For the median, rank the durations and select the middle record or middle two records. Open tickets should be counted separately."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A clock starts when a ticket opens and stops when it closes. Open tickets have no end yet; averaging them as zero would make service look better than it is. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A service metric needs both a start and an end event. Open tickets have no end yet and should be counted separately. An SLA rate among closed tickets is a different measure from the percentage of all tickets currently resolved within the target."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A service metric needs both a start and an end event. Open tickets have no end yet and should be counted separately. An SLA rate among closed tickets is a different measure from the percentage of all tickets currently resolved within the target."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Three tickets exist; two are closed with mean duration 3.5 days. One of the two closed tickets meets a three-day target."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Do not substitute zero for an unknown duration. A delivered event missing from the dataset cannot be interpreted as a delivery delay of zero. Report the population used by each rate."
+        "heading": "Match dispatch to delivery",
+        "body": "shipment_events records dispatch and delivery by order. Join the two event types on the same order_id to calculate transit days. Use NOT EXISTS to find dispatched orders without a delivery event."
       }
     ],
     "pitfalls": [
-      "Do not substitute zero for an unknown duration. A delivered event missing from the dataset cannot be interpreted as a delivery delay of zero. Report the population used by each rate."
+      "A missing delivery event is not a zero-day transit. A ticket still open cannot be assigned a final resolution time."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "SQLite uses JULIANDAY for elapsed days. PostgreSQL can subtract dates and SQL Server uses DATEDIFF.",
     "outcomes": [
       "Closure rate",
       "Three-day SLA",
@@ -2504,7 +2144,7 @@
       {
         "id": "A6-4",
         "title": "Last ticket per customer",
-        "prompt": "Return customer_id,ticket_id,opened_on for most recent ticket, tie broken by largest ticket_id.",
+        "prompt": "Return customer_id, ticket_id,opened_on for most recent ticket, tie broken by largest ticket_id.",
         "solution": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY opened_on DESC,ticket_id DESC) rn FROM support_tickets) SELECT customer_id,ticket_id,opened_on FROM t WHERE rn=1",
         "hint": "Rank within customer.",
         "ordered": false
@@ -2552,54 +2192,36 @@
           1
         ]
       ],
-      "explanation": "Three tickets exist; two are closed with mean duration 3.5 days. One of the two closed tickets meets a three-day target."
+      "explanation": "Three tickets exist. Two are closed with mean duration 3.5 days. One of the two closed tickets meets a three-day target."
     }
   },
   {
     "id": "A7",
     "level": "Advanced",
     "title": "Marketing and funnel measurement",
-    "plain": "A funnel counts visits that reach each stage, not every repeated click. Each stage should have the same population definition.",
-    "connection": "I5 event grain and A3 independent aggregation become session flags. A7 prepares M5 multi-stage analysis; campaign response is separate from actual purchase attribution.",
-    "lesson": "Build one row per session using conditional MAX. Use real-valued division and explicit denominator. A Purchase event is a synthetic web event, not a joined retail transaction.",
+    "plain": "A visitor who presses Add to cart three times has reached that stage once. Count the visit, not the button presses.",
+    "connection": "I5 separated sessions from events. A3 showed why you should aggregate first. M5 will require events to occur in a particular order.",
+    "lesson": "Measure a conversion funnel with one record per visit rather than one record per click.",
     "example": "WITH f AS (SELECT session_id,MAX(event_type='Purchase') bought FROM web_events GROUP BY session_id) SELECT SUM(bought),COUNT(*) FROM f",
     "prerequisite": "Previous levels and earlier advanced modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Build one row per session using conditional MAX. Use real-valued division and explicit denominator. A Purchase event is a synthetic web event, not a joined retail transaction."
+        "heading": "Convert events to flags",
+        "body": "Group web_events by session_id. MAX(CASE WHEN event_type = 'Add to cart' THEN 1 ELSE 0 END) tells you whether a session reached the cart. Build a flag for each stage. The resulting table has one row per session."
       },
       {
-        "heading": "How this connects",
-        "body": "I5 event grain and A3 independent aggregation become session flags. A7 prepares M5 multi-stage analysis; campaign response is separate from actual purchase attribution."
+        "heading": "Count stages and calculate rates",
+        "body": "Join the session flags to web_sessions for device or source. Add the flags to count sessions reaching a stage. Divide purchasing sessions by all eligible sessions to calculate session conversion. Checkout-to-purchase loss has checkout sessions as its relevant starting population."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A funnel counts visits that reach each stage, not every repeated click. Each stage should have the same population definition. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A funnel is a sequence of eligible stages measured at a common grain. For each session, MAX(CASE...) turns repeated events into a single yes/no flag. Aggregate those flags for stage counts, then compute conversion with an explicit denominator."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A funnel is a sequence of eligible stages measured at a common grain. For each session, MAX(CASE...) turns repeated events into a single yes/no flag. Aggregate those flags for stage counts, then compute conversion with an explicit denominator."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Three sessions, two cart sessions and one purchase session. Repeated cart events in session 1 count only once."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "A stage count should not be inflated by repeated clicks. Event flags prove presence, not order; when sequential order matters, compare event positions. Synthetic web purchases are not joined retail transactions."
+        "heading": "Be clear about what you measured",
+        "body": "Presence flags tell you that an event occurred. They do not prove which event came first. The training web Purchase event is not a matched order. Campaign responses are also separate from retail purchases."
       }
     ],
     "pitfalls": [
-      "A stage count should not be inflated by repeated clicks. Event flags prove presence, not order; when sequential order matters, compare event positions. Synthetic web purchases are not joined retail transactions."
+      "Counting raw clicks inflates conversion when a visitor repeats the same action. Use session flags or distinct session IDs."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "MAX(CASE...) works across engines. SQLite's shorter MAX(event_type='Purchase') expression is not portable to SQL Server.",
     "outcomes": [
       "Session conversion",
       "Device funnel",
@@ -2622,7 +2244,7 @@
       {
         "id": "A7-2",
         "title": "Device funnel",
-        "prompt": "Return device,sessions,cart sessions and purchase sessions.",
+        "prompt": "Return device, sessions,cart sessions and purchase sessions.",
         "solution": "WITH f AS (SELECT session_id,MAX(event_type='Add to cart') cart,MAX(event_type='Purchase') bought FROM web_events GROUP BY session_id) SELECT s.device,COUNT(*),SUM(f.cart),SUM(f.bought) FROM web_sessions s JOIN f USING(session_id) GROUP BY s.device",
         "hint": "Aggregate event flags first.",
         "ordered": false
@@ -2646,7 +2268,7 @@
       {
         "id": "A7-5",
         "title": "Campaign response percentages",
-        "prompt": "Return campaign_id,contacts,respondents and response percentage rounded to two decimals.",
+        "prompt": "Return campaign_id, contacts,respondents and response percentage rounded to two decimals.",
         "solution": "SELECT campaign_id,COUNT(*),SUM(responded),ROUND(100.0*AVG(responded),2) FROM campaign_contacts GROUP BY campaign_id",
         "hint": "Responded is a binary flag.",
         "ordered": false
@@ -2662,7 +2284,7 @@
       {
         "id": "A7-7",
         "title": "Best response campaign per channel",
-        "prompt": "Return channel,campaign_id and response rate as a fraction rounded to four decimals; tie break by campaign_id.",
+        "prompt": "Return channel, campaign_id and the response rate as a fraction rounded to four decimals. Break ties by campaign_id.",
         "solution": "WITH t AS (SELECT c.channel,c.campaign_id,AVG(cc.responded) rate FROM campaigns c JOIN campaign_contacts cc USING(campaign_id) GROUP BY c.channel,c.campaign_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY channel ORDER BY rate DESC,campaign_id) rn FROM t) SELECT channel,campaign_id,ROUND(rate,4) FROM w WHERE rn=1",
         "hint": "Rank unrounded rates.",
         "ordered": false
@@ -2692,7 +2314,7 @@
     "id": "M1",
     "level": "Mastery",
     "title": "Cohorts and customer behaviour",
-    "lesson": "Mastery exercises combine several grains and time definitions. Explicitly define eligibility, denominators and observation windows. Censored cohorts need care; the examples describe observed activity only.",
+    "lesson": "Follow customer groups from their first completed purchase to later purchases.",
     "example": "WITH firsts AS (SELECT customer_id,MIN(ordered_on) first_day FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT * FROM firsts LIMIT 5;",
     "exercises": [
       {
@@ -2738,7 +2360,7 @@
       {
         "id": "M1-6",
         "title": "Reactivation",
-        "prompt": "Return customer_id and count of completed purchases preceded by a gap of at least 90 days; exclude customers with no such purchase.",
+        "prompt": "Return customer_id and the number of completed purchases preceded by a gap of at least 90 days. Exclude customers without such a purchase.",
         "solution": "WITH t AS (SELECT customer_id,julianday(ordered_on)-julianday(LAG(ordered_on) OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id)) gap FROM orders WHERE status='Completed') SELECT customer_id,COUNT(*) FROM t WHERE gap>=90 GROUP BY customer_id",
         "hint": "Filter calculated gaps before counting.",
         "ordered": false
@@ -2746,23 +2368,19 @@
     ],
     "sections": [
       {
-        "heading": "Cohort eligibility",
-        "body": "Find the first completed purchase per customer. A monthly cohort activity matrix counts unique customers per cohort and activity month. Use a cohort size as denominator and exclude the final month when measuring next-month retention."
+        "heading": "Find the first purchase",
+        "body": "Select completed orders and group by customer_id. MIN(ordered_on) identifies the first completed purchase. Convert that date to its calendar month. That is the cohort assigned to the customer, not the date of the customer's registration."
       },
       {
-        "heading": "Distribution rather than average alone",
-        "body": "Median uses the middle ordered row or the two middle rows. With ties, use a stable order. Percentiles and quartiles describe distribution, not necessarily business segments with equal revenue."
+        "heading": "Find later activity",
+        "body": "For each cohort member, check whether another completed order falls in the next calendar month. EXISTS or distinct customer IDs keep several orders from counting the same person several times. Divide returning members by the original cohort size."
       },
       {
-        "heading": "Behaviour over time",
-        "body": "LAG within customer gives the preceding purchase; differences between dates give gaps. A 90-day reactivation rule is an illustrative definition. It excludes first purchases and does not identify intent or causal drivers."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "First-purchase cohorts group people by the time they first became eligible. Measure later activity using distinct people, not orders. The cohort size remains the denominator; exclude cohorts without sufficient follow-up for a fixed retention horizon."
+        "heading": "Compare groups fairly",
+        "body": "A cohort at the end of the available data may not have a full month in which to return. Exclude it from a fixed next-month comparison or label it as not yet observable. Distinguish no return from insufficient follow-up."
       }
     ],
-    "dialect": "SQLite has no built-in PERCENTILE_CONT in standard builds; the median exercise uses portable window positions.",
+    "dialect": "Use the engine's calendar-month addition and truncation functions. Do not approximate next month with 30 days.",
     "outcomes": [
       "Cohort activity matrix",
       "Next-month retention",
@@ -2772,24 +2390,10 @@
       "Reactivation"
     ],
     "prerequisite": "Advanced windows, CTEs and reconciliation",
-    "plain": "Group customers by the month they first bought something, then see who comes back. Compare people who had the same opportunity to return.",
-    "connection": "A2 covers dates and A1 covers first/previous rows. Use I3 CTEs to identify first purchase and group repeated activity.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "First-purchase cohorts group people by the time they first became eligible. Measure later activity using distinct people, not orders. The cohort size remains the denominator; exclude cohorts without sufficient follow-up for a fixed retention horizon."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "The January cohort contains two customers; one returns in February despite making two purchases. Next-month retention is 1 / 2 = 50%."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Do not compare the final cohort's next-month retention if the next month is outside the observed period. Repeated purchases in one month must count the customer once. A median is not necessarily an observed value for an even population."
-      }
-    ],
+    "plain": "Imagine ten customers first buy in January. If four of those ten buy again in February, January's next-month retention is 40%.",
+    "connection": "The calendar rules from A2, first-record logic from A1 and CTEs from I3 all come together here.",
     "pitfalls": [
-      "Do not compare the final cohort's next-month retention if the next month is outside the observed period. Repeated purchases in one month must count the customer once. A median is not necessarily an observed value for an even population."
+      "Counting orders instead of people can push a retention percentage above 100. Check the numerator against the original cohort size."
     ],
     "mini_example": {
       "sql": "WITH o(cid,m) AS (VALUES(1,'2025-01'),(1,'2025-02'),(1,'2025-02'),(2,'2025-01'),(3,'2025-02')),f AS (SELECT cid,MIN(m) first_m FROM o GROUP BY cid) SELECT first_m,COUNT(DISTINCT cid),COUNT(DISTINCT CASE WHEN first_m='2025-01' AND m='2025-02' THEN cid END) FROM o JOIN f USING(cid) WHERE first_m='2025-01' GROUP BY first_m",
@@ -2800,14 +2404,14 @@
           1
         ]
       ],
-      "explanation": "The January cohort contains two customers; one returns in February despite making two purchases. Next-month retention is 1 / 2 = 50%."
+      "explanation": "The January cohort contains two customers. One returns in February despite making two purchases. Next-month retention is 1 / 2 = 50%."
     }
   },
   {
     "id": "M2",
     "level": "Mastery",
     "title": "Multi-grain financial analysis",
-    "lesson": "Revenue, settlement, returns and margin are distinct measures. Returns use the original discounted unit price; this generated dataset has exact whole-cent discounted unit prices. Avoid fan-out and state what the metric excludes.",
+    "lesson": "Compare sales, payments, costs and returns without double counting.",
     "example": "SELECT SUM(net_cents),SUM(cost_total_cents) FROM line_values;",
     "exercises": [
       {
@@ -2845,7 +2449,7 @@
       {
         "id": "M2-5",
         "title": "Category share within store",
-        "prompt": "Return store_id,category_id, completed revenue and percentage of that store's revenue rounded to two decimals.",
+        "prompt": "Return store_id, category_id, completed revenue and percentage of that store's revenue rounded to two decimals.",
         "solution": "WITH t AS (SELECT o.store_id,p.category_id,SUM(l.net_cents) revenue FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE o.status='Completed' GROUP BY o.store_id,p.category_id) SELECT store_id,category_id,revenue,ROUND(100.0*revenue/SUM(revenue) OVER(PARTITION BY store_id),2) FROM t",
         "hint": "The denominator is the store's full revenue, not the global total.",
         "ordered": false
@@ -2855,29 +2459,25 @@
         "title": "Gross margin after returns",
         "prompt": "Return category_id and completed gross margin after reversing both returned revenue and returned unit cost.",
         "solution": "SELECT p.category_id,SUM(l.net_cents-l.cost_total_cents-COALESCE(r.quantity,0)*(l.unit_price_cents*(100-l.discount_pct)/100-l.unit_cost_cents)) FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) LEFT JOIN returns r USING(line_id) WHERE o.status='Completed' GROUP BY p.category_id",
-        "hint": "Each line has at most one return record; reverse returned units' net price and cost.",
+        "hint": "Each line has at most one return record. Reverse returned units' net price and cost.",
         "ordered": false
       }
     ],
     "sections": [
       {
-        "heading": "Separate financial facts",
-        "body": "An order may have several lines, several payments and some returned units. Line revenue is before returns and excludes tax and shipping. Payments measure settlement, not recognised revenue. Always write down which dates and status filters apply."
+        "heading": "Work at the line level first",
+        "body": "The discounted sale value comes from quantity, unit price and discount. The recorded cost belongs to the same sale. When a return covers part of a line, reverse only the returned quantity. A simplified return-adjusted margin also reverses the corresponding unit cost."
       },
       {
-        "heading": "Return attribution",
-        "body": "Returned value uses original discounted unit price. Assigning returns to original sale month differs from a return-date cash or accounting report. The exercises explicitly use sale-month attribution."
+        "heading": "Bring totals to order level",
+        "body": "Aggregate lines, return values and settled payments independently. Link the resulting totals by order_id. Failed attempts are not settlement. A completed order without settlement must remain visible when assessing outstanding exposure."
       },
       {
-        "heading": "Shares, cumulative sums and margin",
-        "body": "A store share uses store revenue as denominator; concentration uses total completed revenue. Gross margin after returns reverses the returned revenue and cost under the exercise's simplified inventory assumptions. It is not an accounting standard."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "Financial facts differ in both timing and meaning. A line records a sale, a payment records settlement, and a return records reversed units. Calculate independently, choose sale-date or return-date attribution, and join only once at the common grain."
+        "heading": "Check scope and timing",
+        "body": "Decide whether a return is attributed to its original sale period or the return date. These approaches can give different monthly totals. For each report, state the rule and compare independently calculated order and line totals before reporting differences."
       }
     ],
-    "dialect": "SQL Server and PostgreSQL support DECIMAL types; this SQLite dataset uses whole cents with exact discount arithmetic.",
+    "dialect": "Keep exact cents or a fixed decimal type. SQL Server and PostgreSQL offer decimal types with explicit precision.",
     "outcomes": [
       "Net revenue after returns",
       "Store settlement reconciliation",
@@ -2887,24 +2487,10 @@
       "Gross margin after returns"
     ],
     "prerequisite": "Advanced windows, CTEs and reconciliation",
-    "plain": "A sale, a payment and a return are three different records of events. Reconcile their totals; don't pretend they are the same amount.",
-    "connection": "A3 fan-out and I2 metric definitions are prerequisites. M4 applies this same grain discipline to procurement.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "Financial facts differ in both timing and meaning. A line records a sale, a payment records settlement, and a return records reversed units. Calculate independently, choose sale-date or return-date attribution, and join only once at the common grain."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Gross revenue is 700, returned value is 100, and remaining simplified gross margin is 2×40 + 2×100 = 280."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Never subtract the entire line value when only one of several units is returned. Do not join raw payments to raw return lines. A simplified margin reversal assumes returned unit cost is reversed; real accounting may require different treatment."
-      }
-    ],
+    "plain": "A customer may buy three units, pay in two instalments and return one unit. These are separate events. Add each type of record at the right level before bringing the results together.",
+    "connection": "I2 established historical sales values. A3 repaired fan-out between lines and payments. This lesson adds returns and margin.",
     "pitfalls": [
-      "Never subtract the entire line value when only one of several units is returned. Do not join raw payments to raw return lines. A simplified margin reversal assumes returned unit cost is reversed; real accounting may require different treatment."
+      "Do not join raw payment and return records to raw lines. Revenue and settlement may legitimately differ."
     ],
     "mini_example": {
       "sql": "WITH l(qty,price,cost,returned) AS (VALUES(3,100,60,1),(2,200,100,0)) SELECT SUM(qty*price),SUM(returned*price),SUM((qty-returned)*(price-cost)) FROM l",
@@ -2922,7 +2508,7 @@
     "id": "M3",
     "level": "Mastery",
     "title": "Complex analytical patterns",
-    "lesson": "Use a calendar spine and correct partition keys. Conditional aggregation builds comparable measures; recursive CTEs traverse hierarchies. Use explicit tie rules and test alternative datasets rather than hard-coding known answers.",
+    "lesson": "Solve complicated questions by separating them into smaller, testable stages.",
     "example": "SELECT COUNT(*) FROM orders WHERE status='Completed';",
     "exercises": [
       {
@@ -2938,7 +2524,7 @@
         "title": "Product pairs",
         "prompt": "Return the ten most frequent unordered product pairs in completed orders: smaller product_id, larger product_id and distinct order count. Sort count descending then IDs ascending.",
         "solution": "SELECT a.product_id,b.product_id,COUNT(DISTINCT a.order_id) n FROM order_lines a JOIN order_lines b ON a.order_id=b.order_id AND a.product_id<b.product_id JOIN orders o ON o.order_id=a.order_id WHERE o.status='Completed' GROUP BY a.product_id,b.product_id ORDER BY n DESC,a.product_id,b.product_id LIMIT 10",
-        "hint": "Self-join lines on order; inequality avoids mirrored pairs.",
+        "hint": "Self-join lines on order. Inequality avoids mirrored pairs.",
         "ordered": true
       },
       {
@@ -2952,7 +2538,7 @@
       {
         "id": "M3-4",
         "title": "Top store per month",
-        "prompt": "Return month, store_id and completed revenue for the leading store each month; break ties by ascending store_id.",
+        "prompt": "Return month, store_id and completed revenue for the leading store each month. Break ties by the lowest store_id.",
         "solution": "WITH t AS (SELECT substr(ordered_on,1,7) month,store_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1,2),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY month ORDER BY revenue DESC,store_id) rn FROM t) SELECT month,store_id,revenue FROM r WHERE rn=1",
         "hint": "Aggregate before ranking.",
         "ordered": false
@@ -2968,7 +2554,7 @@
       {
         "id": "M3-6",
         "title": "Capstone: customer value and payment exposure",
-        "prompt": "Return customer_id, completed order count, completed revenue, settled payments on those orders and revenue minus settled payments for the 20 highest-revenue completed buyers. Break ties by customer_id; order by revenue descending then customer_id.",
+        "prompt": "Return customer_id, completed order count, completed revenue, settled payments on those orders and revenue minus settled payments for the 20 highest-revenue completed buyers. Break ties by customer_id. Order by revenue descending then customer_id.",
         "solution": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id),t AS (SELECT o.customer_id,COUNT(*) n,SUM(o.net_cents) revenue,SUM(COALESCE(p.paid,0)) paid FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' GROUP BY o.customer_id) SELECT customer_id,n,revenue,paid,revenue-paid FROM t ORDER BY revenue DESC,customer_id LIMIT 20",
         "hint": "Reconcile payments at order grain, then aggregate by customer.",
         "ordered": true
@@ -2976,27 +2562,19 @@
     ],
     "sections": [
       {
-        "heading": "Build reliable query stages",
-        "body": "Break a capstone into eligibility, grain, metric calculations and final ordering. Check totals at each step. For conditional aggregation, include zero-valued groups and use NULLIF for zero denominators."
+        "heading": "Find consecutive sequences",
+        "body": "Take distinct dates for the entity you are analysing. Convert them to a numerical day value and subtract ROW_NUMBER ordered by date. Consecutive dates share the same difference. Group by that difference to measure each run."
       },
       {
-        "heading": "Advanced patterns",
-        "body": "Self-join line pairs using a strict product-ID inequality to avoid mirrored pairs. Recursive CTEs traverse a hierarchy from a defined anchor; real hierarchies may contain cycles and require cycle protection."
+        "heading": "Find pairs without repeats",
+        "body": "To count unordered product pairs from order lines, join the lines on order_id and require the first product ID to be smaller than the second. Count distinct orders. The inequality prevents a pair being counted as both A/B and B/A."
       },
       {
-        "heading": "Gaps and islands",
-        "body": "Deduplicate dates, number rows within each group and subtract the row number from the date ordinal. Consecutive dates share the same offset; aggregate each island, then select its largest run."
-      },
-      {
-        "heading": "Validate and explain",
-        "body": "A correct result is only the beginning. Explain query grain, cardinality, tie rules, NULL treatment and assumptions. Use EXPLAIN QUERY PLAN to inspect access paths, then measure on representative data. Indexes have storage and write costs; one small benchmark cannot prove universal performance."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "A complex pattern is usually a composition of simple operations. For gaps and islands, order distinct dates and subtract their row number from the date ordinal. Consecutive dates have the same offset; a gap starts a new island."
+        "heading": "Walk a hierarchy",
+        "body": "A recursive CTE starts with an anchor, such as employees without managers. Its recursive part finds employees whose manager was found in the previous step. Include a stopping condition or cycle handling when working with data that may contain broken hierarchies."
       }
     ],
-    "dialect": "SQLite query plans and concurrency differ from PostgreSQL and SQL Server. Practice the principles here, then transfer them using the target engine's documentation.",
+    "dialect": "SQLite and PostgreSQL use WITH RECURSIVE. SQL Server uses WITH for recursive CTEs and has its own recursion limits.",
     "outcomes": [
       "Year-over-year category revenue",
       "Product pairs",
@@ -3006,24 +2584,10 @@
       "Capstone: customer value and payment exposure"
     ],
     "prerequisite": "Advanced windows, CTEs and reconciliation",
-    "plain": "Break a hard question into smaller questions. Write each answer down, check it, then use it in the next step.",
-    "connection": "Combines CTEs, windows, self-joins and date arithmetic. M7 turns those tools into independent validation and quality checks.",
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "A complex pattern is usually a composition of simple operations. For gaps and islands, order distinct dates and subtract their row number from the date ordinal. Consecutive dates have the same offset; a gap starts a new island."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Days 1–2 form a two-day island, days 4–6 a three-day island. The longest streak is three."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Deduplicate event dates before finding consecutive-day streaks. Without a partition, one store's activity can affect another store's run. Recursive CTEs need a termination condition and real hierarchies may contain cycles."
-      }
-    ],
+    "plain": "To find a run of consecutive shopping days, sort the dates, give each one a position and look for where the sequence breaks.",
+    "connection": "This lesson uses CTEs, windows, self-joins and grouped counts from earlier modules. M7 adds independent checks to these multi-stage queries.",
     "pitfalls": [
-      "Deduplicate event dates before finding consecutive-day streaks. Without a partition, one store's activity can affect another store's run. Recursive CTEs need a termination condition and real hierarchies may contain cycles."
+      "Deduplicate dates before analysing streaks. Use partitions so one customer's dates cannot affect another customer's run."
     ],
     "mini_example": {
       "sql": "WITH d(day) AS (VALUES(1),(2),(4),(5),(6)),g AS (SELECT day,day-ROW_NUMBER() OVER(ORDER BY day) grp FROM d),runs AS (SELECT grp,COUNT(*) n FROM g GROUP BY grp) SELECT MAX(n) FROM runs",
@@ -3032,54 +2596,36 @@
           3
         ]
       ],
-      "explanation": "Days 1–2 form a two-day island, days 4–6 a three-day island. The longest streak is three."
+      "explanation": "Days 1 to 2 form a two-day island, days 4 to 6 a three-day island. The longest streak is three."
     }
   },
   {
     "id": "M4",
     "level": "Mastery",
     "title": "Supplier reliability and stock planning",
-    "plain": "Before buying more stock, ask three separate questions: what is on the shelf, what is already on order, and how quickly do suppliers deliver?",
-    "connection": "Connect I4 procurement, A5 inventory and A6 delivery timing. Separate each grain before combining indicators. This is a simplified planning model, not actual replenishment advice.",
-    "lesson": "Build order-level delivery KPIs, calculate weighted line costs and join open quantities to stock at the composite store/product grain. Do not infer demand forecasts from generated snapshots.",
+    "plain": "Before buying more stock, ask what is on the shelf, what is already on order and how reliably the supplier delivers.",
+    "connection": "I4 explained supplier and product keys. A5 and A6 explained stock and time measures. Here we combine those results without losing their meaning.",
+    "lesson": "Use procurement, inventory and delivery information to identify supply gaps.",
     "example": "WITH p AS (SELECT po_id,SUM(quantity) units FROM purchase_lines GROUP BY po_id) SELECT COUNT(*),SUM(units) FROM p",
     "prerequisite": "Previous levels and earlier mastery modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Build order-level delivery KPIs, calculate weighted line costs and join open quantities to stock at the composite store/product grain. Do not infer demand forecasts from generated snapshots."
+        "heading": "Measure the supplier correctly",
+        "body": "Count received purchase orders at header level. Compare received_on with expected_on to find on-time deliveries. Calculate actual lead time from ordered_on to received_on. Do not multiply the order count by the number of purchase lines."
       },
       {
-        "heading": "How this connects",
-        "body": "Connect I4 procurement, A5 inventory and A6 delivery timing. Separate each grain before combining indicators. This is a simplified planning model, not actual replenishment advice."
+        "heading": "Calculate weighted cost",
+        "body": "A purchase of nine units at 200 cents should contribute nine times the weight of one unit at 100 cents. Divide total line cost by total units for the weighted cost. The unweighted average of the two prices would be misleading."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Before buying more stock, ask three separate questions: what is on the shelf, what is already on order, and how quickly do suppliers deliver? Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "Replenishment exposure combines stock snapshot and open supply at store/product grain. Procurement reliability is an order-header rate; historical cost is a quantity-weighted line metric. Compute each separately, then combine only compatible measures."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "Replenishment exposure combines stock snapshot and open supply at store/product grain. Procurement reliability is an order-header rate; historical cost is a quantity-weighted line metric. Compute each separately, then combine only compatible measures."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Ten units cost 1,900 cents, so weighted unit cost is 190, not the unweighted mean of 150."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "A simple mean of unit costs gives a one-unit purchase equal weight to a hundred-unit purchase. Joining open PO headers directly to stock on product only can mix stores and multiply quantities."
+        "heading": "Look at stock coverage",
+        "body": "Aggregate open purchase quantities by store and product. Join the result to inventory using both IDs. Compare stock plus open supply with reorder_point. This gives a planning shortfall, not a demand forecast. A lower supplier offer is a possible saving, not a realised one."
       }
     ],
     "pitfalls": [
-      "A simple mean of unit costs gives a one-unit purchase equal weight to a hundred-unit purchase. Joining open PO headers directly to stock on product only can mix stores and multiply quantities."
+      "Use historical purchase-line costs for spend. The independent stock snapshot is not a calculated balance from the movement ledger."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "Conditional aggregation, weighted averages and joins work across engines. Date differences require engine-specific syntax.",
     "outcomes": [
       "Supplier on-time delivery",
       "Weighted procurement cost",
@@ -3110,7 +2656,7 @@
       {
         "id": "M4-3",
         "title": "Inventory and open supply",
-        "prompt": "Return store_id,product_id,stock,open units (zero if none) and stock plus open units.",
+        "prompt": "Return store_id, product_id, stock,open units (zero if none) and stock plus open units.",
         "solution": "WITH p AS (SELECT po.store_id,l.product_id,SUM(l.quantity) units FROM purchase_orders po JOIN purchase_lines l USING(po_id) WHERE po.status='Open' GROUP BY po.store_id,l.product_id) SELECT i.store_id,i.product_id,i.stock,COALESCE(p.units,0),i.stock+COALESCE(p.units,0) FROM inventory i LEFT JOIN p USING(store_id,product_id)",
         "hint": "Join on the entire inventory key.",
         "ordered": false
@@ -3118,7 +2664,7 @@
       {
         "id": "M4-4",
         "title": "Uncovered reorder shortfall",
-        "prompt": "Return store_id,product_id and remaining positive shortfall after including open units; exclude fully covered records.",
+        "prompt": "Return store_id, product_id and the remaining positive shortfall after including open units. Exclude records where the shortfall is fully covered.",
         "solution": "WITH p AS (SELECT po.store_id,l.product_id,SUM(l.quantity) units FROM purchase_orders po JOIN purchase_lines l USING(po_id) WHERE po.status='Open' GROUP BY po.store_id,l.product_id) SELECT i.store_id,i.product_id,i.reorder_point-i.stock-COALESCE(p.units,0) FROM inventory i LEFT JOIN p USING(store_id,product_id) WHERE i.reorder_point>i.stock+COALESCE(p.units,0)",
         "hint": "Compare stock plus open supply to the threshold.",
         "ordered": false
@@ -3142,7 +2688,7 @@
       {
         "id": "M4-7",
         "title": "Most reliable supplier in each region",
-        "prompt": "Return region_id,supplier_id,on-time rate as fraction rounded to four decimals; consider received POs only, tie by supplier_id.",
+        "prompt": "Return region_id, supplier_id and the on-time rate as a fraction rounded to four decimals. Consider received purchase orders only. Break ties by supplier_id.",
         "solution": "WITH t AS (SELECT s.region_id,po.supplier_id,AVG(po.received_on<=po.expected_on) rate FROM purchase_orders po JOIN suppliers s USING(supplier_id) WHERE po.status='Received' GROUP BY s.region_id,po.supplier_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY region_id ORDER BY rate DESC,supplier_id) rn FROM t) SELECT region_id,supplier_id,ROUND(rate,4) FROM w WHERE rn=1",
         "hint": "Rank unrounded rates within region.",
         "ordered": false
@@ -3172,47 +2718,29 @@
     "id": "M5",
     "level": "Mastery",
     "title": "Behavioural funnels and attribution boundaries",
-    "plain": "Following a visit through a shop is different from proving why a person bought something. Keep observed events and causal claims separate.",
-    "connection": "Connect I5 session/event grain, A7 session flags and M1 first-event cohorts. A funnel requires ordered stages; a campaign-contact match is not evidence that marketing caused a purchase.",
-    "lesson": "Use first event positions, check sequential order, distinguish identified visitors from anonymous visits, and state the cohort window. Compare contact response rather than inventing attribution.",
+    "plain": "A person who purchases and then adds another item to a cart has done both things, but not in the order a cart-to-purchase funnel asks for.",
+    "connection": "A7 counted session flags. I5 introduced event positions. M1 supplied the cohort method. Now we use those ideas to check order and later behaviour.",
+    "lesson": "Check whether funnel stages happened in the required order and distinguish association from causation.",
     "example": "WITH f AS (SELECT session_id,MIN(CASE WHEN event_type='Add to cart' THEN event_no END) cart FROM web_events GROUP BY session_id) SELECT COUNT(cart) FROM f",
     "prerequisite": "Previous levels and earlier mastery modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Use first event positions, check sequential order, distinguish identified visitors from anonymous visits, and state the cohort window. Compare contact response rather than inventing attribution."
+        "heading": "Find the first stage position",
+        "body": "Use MIN(CASE WHEN event_type = 'Add to cart' THEN event_no END) to find the first cart event. Do the same for Purchase. A session qualifies for the ordered measure when the purchase position is greater than the cart position."
       },
       {
-        "heading": "How this connects",
-        "body": "Connect I5 session/event grain, A7 session flags and M1 first-event cohorts. A funnel requires ordered stages; a campaign-contact match is not evidence that marketing caused a purchase."
+        "heading": "Group known visitors",
+        "body": "First-session cohorts use the earliest known session per customer. Exclude anonymous sessions before assigning customer cohorts. Count sessions when the measure concerns visits and distinct customers when it concerns people."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Following a visit through a shop is different from proving why a person bought something. Keep observed events and causal claims separate. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "Event presence and event ordering are different. First derive positions of the earliest cart and purchase events. A sequential cart-to-purchase funnel requires the purchase position to follow cart. Campaign association also requires an explicit observation window."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "Event presence and event ordering are different. First derive positions of the earliest cart and purchase events. A sequential cart-to-purchase funnel requires the purchase position to follow cart. Campaign association also requires an explicit observation window."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Both sessions contain both events, but only session 1 reached cart before purchase."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Multiple sessions from one identified customer are not independent people. An event after contact does not prove the campaign caused it. Do not count anonymous sessions as one customer cohort."
+        "heading": "Check a contact window",
+        "body": "A campaign contact can be followed by a completed order within 30 days. Use EXISTS to count each contact only once, even when the customer buys several times. This is an observed association. It cannot establish what would have happened without the contact."
       }
     ],
     "pitfalls": [
-      "Multiple sessions from one identified customer are not independent people. An event after contact does not prove the campaign caused it. Do not count anonymous sessions as one customer cohort."
+      "Stage presence is not proof of sequence. A purchase after a campaign is not proof that the campaign caused it."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "MIN with CASE is portable. Date addition differs: use DATE in SQLite, date arithmetic in PostgreSQL or DATEADD in SQL Server.",
     "outcomes": [
       "Ordered cart-to-purchase",
       "Monthly device conversion",
@@ -3235,7 +2763,7 @@
       {
         "id": "M5-2",
         "title": "Monthly device conversion",
-        "prompt": "Return month,device,sessions,purchasing sessions and purchase percentage rounded to two decimals.",
+        "prompt": "Return month, device, sessions,purchasing sessions and purchase percentage rounded to two decimals.",
         "solution": "WITH f AS (SELECT session_id,MAX(event_type='Purchase') bought FROM web_events GROUP BY session_id) SELECT SUBSTR(s.started_on,1,7),s.device,COUNT(*),SUM(f.bought),ROUND(100.0*AVG(f.bought),2) FROM web_sessions s JOIN f USING(session_id) GROUP BY 1,2",
         "hint": "One flag row per session.",
         "ordered": false
@@ -3277,13 +2805,13 @@
         "title": "Contacted customers with later completed orders",
         "prompt": "Return campaign_id,distinct contacted customers and distinct contacted customers with a completed order within 30 calendar days after contact, inclusive of contact day and day 30.",
         "solution": "SELECT cc.campaign_id,COUNT(*),SUM(CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND DATE(cc.contacted_on,'+30 days')) THEN 1 ELSE 0 END) FROM campaign_contacts cc GROUP BY cc.campaign_id",
-        "hint": "Use EXISTS to count each contact once; association is not causation.",
+        "hint": "Use EXISTS to count each contact once. Association is not causation.",
         "ordered": false
       },
       {
         "id": "M5-8",
         "title": "Channel funnel loss",
-        "prompt": "Return source,sessions,cart sessions,checkout sessions,purchase sessions and checkout-to-purchase loss count.",
+        "prompt": "Return source, sessions,cart sessions,checkout sessions,purchase sessions and checkout-to-purchase loss count.",
         "solution": "WITH f AS (SELECT session_id,MAX(event_type='Add to cart') cart,MAX(event_type='Checkout') checkout,MAX(event_type='Purchase') buy FROM web_events GROUP BY session_id) SELECT s.source,COUNT(*),SUM(cart),SUM(checkout),SUM(buy),SUM(CASE WHEN checkout=1 AND buy=0 THEN 1 ELSE 0 END) FROM f JOIN web_sessions s USING(session_id) GROUP BY s.source",
         "hint": "Use flags and explicit loss definition.",
         "ordered": false
@@ -3304,47 +2832,29 @@
     "id": "M6",
     "level": "Mastery",
     "title": "Temporal joins and service lifecycle",
-    "plain": "A time machine for prices asks what price was recorded on the date of a sale, not what is listed today. An as-of join finds the latest valid record before that date.",
-    "connection": "B5 date boundaries, A4 LEAD and M2 historical facts all meet here. A temporal reference series is not the recorded transaction price; differences are informative, not necessarily errors.",
-    "lesson": "Define half-open validity intervals. Prevent overlapping intervals, retain missing matches, and explain which date applies. Use separate service and fulfilment event streams when reconstructing state.",
+    "plain": "If a price changed on 1 February, a sale on 31 January must be compared with January's reference price, not February's.",
+    "connection": "This combines date boundaries from B5, LEAD from A4 and historical facts from M2. A6's service timestamps also help reconstruct a backlog.",
+    "lesson": "Find the record that was valid on a particular date and rebuild earlier snapshots.",
     "example": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) next_on FROM price_history WHERE product_id=1",
     "prerequisite": "Previous levels and earlier mastery modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Define half-open validity intervals. Prevent overlapping intervals, retain missing matches, and explain which date applies. Use separate service and fulfilment event streams when reconstructing state."
+        "heading": "Build validity intervals",
+        "body": "Order price_history by effective_on within product_id. LEAD(effective_on) supplies the next change date. The current record is valid from its start until, but not including, the next start. The final record has no known end."
       },
       {
-        "heading": "How this connects",
-        "body": "B5 date boundaries, A4 LEAD and M2 historical facts all meet here. A temporal reference series is not the recorded transaction price; differences are informative, not necessarily errors."
+        "heading": "Match facts to their date",
+        "body": "A correlated subquery can select the latest price effective at or before a sale date. Alternatively join using interval boundaries. Joining prices only by product_id creates several matches per order line. Compare the reference price to the actual transaction price without changing it."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "A time machine for prices asks what price was recorded on the date of a sale, not what is listed today. An as-of join finds the latest valid record before that date. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "An as-of join matches the most recent reference record whose effective date is not later than the event date. Define intervals as [effective_on, next_effective_on). The final interval is open-ended. A reference value is not the same as the actual transaction value."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "An as-of join matches the most recent reference record whose effective date is not later than the event date. Define intervals as [effective_on, next_effective_on). The final interval is open-ended. A reference value is not the same as the actual transaction value."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "January 31 uses the January reference. February 1 is exactly the new interval start, so it uses 120."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Joining on product alone matches every historical price and multiplies sales. Choosing MAX(price) does not choose the latest price. Test exact effective-date boundaries and missing earlier records."
+        "heading": "Reconstruct a historical backlog",
+        "body": "Select a month-end date from calendar. A ticket was open at that date if opened_on <= month end and closed_on was NULL or greater than month end. Calculate this condition for each month. A ticket closed today may still have been open last month."
       }
     ],
     "pitfalls": [
-      "Joining on product alone matches every historical price and multiplies sales. Choosing MAX(price) does not choose the latest price. Test exact effective-date boundaries and missing earlier records."
+      "MAX(price_cents) finds the highest price, not the latest price. Test a date exactly on a boundary and a date before the first record."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "PostgreSQL and SQL Server use typed dates. SQL Server can use TOP (1) in a correlated lookup where SQLite uses LIMIT 1.",
     "outcomes": [
       "Price validity intervals",
       "As-of price on sample lines",
@@ -3359,7 +2869,7 @@
       {
         "id": "M6-1",
         "title": "Price validity intervals",
-        "prompt": "Return product_id,effective_on,next effective_on (NULL for latest) and price_cents.",
+        "prompt": "Return product_id, effective_on,next effective_on (NULL for latest) and price_cents.",
         "solution": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on),price_cents FROM price_history",
         "hint": "LEAD defines the interval end.",
         "ordered": false
@@ -3367,7 +2877,7 @@
       {
         "id": "M6-2",
         "title": "As-of price on sample lines",
-        "prompt": "For order lines 1–100 return line_id and latest recorded reference price effective at or before the order date.",
+        "prompt": "For order lines 1 to 100 return line_id and latest recorded reference price effective at or before the order date.",
         "solution": "SELECT l.line_id,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) FROM order_lines l JOIN orders o USING(order_id) WHERE l.line_id<=100",
         "hint": "Correlate on product and date.",
         "ordered": false
@@ -3377,13 +2887,13 @@
         "title": "Reference versus sold price",
         "prompt": "Return count of lines and count of lines whose unit price differs from the as-of reference price, across all orders.",
         "solution": "WITH t AS (SELECT l.unit_price_cents,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) ref FROM order_lines l JOIN orders o USING(order_id)) SELECT COUNT(*),SUM(CASE WHEN ref<>unit_price_cents THEN 1 ELSE 0 END) FROM t",
-        "hint": "The reference is illustrative; don't overwrite transactions.",
+        "hint": "The reference is illustrative. Don't overwrite transactions.",
         "ordered": false
       },
       {
         "id": "M6-4",
         "title": "Price change percentage",
-        "prompt": "Return product_id,effective_on and percentage change from previous recorded price, rounded to two decimals; first change NULL.",
+        "prompt": "Return product_id, effective_on and percentage change from the previous recorded price, rounded to two decimals. The first change should be NULL.",
         "solution": "WITH t AS (SELECT *,LAG(price_cents) OVER(PARTITION BY product_id ORDER BY effective_on) prev FROM price_history) SELECT product_id,effective_on,ROUND(100.0*(price_cents-prev)/NULLIF(prev,0),2) FROM t",
         "hint": "Use previous price as denominator.",
         "ordered": false
@@ -3440,47 +2950,29 @@
     "id": "M7",
     "level": "Mastery",
     "title": "Integrity, reconciliation and robust analytical design",
-    "plain": "Think of an audit as checking that separate ledgers tell a consistent story. Do not force them to agree; identify which rules pass and which need investigation.",
-    "connection": "Use I7 profiling, A3 reconciliation, M2 money measures and M6 time boundaries. Independent checks and explicit grain are the foundations of reliable production analysis.",
-    "lesson": "Write exception queries and reconcile independently calculated totals. Distinguish a data-quality exception from an intentional scenario. Validate against a second seed and document assumptions.",
+    "plain": "If a sales ledger and a summary disagree, show both figures and their difference. Do not change one simply to make them match.",
+    "connection": "Use I7's data checks, A3's reconciliation method, M2's financial definitions and M6's time rules to write an audit that someone else can repeat.",
+    "lesson": "Test business rules and independently calculated results before trusting a report.",
     "example": "SELECT COUNT(*) FROM orders o WHERE NOT EXISTS(SELECT 1 FROM order_lines l WHERE l.order_id=o.order_id)",
     "prerequisite": "Previous levels and earlier mastery modules",
     "sections": [
       {
-        "heading": "Concept and mechanics",
-        "body": "Write exception queries and reconcile independently calculated totals. Distinguish a data-quality exception from an intentional scenario. Validate against a second seed and document assumptions."
+        "heading": "State a rule and its scope",
+        "body": "Choose a test such as every received purchase line belongs to a product offered by its supplier. Identify the population, write a query for exceptions and count them. A deliberate partial payment is different from a missing mandatory relationship."
       },
       {
-        "heading": "How this connects",
-        "body": "Use I7 profiling, A3 reconciliation, M2 money measures and M6 time boundaries. Independent checks and explicit grain are the foundations of reliable production analysis."
+        "heading": "Compare independent calculations",
+        "body": "Sum discounted completed lines and separately sum completed order_values. Return both amounts and their difference. Compare settled payment totals at order level without forcing them to equal revenue. Check whether a discrepancy is due to scope, missing data, duplication or a genuine difference."
       },
       {
-        "heading": "Practical interpretation",
-        "body": "Think of an audit as checking that separate ledgers tell a consistent story. Do not force them to agree; identify which rules pass and which need investigation. Check the unit of analysis and use the exact definitions in each exercise."
-      },
-      {
-        "heading": "Mechanics and reasoning",
-        "body": "An audit tests explicit invariants. Compute the same total from two independent grains, then compare. Report both totals and their difference. A mismatch can reveal join fan-out, partial settlement, different scope or a real data defect; investigate before assigning a cause."
-      }
-    ],
-    "walkthrough": [
-      {
-        "heading": "What the concept changes",
-        "body": "An audit tests explicit invariants. Compute the same total from two independent grains, then compare. Report both totals and their difference. A mismatch can reveal join fan-out, partial settlement, different scope or a real data defect; investigate before assigning a cause."
-      },
-      {
-        "heading": "Trace a tiny dataset",
-        "body": "Two records are compared. One differs and the net difference is 10. The query reports the discrepancy without inventing its cause."
-      },
-      {
-        "heading": "Verify before generalising",
-        "body": "Do not silently force inconsistent records to agree. A count of exceptions needs a denominator and rule definition. A passing test on two generated datasets is evidence, not proof that every future dataset is correct."
+        "heading": "Check another dataset",
+        "body": "Use the second seed and a different scale to see whether your results still obey the same rules. Include boundary cases and explain what the test does not cover. Use an execution plan when performance matters, rather than assuming a query is fast because it is short."
       }
     ],
     "pitfalls": [
-      "Do not silently force inconsistent records to agree. A count of exceptions needs a denominator and rule definition. A passing test on two generated datasets is evidence, not proof that every future dataset is correct."
+      "Never hide exceptions or correct source records just to make a report look clean. Record the rule, the result and the remaining uncertainty."
     ],
-    "dialect": "The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.",
+    "dialect": "All three engines can run result-based integrity checks. Their execution plans, constraints and system catalogs differ.",
     "outcomes": [
       "Order grain reconciliation",
       "Settlement exception summary",

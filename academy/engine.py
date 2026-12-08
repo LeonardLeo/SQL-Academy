@@ -85,7 +85,7 @@ def execute(db,sql,max_rows=MAX_ROWS):
     except sqlite3.Error as exc:
         msg=str(exc)
         if "interrupted" in msg:
-            msg="Query exceeded the time limit. Narrow the result or revise the joins."
+            msg="The query took too long. Try a smaller result or check the joins."
         elif "authorized" in msg or "prohibited" in msg:
             msg="This editor accepts read-only SQL. Use the isolated labs for schema and data changes."
         raise ValueError(msg) from exc
@@ -136,8 +136,8 @@ def grade(exercise_id,sql):
         if i==0:first=preview(actual)
         passed,message=compare(actual,expected_result(exercise_id,seed),e["ordered"])
         if not passed:
-            return {"passed":False,"message":message if i==0 else "The visible dataset matched, but a second dataset did not. Avoid hard-coded answers and check edge cases.","checked":i+1,"preview":first}
-    return {"passed":True,"message":"Correct on both training datasets. Equivalent SQL is accepted; column aliases need not match.","checked":len(SEEDS),"preview":first}
+            return {"passed":False,"message":message if i==0 else "The visible dataset matched, but a second dataset did not. Check whether the query works when the underlying data changes.","checked":i+1,"preview":first}
+    return {"passed":True,"message":"Correct on both training datasets. Different column aliases are fine.","checked":len(SEEDS),"preview":first}
 
 @lru_cache(maxsize=1)
 def schema_info():

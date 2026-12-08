@@ -3,7 +3,7 @@
     "id": "B-P1",
     "level": "Beginner",
     "title": "Catalogue and inventory briefing",
-    "prerequisites": "B1–B3, B7",
+    "prerequisites": "B1 to B3, B7",
     "scenario": "An inventory supervisor needs an understandable picture of the catalogue and stock exposure.",
     "tasks": [
       "List active products and price extremes, preserving ties.",
@@ -11,10 +11,14 @@
       "Identify low-stock combinations and separate zero stock from low stock."
     ],
     "deliverables": [
-      "Three SQL files or one annotated script; a table of counts and low-stock flags; a short note on NULL versus zero."
+      "Three SQL files or one annotated script.",
+      "A table of product counts and low-stock combinations.",
+      "A short explanation of NULL and zero stock."
     ],
     "checks": [
-      "Check category totals add to the full catalogue; compare store stock totals to the global sum; use a tie-aware query."
+      "Check that category counts add up to the catalogue total.",
+      "Compare the sum of stock by store with the overall stock total.",
+      "Include all products tied for a price extreme."
     ],
     "rubric": [
       {
@@ -39,7 +43,7 @@
     "id": "B-P2",
     "level": "Beginner",
     "title": "Customer registration review",
-    "prerequisites": "B1–B3, B5–B6",
+    "prerequisites": "B1 to B3, B5 to B6",
     "scenario": "The customer team wants a basic profile without exposing unnecessary individual information.",
     "tasks": [
       "Count customers by segment and region, keeping an unknown-region category.",
@@ -47,10 +51,13 @@
       "Report known and unknown region counts and explain why they differ from zero."
     ],
     "deliverables": [
-      "Grouped registration tables; a two-paragraph briefing; annotated SQL."
+      "Registration summaries by month, region and segment.",
+      "A short briefing and your annotated SQL."
     ],
     "checks": [
-      "Reconcile all segment counts to customer count; verify unknown count independently; use half-open date ranges."
+      "Check that segment counts add up to the total number of customers.",
+      "Count customers with unknown regions separately.",
+      "Use the start of the next period as the exclusive upper date bound."
     ],
     "rubric": [
       {
@@ -75,18 +82,20 @@
     "id": "B-P3",
     "level": "Beginner",
     "title": "Support desk workload",
-    "prerequisites": "B2–B3, B5–B7",
+    "prerequisites": "B2 to B3, B5 to B7",
     "scenario": "A support manager wants to understand ticket demand and current workload.",
     "tasks": [
       "Count tickets by topic and priority.",
-      "Separate open and closed tickets; report unrated closed tickets.",
+      "Separate open and closed tickets. Report unrated closed tickets.",
       "Calculate average ratings only for rated tickets and count the denominator."
     ],
     "deliverables": [
-      "Workload table and SQL; one explanation of the rating denominator."
+      "A workload table, SQL and an explanation of which tickets enter the average rating."
     ],
     "checks": [
-      "Open + closed must equal total; rated closed tickets cannot exceed closed tickets; missing ratings must not become zero."
+      "Open and closed counts must add up to all tickets.",
+      "Rated closed tickets cannot outnumber closed tickets.",
+      "Leave missing ratings out of the average."
     ],
     "rubric": [
       {
@@ -111,7 +120,7 @@
     "id": "B-P4",
     "level": "Beginner",
     "title": "Procurement status register",
-    "prerequisites": "B1–B3, B5, B7",
+    "prerequisites": "B1 to B3, B5, B7",
     "scenario": "A buyer needs a basic overview of purchase order status and delivery dates.",
     "tasks": [
       "List open purchase order headers.",
@@ -119,10 +128,12 @@
       "Identify late received orders and group the count by supplier."
     ],
     "deliverables": [
-      "SQL script; status table; late-order list; explain the selected date fields."
+      "A SQL script, status summary and list of late orders.",
+      "Explain which dates you used."
     ],
     "checks": [
-      "Status counts reconcile to purchase_orders; late records have a received date after expected_on."
+      "Check status counts against purchase_orders.",
+      "A late received order must have a receipt date after its expected date."
     ],
     "rubric": [
       {
@@ -155,10 +166,12 @@
       "Count event types separately from sessions and explain why their totals differ."
     ],
     "deliverables": [
-      "Session and event summaries with clear labels; SQL and a one-paragraph interpretation."
+      "Session and event summaries with clear labels.",
+      "Your SQL and a brief interpretation."
     ],
     "checks": [
-      "Session device counts and source counts each sum to session total; anonymous plus identified equals all sessions."
+      "Device counts and source counts must each add up to the number of sessions.",
+      "Identified and anonymous visits must also add up to the session total."
     ],
     "rubric": [
       {
@@ -183,7 +196,7 @@
     "id": "I-P1",
     "level": "Intermediate",
     "title": "Retail performance review",
-    "prerequisites": "I1–I3",
+    "prerequisites": "I1 to I3",
     "scenario": "A retail director wants comparable store and monthly sales indicators.",
     "tasks": [
       "Calculate completed orders, distinct buyers, units and line revenue by store and month.",
@@ -191,10 +204,12 @@
       "Compare average order value across channels using order-level values."
     ],
     "deliverables": [
-      "SQL with staged CTEs; a store-month report; metric dictionary."
+      "Your SQL with named query steps, a store and month report, and definitions for each metric."
     ],
     "checks": [
-      "Reconcile monthly revenue to global completed revenue; test customers without orders; do not average raw lines."
+      "Check monthly revenue against overall completed revenue.",
+      "Check that customers without orders are retained where required.",
+      "Average order totals rather than line amounts."
     ],
     "rubric": [
       {
@@ -227,10 +242,12 @@
       "List open purchase quantities at store/product grain and identify products with the lowest supplier cost."
     ],
     "deliverables": [
-      "Three query stages; procurement summary; annotated relationship diagram."
+      "Three SQL query stages, a procurement summary and a diagram of the table relationships."
     ],
     "checks": [
-      "Check supplier/product composite keys; ensure order counts are not line counts; reconcile line spend."
+      "Check both supplier and product keys when matching offers.",
+      "Count orders at header level.",
+      "Compare spend with the independent total of purchase lines."
     ],
     "rubric": [
       {
@@ -255,7 +272,7 @@
     "id": "I-P3",
     "level": "Intermediate",
     "title": "Customer engagement overlap",
-    "prerequisites": "I3, I5–I6",
+    "prerequisites": "I3, I5 to I6",
     "scenario": "The CRM team wants to understand overlap between sales, support and identified web visitors.",
     "tasks": [
       "Create distinct customer sets for completed purchases, support tickets and identified sessions.",
@@ -263,10 +280,12 @@
       "Produce segment counts for at least two sets."
     ],
     "deliverables": [
-      "Set-operation SQL; set definitions and overlap table."
+      "SQL for the sets, a definition of each group and an overlap table."
     ],
     "checks": [
-      "No NULL customer IDs in identified sets; intersections cannot exceed either set; use distinct keys before segment aggregation."
+      "Exclude missing customer IDs from identified sets.",
+      "An intersection cannot contain more customers than either set.",
+      "Use distinct customer IDs before counting segments."
     ],
     "rubric": [
       {
@@ -299,10 +318,12 @@
       "List campaigns with above-average response rates, defining whether average is campaign-weighted or contact-weighted."
     ],
     "deliverables": [
-      "SQL, response-rate table and a brief discussion of denominators and limitations."
+      "Your SQL, a response-rate table and an explanation of the denominators."
     ],
     "checks": [
-      "Check response counts do not exceed contacts; do not multiply budget by contact count; handle zero denominators."
+      "Responses cannot outnumber contacts.",
+      "Do not multiply campaign budget by contact count.",
+      "Handle a denominator of zero."
     ],
     "rubric": [
       {
@@ -335,10 +356,11 @@
       "Write a single summary table of rule names and exception counts using UNION ALL."
     ],
     "deliverables": [
-      "SQL profiling script; quality register with rule, population, exception count and interpretation."
+      "A SQL profiling script and a register showing the rule, tested population, exception count and meaning."
     ],
     "checks": [
-      "Validate each rule separately; zero exceptions are recorded; distinguish deliberate payment gaps from invalid data."
+      "Test each rule separately and record zero exceptions as a result.",
+      "Distinguish expected payment gaps from invalid records."
     ],
     "rubric": [
       {
@@ -372,10 +394,12 @@
       "Produce a ranked exception table."
     ],
     "deliverables": [
-      "Reconciliation SQL; exception register; note showing join row counts before and after."
+      "Reconciliation SQL, an exception register and before-and-after join counts."
     ],
     "checks": [
-      "Verify totals independently; failed payments excluded; preserve zero-payment orders; prove line and order totals agree."
+      "Calculate the totals independently.",
+      "Exclude failed payments and retain orders with no settlement.",
+      "Check line revenue against order revenue."
     ],
     "rubric": [
       {
@@ -400,7 +424,7 @@
     "id": "A-P2",
     "level": "Advanced",
     "title": "Calendar-based inventory activity",
-    "prerequisites": "A2, A4–A5",
+    "prerequisites": "A2, A4 to A5",
     "scenario": "Operations needs a movement report that retains quiet days.",
     "tasks": [
       "Construct a daily calendar spine for a chosen store and product.",
@@ -408,10 +432,12 @@
       "Identify highest movement days and month-to-month sale changes."
     ],
     "deliverables": [
-      "Time-series SQL; calendar coverage table; note distinguishing snapshot stock from movement totals."
+      "Time-series SQL, a table showing calendar coverage and an explanation of stock snapshots and movements."
     ],
     "checks": [
-      "Daily date count equals calendar length; reconcile signed movement components; no claim of closing stock without opening balance."
+      "The number of daily rows must equal the calendar length.",
+      "Check the signed movement components against net change.",
+      "Do not claim a closing stock balance without an opening balance."
     ],
     "rubric": [
       {
@@ -444,10 +470,12 @@
       "Join dispatch and delivery events to report transit by store and flag undelivered dispatches."
     ],
     "deliverables": [
-      "SLA and fulfilment tables; SQL; explanation of censoring and denominators."
+      "Service and fulfilment summaries, SQL and an explanation of which tickets and shipments enter each measure."
     ],
     "checks": [
-      "Open tickets excluded from closed durations; delivery events matched to dispatch by order; missing delivery not treated as zero days."
+      "Exclude open tickets from final resolution durations.",
+      "Match delivery and dispatch for the same order.",
+      "Do not treat an absent delivery as zero transit days."
     ],
     "rubric": [
       {
@@ -480,10 +508,12 @@
       "Compare monthly conversion rates and rank source performance with deterministic ties."
     ],
     "deliverables": [
-      "Funnel SQL; session-level stage table; denominator definitions."
+      "Funnel SQL, a session-level stage table and definitions of each denominator."
     ],
     "checks": [
-      "Stage counts cannot exceed sessions; distinguish event Purchase from retail orders; check duplicate views do not inflate conversion."
+      "Stage counts cannot exceed session counts.",
+      "Keep web Purchase events separate from retail order records.",
+      "Check that repeated product views do not inflate the conversion count."
     ],
     "rubric": [
       {
@@ -516,10 +546,12 @@
       "Compare supplier price percentile rank by product and explain why ranks differ."
     ],
     "deliverables": [
-      "Three rank outputs; SQL; tie-case demonstration on a small fixture."
+      "The three ranking outputs, SQL and a small example showing tied values."
     ],
     "checks": [
-      "Verify rank semantics with tied data; aggregate revenue first; avoid comparing supplier prices across different products."
+      "Check the behaviour of each ranking function on ties.",
+      "Calculate revenue before ranking.",
+      "Compare supplier prices within the same product."
     ],
     "rubric": [
       {
@@ -544,19 +576,21 @@
     "id": "M-P1",
     "level": "Mastery",
     "title": "Customer lifecycle and financial exposure",
-    "prerequisites": "M1–M3",
+    "prerequisites": "M1 to M3",
     "scenario": "A business analyst needs a defensible customer lifecycle and settlement report.",
     "tasks": [
       "Build first completed purchase cohorts and next-month retention with eligible cohorts.",
-      "Rank products and stores; compute return-adjusted revenue and simplified margin.",
+      "Rank products and stores. Compute return-adjusted revenue and simplified margin.",
       "Reconcile customer-level settlement exposure and report top 20 buyers.",
       "Verify on a second seed and compare execution plans."
     ],
     "deliverables": [
-      "Annotated SQL pipeline; cohort matrix; financial tables; reproducibility notes."
+      "An annotated SQL script, cohort matrix, financial tables and instructions for reproducing the results."
     ],
     "checks": [
-      "Cohort numerators do not exceed denominators; returned quantity respects original sales; settlement and revenue reconcile independently; document query plans."
+      "Returning cohort members cannot outnumber original members.",
+      "Returned quantities cannot exceed original sold quantities.",
+      "Reconcile settlement and revenue independently and document the query plans."
     ],
     "rubric": [
       {
@@ -585,7 +619,7 @@
     "id": "M-P2",
     "level": "Mastery",
     "title": "Supplier reliability and replenishment scenario",
-    "prerequisites": "M4, A5–A6",
+    "prerequisites": "M4, A5 to A6",
     "scenario": "A procurement lead wants to prioritise stock shortfalls and supplier reliability.",
     "tasks": [
       "Calculate supplier on-time receipt rate and weighted historical costs.",
@@ -594,10 +628,12 @@
       "Evaluate a minimum-wholesale-cost scenario without calling it realised savings."
     ],
     "deliverables": [
-      "Supplier scorecard; store/product exception register; SQL and scenario assumptions."
+      "A supplier scorecard, store and product shortfall register, SQL and planning assumptions."
     ],
     "checks": [
-      "Verify order counts against headers; weighted costs from lines; stock plus open supply joined by both keys; no reconciliation claim without opening balance."
+      "Check order counts against purchase headers and weighted costs against lines.",
+      "Match stock and open supply using both store and product.",
+      "Do not claim a reconciled stock balance without an opening quantity."
     ],
     "rubric": [
       {
@@ -635,10 +671,12 @@
       "Explain why contact association is not causal attribution."
     ],
     "deliverables": [
-      "Session-grain pipeline; cohort and campaign tables; methodology and bias note."
+      "A session-level query, cohort and campaign tables, plus a note about the method and its limits."
     ],
     "checks": [
-      "Check stage order; avoid treating anonymous visits as one customer; count each contact once; compare results on a second seed."
+      "Verify the event order and count each contact once.",
+      "Do not combine anonymous sessions into a single person.",
+      "Compare the results using a second data seed."
     ],
     "rubric": [
       {
@@ -676,10 +714,12 @@
       "Test interval boundaries and missing matches explicitly."
     ],
     "deliverables": [
-      "Temporal SQL; exception tables; example timeline and test cases."
+      "Temporal queries, exception tables, an example timeline and boundary test cases."
     ],
     "checks": [
-      "Latest price before sale; no overlapping intervals; count tickets open at each historical date; no causal claim from ticket timing."
+      "Select the latest price effective before or on the sale date.",
+      "Check that validity intervals do not overlap.",
+      "Count tickets open on each specified date without claiming that ticket timing proves causation."
     ],
     "rubric": [
       {
@@ -717,10 +757,12 @@
       "Document constraints, dialect differences, test inputs and independent checks."
     ],
     "deliverables": [
-      "Three engine scripts; result comparison; plan evidence; reproducible setup instructions."
+      "SQL scripts for the three engines, a result comparison, execution plans and setup instructions."
     ],
     "checks": [
-      "Compare equivalent results across engines on the same seed; demonstrate constraints; no benchmark claim without measured execution; document unsupported features."
+      "Use the same seed when comparing results.",
+      "Demonstrate the required constraints.",
+      "Measure execution before making performance claims and document unsupported features."
     ],
     "rubric": [
       {

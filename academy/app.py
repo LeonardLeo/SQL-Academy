@@ -5,6 +5,7 @@ from pathlib import Path
 from flask import Flask,jsonify,request,render_template
 from .data import build,DATA_VERSION
 from .engine import public_curriculum,exercises,execute,grade,preview,schema_info
+from . import visual
 from .labs import lab_list,grade_lab,LABS,FIXTURE
 
 app=Flask(__name__)
@@ -16,7 +17,7 @@ def index():
 
 @app.get("/api/course")
 def course():
-    return jsonify({"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text()),"engines":json.loads((Path(__file__).resolve().parent/"engine_track.json").read_text())})
+    return jsonify({"visual":visual.catalogue(),"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text()),"engines":json.loads((Path(__file__).resolve().parent/"engine_track.json").read_text())})
 
 @app.post("/api/practice")
 def practice():
@@ -31,6 +32,11 @@ def practice():
         action=payload.get("action")
         sql=payload.get("sql")
         exercise_id=payload.get("id")
+        if action=="visual_target":return jsonify(visual.target(exercise_id))
+        if action=="visual_run":return jsonify(visual.run(exercise_id,sql))
+        if action=="visual_grade":return jsonify(visual.grade(exercise_id,sql))
+        if action=="visual_hint":return jsonify(hint=visual.task(exercise_id)["hint"])
+        if action=="visual_solution":return jsonify(solution=visual.task(exercise_id)["solution"])
         if action=="lab":
             return jsonify(grade_lab(exercise_id,sql))
         if action=="grade":
