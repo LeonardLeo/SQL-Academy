@@ -1,0 +1,35 @@
+name: Native database validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [postgres, sqlserver]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ACADEMY_POSTGRES_PASSWORD: ${{ secrets.ACADEMY_CI_POSTGRES_PASSWORD || 'LocalCi-Pg-Only-4xTest!' }}
+      ACADEMY_SQLSERVER_PASSWORD: ${{ secrets.ACADEMY_CI_SQLSERVER_PASSWORD || 'LocalCi-Sql-Only-7xTest!' }}
+      ACADEMY_STUDENT_PASSWORD: ${{ secrets.ACADEMY_CI_STUDENT_PASSWORD || 'LocalCi-Student-8xTest!' }}
+      ACCEPT_SQLSERVER_EULA: Y
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r academy/requirements-engines.txt
+      - run: docker compose -f compose.engines.yml --profile ${{ matrix.engine }} up -d ${{ matrix.engine }}
+      - run: python -m academy.engines provision ${{ matrix.engine }}
+      - run: python -m academy.engines verify ${{ matrix.engine }}
+      - run: python -m academy.engines lab ${{ matrix.engine }}
+      - if: failure()
+        run: docker compose -f compose.engines.yml logs --tail=80 ${{ matrix.engine }}
+      - if: always()
+        run: docker compose -f compose.engines.yml --profile ${{ matrix.engine }} down -v

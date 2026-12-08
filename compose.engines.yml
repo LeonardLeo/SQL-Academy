@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: academy
+      POSTGRES_USER: academy_admin
+      POSTGRES_PASSWORD: ${ACADEMY_POSTGRES_PASSWORD:?Set ACADEMY_POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academy_admin -d academy"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - academy_pg:/var/lib/postgresql/data
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: ["sqlserver"]
+    environment:
+      ACCEPT_EULA: ${ACCEPT_SQLSERVER_EULA:-N}
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${ACADEMY_SQLSERVER_PASSWORD:?Set ACADEMY_SQLSERVER_PASSWORD}
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - academy_mssql:/var/opt/mssql
+volumes:
+  academy_pg:
+  academy_mssql:
