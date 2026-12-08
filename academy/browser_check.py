@@ -122,6 +122,7 @@ def run():
             assert page.locator("[data-visual]").count()==5
             page.locator("#visual-toggle").click()
             expect(page.locator("#visual-target")).to_contain_text("Target chart hidden")
+            expect(page.locator("#visual-toggle")).to_have_attribute("aria-expanded","false")
             page.locator("#visual-toggle").click()
             expect(page.locator("#visual-target svg")).to_be_visible()
             page.locator("#visual-editor").fill("SELECT channel, COUNT(*)+1 FROM orders GROUP BY channel ORDER BY channel")
@@ -134,6 +135,15 @@ def run():
             expect(page.locator("#visual-message")).to_contain_text("Query ran")
             page.locator("#visual-grade").click()
             expect(page.locator("#visual-best")).to_have_text("100/100",timeout=15000)
+            expect(page.locator("#visual-query-state")).to_have_attribute("data-state","current")
+            expect(page.locator("#visual-scale-note")).to_contain_text("shared numeric scale")
+            page.locator("#visual-editor").fill("SELECT 1")
+            expect(page.locator("#visual-query-state")).to_have_attribute("data-state","stale")
+            page.locator("#visual-editor").fill("SELECT channel, COUNT(*)\nFROM orders\nGROUP BY channel\nORDER BY channel")
+            expect(page.locator("#visual-query-state")).to_have_attribute("data-state","current")
+            page.locator('.studio-jump a[href="#visual-editor"]').click()
+            expect(page.locator("#visual-editor")).to_be_focused()
+
             expect(page.locator("#visual-history")).to_contain_text("Attempt 2")
             expect(page.locator("#visual-score")).to_contain_text("Both datasets match")
             assert page.locator("#visual-score .score-breakdown>div").count()==7
