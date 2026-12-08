@@ -2,6 +2,8 @@
 
 Ocean Blue Sentries is a fictional retail business used to teach SQL through practical business questions. The learning environment starts with selecting and filtering data and progresses to analytical SQL, customer behaviour, financial reconciliation, database design and query performance.
 
+![SQL Academy learning workspace](docs/academy/desktop-learn.jpg)
+
 ## Start learning
 
 ```bash
@@ -18,6 +20,17 @@ Open **http://127.0.0.1:8000** in a browser. The academy runs locally with Pytho
 - **Projects:** complete independent assignments that combine several skills.
 
 Progress and drafts are saved in the current browser. A solution-assisted completion is distinguished from an independent pass.
+
+![SQL practice editor, feedback and query results](docs/academy/desktop-practice.jpg)
+
+<details>
+<summary>Writable labs and database explorer</summary>
+
+![Writable SQL lab with executed statement and resulting inventory](docs/academy/desktop-lab.jpg)
+
+![Training database explorer and foreign-key relationships](docs/academy/desktop-database.jpg)
+
+</details>
 
 ## Learning pathway
 
@@ -58,7 +71,7 @@ python -m academy.export training-large.sqlite --seed 117 --scale 5
 python -m academy.performance --scale 5 --seed 42
 ```
 
-The larger example has 6,000 customers and 30,000 orders. The performance exercise compares measured plans and timings before and after creating a composite index and checks that results remain identical.
+The larger example (seed 117, scale 5) has 6,000 customers, 30,000 orders, 73,235 order lines, 31,691 payment records and 4,069 return records. The performance exercise compares measured plans and timings before and after creating a composite index and checks that results remain identical.
 
 ## How assessment works
 
@@ -83,3 +96,5 @@ python -m pytest test_workbook.py -q
 ```
 
 The academy and original workbook have separate GitHub Actions workflows. The academy tests reference queries on both datasets, database integrity, grading, lab behaviour, resource limits, database export and query plans. Chromium exercises the live application at desktop and mobile widths.
+
+[Academy validation](https://github.com/LeonardLeo/SQL-Fundamentals-and-Business-Queries/actions/runs/48048627505) · [Original workbook validation](https://github.com/LeonardLeo/SQL-Fundamentals-and-Business-Queries/actions/runs/48048627707)
