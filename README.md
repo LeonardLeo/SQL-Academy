@@ -39,6 +39,8 @@ Given a business question and a chart description, write the SQL that should pro
 
 Submit your query for a mark out of 100. The assessment checks the requested columns, categories, numeric values and display order using two databases generated with different seeds and sizes. Correct values receive partial credit even when the full answer is wrong. A new attempt does not erase your previous marks. Opening the reference answer marks subsequent attempts as assisted.
 
+The workspace shortcuts take you directly to the target, SQL editor, your chart or assessment. If you edit SQL after running it, the workspace warns you that the displayed result belongs to the previous query. Target and output charts use a shared numeric scale when both are available.
+
 There are 20 chart challenges, five at each level. They cover bars, grouped and stacked columns, line charts, scatter plots and funnels. Chart Studio has its own scores and attempt history, separate from ordinary course progress.
 
 [Read the Chart Studio guide](academy/CHART-STUDIO.md) for the marking rules and task list.
@@ -93,6 +95,8 @@ The browser editor, Chart Studio and the 40 assessed labs run on SQLite. The nat
 
 [Funnel](docs/academy/desktop-funnel.jpg) | [Trend](docs/academy/desktop-trend.jpg) | [Scatter](docs/academy/desktop-scatter.jpg)
 
+[All desktop and mobile screenshots](docs/academy/) · [Screenshot verification manifest](docs/academy/screenshot-manifest.json)
+
 </details>
 
 ## Original notebooks and workbook
@@ -112,4 +116,8 @@ python -m pytest academy -q
 python -m pytest test_workbook.py -q
 ```
 
-GitHub Actions runs the query and lab tests, verifies the larger exports, checks both native databases and exercises the live interface on desktop and mobile. Passing the supplied examples does not prove a query works for all possible data. The [redesign validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672322) includes 81 automated tests and browser checks at desktop and mobile sizes. The [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672332) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672272) also passed. The academy is designed for local study. Do not expose the unauthenticated development server to a network.
+GitHub Actions runs 81 application tests, verifies the larger database exports and checks the live interface in Chromium. The browser tests cover widths from 320px to 1920px, including keyboard navigation, query grading, chart comparisons and the database explorer.
+
+See the [validated application build](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48099626768), [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48102111565) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48102111617). The [screenshot publication run](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48099626629) records how the gallery was generated.
+
+The academy is designed for local study. Do not expose the unauthenticated development server to a network.
