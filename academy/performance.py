@@ -36,7 +36,7 @@ def measure(scale=5,seed=42):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scale",type=int,choices=range(1,6),default=5)
+    parser.add_argument("--scale",type=int,choices=range(1,21),default=5)
     parser.add_argument("--seed",type=int,default=42)
     args=parser.parse_args()
     print(json.dumps(measure(args.scale,args.seed),indent=2))

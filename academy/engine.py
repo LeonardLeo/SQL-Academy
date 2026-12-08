@@ -119,7 +119,7 @@ def compare(actual,expected,ordered=False):
         return False,"Some values or duplicate counts differ. Check the metric definition, grain and column order."
     return True,"Result matches."
 
-@lru_cache(maxsize=160)
+@lru_cache(maxsize=400)
 def expected_result(exercise_id,seed):
     with closing(build(seed,SCALES[seed])) as db:
         return execute(db,exercises()[exercise_id]["solution"],GRADE_ROWS)
@@ -129,13 +129,15 @@ def grade(exercise_id,sql):
         raise ValueError("Unknown exercise.")
     e=exercises()[exercise_id]
     # First use the visible training dataset, then an independent deterministic dataset.
+    first=None
     for i,seed in enumerate(SEEDS):
         with closing(build(seed,SCALES[seed])) as db:
             actual=execute(db,sql,GRADE_ROWS)
+        if i==0:first=preview(actual)
         passed,message=compare(actual,expected_result(exercise_id,seed),e["ordered"])
         if not passed:
-            return {"passed":False,"message":message if i==0 else "The visible dataset matched, but a second dataset did not. Avoid hard-coded answers and check edge cases.","checked":i+1}
-    return {"passed":True,"message":"Correct on both training datasets. Equivalent SQL is accepted; column aliases need not match.","checked":len(SEEDS)}
+            return {"passed":False,"message":message if i==0 else "The visible dataset matched, but a second dataset did not. Avoid hard-coded answers and check edge cases.","checked":i+1,"preview":first}
+    return {"passed":True,"message":"Correct on both training datasets. Equivalent SQL is accepted; column aliases need not match.","checked":len(SEEDS),"preview":first}
 
 @lru_cache(maxsize=1)
 def schema_info():

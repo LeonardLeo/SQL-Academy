@@ -1,5 +1,7 @@
 """Local SQL academy server. Do not expose this unauthenticated service to a network."""
 from contextlib import closing
+import json
+from pathlib import Path
 from flask import Flask,jsonify,request,render_template
 from .data import build,DATA_VERSION
 from .engine import public_curriculum,exercises,execute,grade,preview,schema_info
@@ -14,7 +16,7 @@ def index():
 
 @app.get("/api/course")
 def course():
-    return jsonify({"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION})
+    return jsonify({"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text()),"engines":json.loads((Path(__file__).resolve().parent/"engine_track.json").read_text())})
 
 @app.post("/api/practice")
 def practice():

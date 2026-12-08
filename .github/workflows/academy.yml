@@ -19,6 +19,8 @@ jobs:
       - run: python -m pytest academy -q
       - name: Verify larger database
         run: python -m academy.export /tmp/academy-large.sqlite --seed 117 --scale 5
+      - name: Verify maximum configured export
+        run: python -m academy.export /tmp/academy-max.sqlite --seed 117 --scale 20
       - run: python -m playwright install --with-deps chromium
       - name: Validate live academy
         run: |

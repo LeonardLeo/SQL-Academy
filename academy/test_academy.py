@@ -17,10 +17,14 @@ def test_database_integrity():
         assert db.execute("SELECT COUNT(*) FROM order_values WHERE status='Completed'").fetchone()[0]>5000
 
 def test_curriculum_structure():
-    assert len(curriculum())==12
-    assert len(exercises())==72
+    assert len(curriculum())==28
+    assert len(exercises())==200
     assert {m["level"] for m in curriculum()}=={"Beginner","Intermediate","Advanced","Mastery"}
     assert all("solution" not in e for m in public_curriculum() for e in m["exercises"])
+    for level in ("Beginner","Intermediate","Advanced","Mastery"):
+        assert sum(len(m["exercises"]) for m in curriculum() if m["level"]==level)==50
+        assert sum(lab["level"]==level for lab in LABS)==10
+    assert len({e["solution"] for e in exercises().values()})>=190
 
 @pytest.mark.parametrize("seed",[42,117])
 def test_all_reference_queries(seed):
@@ -98,3 +102,35 @@ def test_grading_cap_accepts_valid_large_reconciliation():
     with closing(build()) as db:
         with pytest.raises(ValueError,match="memory budget"):
             execute(db,"SELECT replace(hex('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'),'61','abcdefghijklmnop') FROM order_lines LIMIT 10000")
+
+def test_expanded_database_and_projects():
+    import json
+    from pathlib import Path
+    with closing(build()) as db:
+        assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]==24
+        assert db.execute("SELECT count(*) FROM web_sessions").fetchone()[0]==12000
+        assert db.execute("SELECT count(*) FROM web_events").fetchone()[0]>24000
+        assert db.execute("SELECT count(*) FROM supplier_products").fetchone()[0]==240
+        assert db.execute("SELECT count(*) FROM campaign_contacts").fetchone()[0]>5000
+    projects=json.loads((Path(__file__).parent/"projects.json").read_text())
+    assert len(projects)==20
+    for level in ("Beginner","Intermediate","Advanced","Mastery"):
+        assert sum(p["level"]==level for p in projects)==5
+    assert all(p["tasks"] and p["checks"] and p["rubric"] and p["deliverables"] for p in projects)
+
+def test_native_track_sqlite_references():
+    from .engines import track,ddl
+    assert len(track())==20
+    with closing(build()) as db:
+        for item in track():
+            assert execute(db,item["sqlite"],GRADE_ROWS)["rows"],item["id"]
+    assert "ordered_on DATE" in ddl("CREATE TABLE x(ordered_on TEXT NOT NULL)","postgres")
+    assert "BIGINT" in ddl("CREATE TABLE x(id INTEGER PRIMARY KEY)","sqlserver")
+
+def test_all_miniature_examples():
+    with closing(build()) as db:
+        for module in curriculum():
+            mini=module["mini_example"]
+            assert module["plain"] and module["connection"] and module["pitfalls"]
+            actual=execute(db,mini["sql"])
+            assert actual["rows"]==mini["rows"],module["id"]

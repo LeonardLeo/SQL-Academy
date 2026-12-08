@@ -1,0 +1,222 @@
+[
+  {
+    "id": "B-X1",
+    "level": "Beginner",
+    "title": "Top five expensive products",
+    "prompt": "Return five product IDs and prices, descending by price and ascending ID for ties.",
+    "postgres": "SELECT product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id LIMIT 5",
+    "sqlserver": "SELECT TOP (5) product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id",
+    "sqlite": "SELECT product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id LIMIT 5",
+    "ordered": true,
+    "note": "LIMIT versus TOP"
+  },
+  {
+    "id": "B-X2",
+    "level": "Beginner",
+    "title": "Text length",
+    "prompt": "Return supplier IDs and character length of supplier names.",
+    "postgres": "SELECT supplier_id,LENGTH(name) FROM suppliers",
+    "sqlserver": "SELECT supplier_id,LEN(name) FROM suppliers",
+    "sqlite": "SELECT supplier_id,LENGTH(name) FROM suppliers",
+    "ordered": false,
+    "note": "LENGTH versus LEN (trailing-space behaviour differs)"
+  },
+  {
+    "id": "B-X3",
+    "level": "Beginner",
+    "title": "Customer labels",
+    "prompt": "Return customer IDs 1–20 and name joined to segment with ' / '.",
+    "postgres": "SELECT customer_id,name||' / '||segment FROM customers WHERE customer_id<=20",
+    "sqlserver": "SELECT customer_id,CONCAT(name,' / ',segment) FROM customers WHERE customer_id<=20",
+    "sqlite": "SELECT customer_id,name||' / '||segment FROM customers WHERE customer_id<=20",
+    "ordered": false,
+    "note": "Concatenation operator versus CONCAT"
+  },
+  {
+    "id": "B-X4",
+    "level": "Beginner",
+    "title": "Orders in January",
+    "prompt": "Return number of orders in January 2025.",
+    "postgres": "SELECT COUNT(*) FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "sqlserver": "SELECT COUNT(*) FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "sqlite": "SELECT COUNT(*) FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "ordered": false,
+    "note": "Portable half-open date filters"
+  },
+  {
+    "id": "B-X5",
+    "level": "Beginner",
+    "title": "Null-aware counts",
+    "prompt": "Return total, region-known and region-unknown customer counts.",
+    "postgres": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+    "sqlserver": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+    "sqlite": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+    "ordered": false,
+    "note": "COUNT ignores NULL only when given a column"
+  },
+  {
+    "id": "I-X1",
+    "level": "Intermediate",
+    "title": "Product categories",
+    "prompt": "Return product ID, product name and category name.",
+    "postgres": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c ON p.category_id=c.category_id",
+    "sqlserver": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c ON p.category_id=c.category_id",
+    "sqlite": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c ON p.category_id=c.category_id",
+    "ordered": false,
+    "note": "Explicit ON is portable; T-SQL has no USING"
+  },
+  {
+    "id": "I-X2",
+    "level": "Intermediate",
+    "title": "Unsold products",
+    "prompt": "Return product IDs absent from order lines.",
+    "postgres": "SELECT p.product_id FROM products p WHERE NOT EXISTS(SELECT 1 FROM order_lines l WHERE l.product_id=p.product_id)",
+    "sqlserver": "SELECT p.product_id FROM products p WHERE NOT EXISTS(SELECT 1 FROM order_lines l WHERE l.product_id=p.product_id)",
+    "sqlite": "SELECT p.product_id FROM products p WHERE NOT EXISTS(SELECT 1 FROM order_lines l WHERE l.product_id=p.product_id)",
+    "ordered": false,
+    "note": "Correlated NOT EXISTS"
+  },
+  {
+    "id": "I-X3",
+    "level": "Intermediate",
+    "title": "Customer order counts",
+    "prompt": "Return customer ID and number of orders including zero-order customers.",
+    "postgres": "SELECT c.customer_id,COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id GROUP BY c.customer_id",
+    "sqlserver": "SELECT c.customer_id,COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id GROUP BY c.customer_id",
+    "sqlite": "SELECT c.customer_id,COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id GROUP BY c.customer_id",
+    "ordered": false,
+    "note": "LEFT JOIN and NULL-aware counts"
+  },
+  {
+    "id": "I-X4",
+    "level": "Intermediate",
+    "title": "Average catalogue price",
+    "prompt": "Return category ID and average price rounded to two decimal places.",
+    "postgres": "SELECT category_id,ROUND(AVG(list_price_cents),2) FROM products GROUP BY category_id",
+    "sqlserver": "SELECT category_id,ROUND(AVG(CAST(list_price_cents AS DECIMAL(28,6))),2) FROM products GROUP BY category_id",
+    "sqlite": "SELECT category_id,ROUND(AVG(list_price_cents),2) FROM products GROUP BY category_id",
+    "ordered": false,
+    "note": "Cast before AVG in SQL Server to avoid integer averaging"
+  },
+  {
+    "id": "I-X5",
+    "level": "Intermediate",
+    "title": "Order/ticket overlap",
+    "prompt": "Return IDs of customers appearing in both orders and support tickets.",
+    "postgres": "SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM support_tickets",
+    "sqlserver": "SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM support_tickets",
+    "sqlite": "SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM support_tickets",
+    "ordered": false,
+    "note": "INTERSECT is portable"
+  },
+  {
+    "id": "A-X1",
+    "level": "Advanced",
+    "title": "Top product in each category",
+    "prompt": "Return category ID and highest-priced product ID; tie by smallest product ID.",
+    "postgres": "WITH t AS (SELECT category_id,product_id,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC,product_id) rn FROM products) SELECT category_id,product_id FROM t WHERE rn=1",
+    "sqlserver": "WITH t AS (SELECT category_id,product_id,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC,product_id) rn FROM products) SELECT category_id,product_id FROM t WHERE rn=1",
+    "sqlite": "WITH t AS (SELECT category_id,product_id,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC,product_id) rn FROM products) SELECT category_id,product_id FROM t WHERE rn=1",
+    "ordered": false,
+    "note": "Portable ROW_NUMBER"
+  },
+  {
+    "id": "A-X2",
+    "level": "Advanced",
+    "title": "Next reference price date",
+    "prompt": "Return product ID, effective date and following effective date.",
+    "postgres": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) FROM price_history",
+    "sqlserver": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) FROM price_history",
+    "sqlite": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) FROM price_history",
+    "ordered": false,
+    "note": "Portable LEAD; typed dates normalised for comparison"
+  },
+  {
+    "id": "A-X3",
+    "level": "Advanced",
+    "title": "Ticket duration",
+    "prompt": "Return average closed-ticket duration in days rounded to two decimals.",
+    "postgres": "SELECT ROUND(AVG(closed_on-opened_on),2) FROM support_tickets WHERE closed_on IS NOT NULL",
+    "sqlserver": "SELECT ROUND(AVG(CAST(DATEDIFF(day,opened_on,closed_on) AS DECIMAL(28,6))),2) FROM support_tickets WHERE closed_on IS NOT NULL",
+    "sqlite": "SELECT ROUND(AVG(JULIANDAY(closed_on)-JULIANDAY(opened_on)),2) FROM support_tickets WHERE closed_on IS NOT NULL",
+    "ordered": false,
+    "note": "Date subtraction versus DATEDIFF"
+  },
+  {
+    "id": "A-X4",
+    "level": "Advanced",
+    "title": "Monthly orders",
+    "prompt": "Return order month YYYY-MM and order count.",
+    "postgres": "SELECT TO_CHAR(ordered_on,'YYYY-MM'),COUNT(*) FROM orders GROUP BY TO_CHAR(ordered_on,'YYYY-MM')",
+    "sqlserver": "SELECT CONVERT(char(7),ordered_on,120),COUNT(*) FROM orders GROUP BY CONVERT(char(7),ordered_on,120)",
+    "sqlite": "SELECT SUBSTR(ordered_on,1,7),COUNT(*) FROM orders GROUP BY SUBSTR(ordered_on,1,7)",
+    "ordered": false,
+    "note": "TO_CHAR versus CONVERT"
+  },
+  {
+    "id": "A-X5",
+    "level": "Advanced",
+    "title": "Settlement by order",
+    "prompt": "Return completed order IDs with revenue and settled payment total.",
+    "postgres": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents,COALESCE(p.paid,0) FROM order_values o LEFT JOIN p ON p.order_id=o.order_id WHERE o.status='Completed'",
+    "sqlserver": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents,COALESCE(p.paid,0) FROM order_values o LEFT JOIN p ON p.order_id=o.order_id WHERE o.status='Completed'",
+    "sqlite": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents,COALESCE(p.paid,0) FROM order_values o LEFT JOIN p ON p.order_id=o.order_id WHERE o.status='Completed'",
+    "ordered": false,
+    "note": "Aggregate independently before joining"
+  },
+  {
+    "id": "M-X1",
+    "level": "Mastery",
+    "title": "Hierarchy depth",
+    "prompt": "Return employee ID and reporting depth from director.",
+    "postgres": "WITH RECURSIVE t(employee_id,depth) AS (SELECT employee_id,0 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id,t.depth+1 FROM employees e JOIN t ON e.manager_id=t.employee_id) SELECT employee_id,depth FROM t",
+    "sqlserver": "WITH t(employee_id,depth) AS (SELECT employee_id,0 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id,t.depth+1 FROM employees e JOIN t ON e.manager_id=t.employee_id) SELECT employee_id,depth FROM t",
+    "sqlite": "WITH RECURSIVE t(employee_id,depth) AS (SELECT employee_id,0 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id,t.depth+1 FROM employees e JOIN t ON e.manager_id=t.employee_id) SELECT employee_id,depth FROM t",
+    "ordered": false,
+    "note": "WITH RECURSIVE versus T-SQL recursive CTE"
+  },
+  {
+    "id": "M-X2",
+    "level": "Mastery",
+    "title": "Median order value",
+    "prompt": "Return median completed order value in cents.",
+    "postgres": "WITH t AS (SELECT net_cents,ROW_NUMBER() OVER(ORDER BY net_cents,order_id) rn,COUNT(*) OVER() n FROM order_values WHERE status='Completed') SELECT AVG(net_cents) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+    "sqlserver": "WITH t AS (SELECT net_cents,ROW_NUMBER() OVER(ORDER BY net_cents,order_id) rn,COUNT(*) OVER() n FROM order_values WHERE status='Completed') SELECT AVG(CAST(net_cents AS DECIMAL(28,6))) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+    "sqlite": "WITH t AS (SELECT net_cents,ROW_NUMBER() OVER(ORDER BY net_cents,order_id) rn,COUNT(*) OVER() n FROM order_values WHERE status='Completed') SELECT AVG(net_cents) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+    "ordered": false,
+    "note": "Exact integer middle positions, decimal average"
+  },
+  {
+    "id": "M-X3",
+    "level": "Mastery",
+    "title": "As-of reference prices",
+    "prompt": "For lines 1–100 return line ID and latest reference price at or before order date.",
+    "postgres": "SELECT l.line_id,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE l.line_id<=100",
+    "sqlserver": "SELECT l.line_id,(SELECT TOP (1) h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC) FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE l.line_id<=100",
+    "sqlite": "SELECT l.line_id,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE l.line_id<=100",
+    "ordered": false,
+    "note": "Correlated top-one temporal lookup"
+  },
+  {
+    "id": "M-X4",
+    "level": "Mastery",
+    "title": "Revenue after returns",
+    "prompt": "Return completed revenue, returned value at original discounted price and revenue after returns.",
+    "postgres": "WITH s AS (SELECT SUM(net_cents) revenue FROM order_values WHERE status='Completed'),r AS (SELECT COALESCE(SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100),0) returned FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id) SELECT revenue,returned,revenue-returned FROM s CROSS JOIN r",
+    "sqlserver": "WITH s AS (SELECT SUM(net_cents) revenue FROM order_values WHERE status='Completed'),r AS (SELECT COALESCE(SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100),0) returned FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id) SELECT revenue,returned,revenue-returned FROM s CROSS JOIN r",
+    "sqlite": "WITH s AS (SELECT SUM(net_cents) revenue FROM order_values WHERE status='Completed'),r AS (SELECT COALESCE(SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100),0) returned FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id) SELECT revenue,returned,revenue-returned FROM s CROSS JOIN r",
+    "ordered": false,
+    "note": "Independent facts and quoted reserved identifier"
+  },
+  {
+    "id": "M-X5",
+    "level": "Mastery",
+    "title": "Campaign window",
+    "prompt": "Return campaign ID and contacted customers with completed purchases between contact date and day 30 inclusive.",
+    "postgres": "SELECT cc.campaign_id,SUM(CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND cc.contacted_on+30) THEN 1 ELSE 0 END) FROM campaign_contacts cc GROUP BY cc.campaign_id",
+    "sqlserver": "WITH t AS (SELECT cc.campaign_id,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND DATEADD(day,30,cc.contacted_on)) THEN 1 ELSE 0 END AS bought FROM campaign_contacts cc) SELECT campaign_id,SUM(bought) FROM t GROUP BY campaign_id",
+    "sqlite": "SELECT cc.campaign_id,SUM(CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND DATE(cc.contacted_on,'+30 days')) THEN 1 ELSE 0 END) FROM campaign_contacts cc GROUP BY cc.campaign_id",
+    "ordered": false,
+    "note": "DATEADD versus date + integer; aggregate the flag in a separate stage"
+  }
+]
