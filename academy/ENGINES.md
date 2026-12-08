@@ -46,7 +46,7 @@ python -m academy.engines practice sqlserver --file answer.sql --exercise B-X1
 
 The CLI compares the supplied query with the SQLite reference on the matching seed and scale, prints feedback and displays up to 100 result rows. Native exercises are a separate, focused portability track; the 200 SQLite exercises are not all automatically translated. Provision with --seed and --scale and pass the same values to verification and practice if you use a different dataset.
 
-For writable native practice, run the supplied lab scripts in the local developer instance as the training administrator, inside a rollback transaction. These scripts are not the 40 SQLite labs ported to all three engines.
+For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back; the function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. The 40 assessed SQLite labs have not been ported in full to either native engine.
 
 ## Twenty native cross-engine challenges
 

@@ -1,6 +1,6 @@
-# SQL Fundamentals and Business Queries
+# SQL Academy
 
-Ocean Blue Sentries is a fictional retail business used to teach SQL through practical business questions. The learning environment starts with selecting and filtering data and progresses to analytical SQL, customer behaviour, financial reconciliation, database design and query performance.
+Learn SQL through the operations of Ocean Blue Sentries, a fictional retail business. Start with reading tables and filtering records, then work towards multi-table analytics, database engineering, window functions, temporal queries, cohorts, financial reconciliation and query optimisation.
 
 ![SQL Academy learning workspace](docs/academy/desktop-learn.jpg)
 
@@ -11,81 +11,84 @@ python -m pip install -r academy/requirements.txt
 python -m academy.app
 ```
 
-Open **http://127.0.0.1:8000** in a browser. The academy runs locally with Python 3.11+ and SQLite. No database server or account is required.
+Open **http://127.0.0.1:8000**. The browser academy runs locally with Python 3.11+ and SQLite. No external database server or account is needed for the main learning path.
 
-- **Learn:** read a module, review worked examples and try the lesson queries.
-- **Practice SQL:** write and run your own queries, request hints, check answers and reveal solutions when needed.
-- **Writable labs:** practise INSERT, UPDATE, DELETE, ALTER TABLE, views, transactions, indexes and triggers on disposable databases.
-- **Database:** explore table definitions, primary and foreign keys, record counts and sample rows.
-- **Projects:** complete independent assignments that combine several skills.
+| Level | Modules | Assessed queries | Writable labs | Projects |
+| --- | ---: | ---: | ---: | ---: |
+| Beginner | 7 | 50 | 10 | 5 |
+| Intermediate | 7 | 50 | 10 | 5 |
+| Advanced | 7 | 50 | 10 | 5 |
+| Mastery | 7 | 50 | 10 | 5 |
+| **Total** | **28** | **200** | **40** | **20** |
 
-Progress and drafts are saved in the current browser. A solution-assisted completion is distinguished from an independent pass.
+Every module explains the concept in simple language, connects it to earlier and later techniques, and provides prerequisites, detailed teaching notes, a worked database example, a miniature example with expected results, common pitfalls, dialect notes, exercises, hints and solutions.
 
-![SQL practice editor, feedback and query results](docs/academy/desktop-practice.jpg)
+The [complete curriculum](academy/CURRICULUM.md), [project briefs and assessment rubrics](academy/PROJECTS.md) and [database engineering guide](academy/ENGINEERING.md) are also available as text.
+
+## Practise interactively
+
+![SQL editor, feedback and query results](docs/academy/desktop-practice.jpg)
+
+Write queries in the local SQL editor, run them and check your answer. Syntax highlighting distinguishes keywords, functions, relations, numbers, comments and strings. Autocomplete suggests keywords, tables and columns; it also recognises simple table aliases. Use Ctrl+Space for suggestions and Tab to accept them. Progress, drafts and solution-assisted completions are saved in the current browser.
+
+The assessed query exercises compare values, duplicates, column order and explicit sorting requirements on two independently generated datasets of different sizes. Equivalent SQL is accepted. Results are bounded; up to 100 rows are shown in the preview. Passing the supplied cases is not proof that a query is correct for every possible input.
 
 <details>
-<summary>Writable labs and database explorer</summary>
+<summary>Writable labs, database explorer, projects and native engines</summary>
 
-![Writable SQL lab with executed statement and resulting inventory](docs/academy/desktop-lab.jpg)
+![Writable SQL lab](docs/academy/desktop-lab.jpg)
 
-![Training database explorer and foreign-key relationships](docs/academy/desktop-database.jpg)
+![Database explorer](docs/academy/desktop-database.jpg)
+
+![Independent project workspace](docs/academy/desktop-projects.jpg)
+
+![Native SQL engine workspace](docs/academy/desktop-engines.jpg)
 
 </details>
 
-## Learning pathway
-
-| Level | Modules | Assessed queries | Writable labs | Independent project |
-| --- | --- | ---: | ---: | --- |
-| Beginner | Reading tables; expressions and filters; aggregation | 18 | 2 | Catalogue and inventory briefing |
-| Intermediate | Relationships and joins; business metrics; subqueries and CTEs | 18 | 2 | Retail performance review |
-| Advanced | Window functions; time series and missing periods; data quality and dimensional analysis | 18 | 2 | Order and payment audit |
-| Mastery | Cohorts and customer behaviour; multi-grain financial analysis; complex analytical patterns | 18 | 2 | Customer lifecycle and financial exposure |
-
-The [complete curriculum](academy/CURRICULUM.md) explains the prerequisites, concepts, worked examples and dialect notes. The [project briefs](academy/PROJECTS.md) include assessment rubrics. The [database engineering guide](academy/ENGINEERING.md) covers relational design, constraints, transactions, indexes and query plans.
-
 ## Training database
 
-The academy uses a separate, deterministic synthetic database covering 2023–2025. It is designed to expose realistic SQL problems: customers without orders, missing regions, multi-line orders, cancelled and pending orders, split and incomplete payments, partial returns, unsold products and employee reporting relationships.
+The 24-table database represents a fictional retail business across 2023–2025. The standard dataset contains 1,200 customers, 6,000 orders, 14,558 order lines, 12,000 web sessions, 34,373 web events and **117,854 physical records**. The generator supports scales 1–20; the largest configured scale is 120,000 orders and 240,000 web sessions.
 
-| Table | Grain |
+| Domain | Tables |
 | --- | --- |
-| customers | One registered customer |
-| products | One catalogue product |
-| categories | One product category |
-| regions | One geographical region |
-| stores | One store |
-| employees | One employee |
-| orders | One order header |
-| order_lines | One product line within an order |
-| payments | One payment attempt or settlement |
-| returns | One returned order line |
-| inventory | One store/product stock record |
-| calendar | One calendar day |
+| Customers and organisation | customers, regions, stores, employees |
+| Retail and finance | products, categories, orders, order_lines, payments, returns, price_history |
+| Procurement and stock | suppliers, supplier_products, purchase_orders, purchase_lines, inventory, stock_movements |
+| Service and fulfilment | support_tickets, shipment_events |
+| Digital activity and marketing | campaigns, campaign_contacts, web_sessions, web_events |
+| Dates | calendar |
 
-Two views, `line_values` and `order_values`, calculate line and order measures. Monetary amounts use integer cents. Completed orders are the default for sales metrics; line revenue is after discounts and before returns. Payments, returns and revenue have distinct grains and meanings.
+The `line_values` and `order_values` views provide line-level and order-level measures. Monetary amounts are integer cents. Completed orders are the default for sales metrics. Revenue is net of discounts and before returns unless otherwise specified. Payments, returns, stock snapshots and stock movements have distinct meanings and grains. The independently generated stock snapshot is not a closing balance derived from the movement ledger.
 
-The standard dataset has 1,200 customers, 80 products, 6,000 orders and 14,558 order lines. For independent practice in a SQLite client, export a larger database:
+Use the data explorer or inspect [the core schema](academy/schema.sql) and [expanded operational schema](academy/expansion.sql). The data intentionally contains missing region values, unsold products, unpurchased customers, anonymous sessions, repeated events, split and incomplete payments, partial returns and undelivered dispatches.
+
+### Larger databases and query performance
 
 ```bash
 python -m academy.export training-large.sqlite --seed 117 --scale 5
 python -m academy.performance --scale 5 --seed 42
 ```
 
-The larger example (seed 117, scale 5) has 6,000 customers, 30,000 orders, 73,235 order lines, 31,691 payment records and 4,069 return records. The performance exercise compares measured plans and timings before and after creating a composite index and checks that results remain identical.
+The scale-5 database contains 6,000 customers, 30,000 orders, 73,235 order lines, 60,000 sessions, 172,099 web events and 89,211 stock movements. The index experiment compares measured execution plans and timings, checks result equality, and discusses the cost of maintaining indexes. Increase scale for independent practice in a SQLite client. The browser academy uses the standard dataset.
 
-## How assessment works
+## Writable database labs and independent projects
 
-The 72 query exercises compare results against reference SQL on two independently generated datasets of different sizes. Equivalent queries are accepted; duplicate counts, data values, column order and any explicit ordering requirement are checked. Hints and revealed solutions support independent practice rather than requiring an exact SQL string.
+The 40 labs progress from basic record changes to composite keys, constraints, views, transactions, savepoints, temporary tables, indexes, triggers and schema migrations. Each submission uses a disposable database and checks the expected state or behaviour.
 
-The eight writable labs check resulting database state and required behaviours. Every submission starts from a fresh fixture. The independent projects use rubrics and require self-assessment; they are not automatically graded.
+The 20 projects cover retail performance, supplier reliability, digital behaviour, support and fulfilment, financial exposure, temporal analysis and data quality. Each brief includes prerequisites, a business scenario, tasks, deliverables, verification checks and a rubric. Projects are self-assessed rather than automatically graded.
 
-This is a local learning tool rather than a formal examination or professional certification. Passing the supplied checks does not prove correctness for every possible database. The query editor is read-only and uses bounded execution; writable work is isolated in disposable in-memory databases. Do not expose the unauthenticated development server to a network.
+## PostgreSQL and SQL Server
 
-## Original workbook and notebooks
+The [native engine guide](academy/ENGINES.md) provides real PostgreSQL 16 and SQL Server 2022 Developer training environments with Docker Compose. Each loads the same 24-table dataset, with typed dates and database constraints. The separate native track includes 20 cross-engine challenges, five per level, with equivalent SQLite results, engine-specific examples and a command-line answer checker.
 
-The original 15-order SQL Server learning project is preserved alongside the expanded academy. It has a separate SQLite workbook with 26 reproducible exercises and a reconciliation audit.
+Follow the guide to configure unique local passwords and, for SQL Server, review and accept its licence terms. The native engines use local database connections, not SQLite emulation. Both support a read-only student account and a native transactional DDL exercise. The browser editor and 40 assessed labs remain SQLite-based; the complete 200-query bank has not been ported to both native engines.
 
-[Open the original interactive workbook](docs/workbook.html) by downloading the raw HTML file and opening it in a browser. See the [original workbook documentation](docs/ORIGINAL-WORKBOOK.md), [SQL Server notebook](SQL%20Practice%20Questions%20Notebook.ipynb) and [executable SQLite notebook](SQL%20Fundamentals.ipynb).
+## Original notebooks and workbook
+
+The original SQL Server practice notebook and its 26-query SQLite workbook remain available as separate introductory resources.
+
+[Original workbook documentation](docs/ORIGINAL-WORKBOOK.md) · [Downloadable offline workbook](docs/workbook.html) · [Original notebook](SQL%20Practice%20Questions%20Notebook.ipynb) · [Executable notebook](SQL%20Fundamentals.ipynb)
 
 ## Verification
 
@@ -95,6 +98,6 @@ python -m pytest academy -q
 python -m pytest test_workbook.py -q
 ```
 
-The academy and original workbook have separate GitHub Actions workflows. The academy tests reference queries on both datasets, database integrity, grading, lab behaviour, resource limits, database export and query plans. Chromium exercises the live application at desktop and mobile widths.
+The automated workflows validate SQL exercises on two datasets, miniature examples, lab behaviour, database integrity, export, query plans, resource limits, the browser interface at desktop and mobile sizes, and equivalent queries on native PostgreSQL and SQL Server containers. The original workbook has a separate regression workflow.
 
-[Academy validation](https://github.com/LeonardLeo/SQL-Fundamentals-and-Business-Queries/actions/runs/48048627505) · [Original workbook validation](https://github.com/LeonardLeo/SQL-Fundamentals-and-Business-Queries/actions/runs/48048627707)
+This is a local educational application, not a hosted multi-user platform or a professional certification. Do not expose the development server to a network.
