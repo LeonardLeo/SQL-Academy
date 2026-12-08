@@ -26,7 +26,7 @@ function chartSVG(data){
     const values=rows.flatMap(r=>r.slice(1));
     const min=Math.min(0,...values),max=Math.max(0,...values);
     function domain(lo,hi){if(lo===hi)return [lo,hi+1];return [lo,hi]}
-    const [lo,hi]=domain(min,kind==='stacked'?Math.max(...rows.map(r=>r.slice(1).reduce((a,v)=>a+Math.max(0,v),0)),max):max);
+    const [lo,hi]=domain(kind==='stacked'?Math.min(min,...rows.map(r=>r.slice(1).reduce((a,v)=>a+Math.min(0,v),0))):min,kind==='stacked'?Math.max(...rows.map(r=>r.slice(1).reduce((a,v)=>a+Math.max(0,v),0)),max):max);
     const y=v=>top+ph-(v-lo)/(hi-lo)*ph;
     if(kind==='scatter'){
         const [xmin,xmax]=domain(Math.min(...rows.map(r=>r[1])),Math.max(...rows.map(r=>r[1])));
