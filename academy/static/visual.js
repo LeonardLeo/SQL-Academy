@@ -12,7 +12,7 @@ function visualBest(id){return Math.max(0,...(visualSaved.history[id]||[]).filte
 function visualResetView(){visualResult=null;visualMessage='';visualHint='';visualSolution=''}
 function visualReset(){visualSaved={drafts:{},history:{},assisted:{}};visualSave();visualResetView()}
 const visualType={bar:'Column chart',hbar:'Horizontal bar chart',line:'Line chart',multi:'Two-series line chart',grouped:'Grouped columns',stacked:'Stacked columns',scatter:'Scatter plot',funnel:'Funnel'};
-const chartColors=['#7654d4','#e0a04c','#347a9f'];
+const chartColors=['#164ec0','#c77b19','#297d83'];
 const fmt=v=>Number(v).toLocaleString('en-GB',{maximumFractionDigits:2,notation:Math.abs(v)>=100000?'compact':'standard'});
 function chartSVG(data,comparison=null){
     if(!data)return '<div class="chart-empty">Your query must return the requested columns with numeric values before a chart can be drawn.</div>';
