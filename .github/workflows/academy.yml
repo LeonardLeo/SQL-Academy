@@ -1,0 +1,37 @@
+name: SQL Academy validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r academy/requirements.txt playwright==1.51.0
+      - run: python -m pytest academy -q
+      - name: Verify larger database
+        run: python -m academy.export /tmp/academy-large.sqlite --seed 117 --scale 5
+      - run: python -m playwright install --with-deps chromium
+      - name: Validate live academy
+        run: |
+          python -m academy.app > /tmp/academy.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/course >/dev/null; then break; fi
+            sleep 1
+          done
+          python -m academy.browser_check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academy-screenshots
+          path: results/academy-screenshots/
+          if-no-files-found: error
