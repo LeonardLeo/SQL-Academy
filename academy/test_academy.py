@@ -117,3 +117,12 @@ def test_expanded_database_and_projects():
     for level in ("Beginner","Intermediate","Advanced","Mastery"):
         assert sum(p["level"]==level for p in projects)==5
     assert all(p["tasks"] and p["checks"] and p["rubric"] and p["deliverables"] for p in projects)
+
+def test_native_track_sqlite_references():
+    from .engines import track,ddl
+    assert len(track())==20
+    with closing(build()) as db:
+        for item in track():
+            assert execute(db,item["sqlite"],GRADE_ROWS)["rows"],item["id"]
+    assert "ordered_on DATE" in ddl("CREATE TABLE x(ordered_on TEXT NOT NULL)","postgres")
+    assert "BIGINT" in ddl("CREATE TABLE x(id INTEGER PRIMARY KEY)","sqlserver")

@@ -16,7 +16,7 @@ def index():
 
 @app.get("/api/course")
 def course():
-    return jsonify({"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text())})
+    return jsonify({"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text()),"engines":json.loads((Path(__file__).resolve().parent/"engine_track.json").read_text())})
 
 @app.post("/api/practice")
 def practice():

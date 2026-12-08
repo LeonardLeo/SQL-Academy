@@ -43,6 +43,8 @@ DENY={sqlite3.SQLITE_ATTACH,sqlite3.SQLITE_DETACH,sqlite3.SQLITE_PRAGMA,sqlite3.
 BAD_FUNCTIONS={"load_extension","readfile","writefile","edit","fts3_tokenizer","randomblob","zeroblob"}
 
 def auth(action,a,b,db,trigger):
+    if action==sqlite3.SQLITE_PRAGMA and (a or '').lower()=='quick_check':
+        return sqlite3.SQLITE_OK
     if action in DENY or (action==sqlite3.SQLITE_FUNCTION and (b or a or "").lower() in BAD_FUNCTIONS):
         return sqlite3.SQLITE_DENY
     return sqlite3.SQLITE_OK
