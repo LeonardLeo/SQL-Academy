@@ -2,7 +2,7 @@
 
 Ocean Blue Sentries is a fictional retail business with sales, inventory, payments, suppliers, support tickets and website activity. The academy uses its database to teach SQL from basic queries to more demanding analytical and database engineering problems.
 
-![Learning workspace](docs/academy/desktop-learn.jpg)
+[View the redesigned academy on desktop and mobile (browser screenshots)](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672322#artifacts)
 
 ## Get started
 
@@ -25,15 +25,11 @@ Open http://127.0.0.1:8000 in your browser. You do not need a database server fo
 | Mastery | 7 | 50 | 10 | 5 | 5 |
 | **Total** | **28** | **200** | **40** | **20** | **20** |
 
-Start with the [lessons](academy/CURRICULUM.md) and work through the exercises. Each lesson explains the idea in plain language, shows how it connects to previous lessons and includes examples with expected results. You can run your own queries, inspect the database and ask for hints.
+The Course screen shows all four levels and your progress. Continue with the next unfinished lesson or choose a level directly. The [curriculum](academy/CURRICULUM.md) is also available in the repository. Each lesson explains the idea in plain language, shows how it connects to previous lessons and includes examples with expected results. You can run your own queries, inspect the database and ask for hints.
 
-![SQL practice workspace](docs/academy/desktop-practice.jpg)
-
-The editor highlights SQL and suggests keywords, table names and columns as you type. Press Ctrl+Space for suggestions or Tab to accept one. Your drafts and completed exercises are stored in your browser.
+The editor highlights SQL and suggests keywords, table names and columns as you type. Press Ctrl+Space for suggestions or Tab to accept one. The practice workspace also lists the columns, types and keys of each table without leaving the editor. Your drafts and completed exercises are stored in your browser.
 
 ## Chart Studio
-
-![Chart Studio assessment](docs/academy/desktop-studio.jpg)
 
 Given a business question and a chart description, write the SQL that should produce its data. Run your query to draw your own chart and compare it with the target. The target can be hidden if you prefer to work from the brief alone.
 
@@ -42,27 +38,6 @@ Submit your query for a mark out of 100. The assessment checks the requested col
 There are 20 chart challenges, five at each level. They cover bars, grouped and stacked columns, line charts, scatter plots and funnels. Chart Studio has its own scores and attempt history, separate from ordinary course progress.
 
 [Read the Chart Studio guide](academy/CHART-STUDIO.md) for the marking rules and task list.
-
-<details>
-<summary>More screenshots</summary>
-
-![Funnel challenge](docs/academy/desktop-funnel.jpg)
-
-![Moving average challenge](docs/academy/desktop-trend.jpg)
-
-![Supplier scatter plot](docs/academy/desktop-scatter.jpg)
-
-[Mobile learning workspace](docs/academy/mobile-learn.jpg) | [Mobile Chart Studio](docs/academy/mobile-studio.jpg)
-
-![Writable lab](docs/academy/desktop-lab.jpg)
-
-![Database explorer](docs/academy/desktop-database.jpg)
-
-![Projects](docs/academy/desktop-projects.jpg)
-
-![Native SQL engines](docs/academy/desktop-engines.jpg)
-
-</details>
 
 ## The training database
 
@@ -79,7 +54,7 @@ The standard dataset has 117,854 records in 24 tables, plus two views. It covers
 
 The data includes customers without orders, unknown regions, repeated website events, partial returns, split payments and deliveries with no recorded arrival. Completed orders are the usual basis for sales measures. Monetary values are stored as integer cents. The inventory snapshot is generated separately from stock movements, so it cannot be treated as a reconciled closing balance.
 
-Inspect the [core schema](academy/schema.sql) and [operational schema](academy/expansion.sql), or use the database explorer.
+Inspect the [core schema](academy/schema.sql) and [operational schema](academy/expansion.sql), or use the database explorer to follow declared foreign keys between connected tables.
 
 ### Work with a larger database
 
@@ -117,4 +92,4 @@ python -m pytest academy -q
 python -m pytest test_workbook.py -q
 ```
 
-GitHub Actions runs the query and lab tests, verifies the larger exports, checks both native databases and exercises the live interface on desktop and mobile. Passing the supplied examples does not prove a query works for all possible data. The [latest application validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440139) includes 81 automated tests and browser checks at desktop and mobile sizes. The [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440161) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440413) also passed. The academy is designed for local study. Do not expose the unauthenticated development server to a network.
+GitHub Actions runs the query and lab tests, verifies the larger exports, checks both native databases and exercises the live interface on desktop and mobile. Passing the supplied examples does not prove a query works for all possible data. The [redesign validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672322) includes 81 automated tests and browser checks at desktop and mobile sizes. The [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672332) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672272) also passed. The academy is designed for local study. Do not expose the unauthenticated development server to a network.
