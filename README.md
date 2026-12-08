@@ -70,7 +70,7 @@ python -m academy.export training-large.sqlite --seed 117 --scale 5
 python -m academy.performance --scale 5 --seed 42
 ```
 
-The scale-5 database contains 6,000 customers, 30,000 orders, 73,235 order lines, 60,000 sessions, 172,099 web events and 89,211 stock movements. The index experiment compares measured execution plans and timings, checks result equality, and discusses the cost of maintaining indexes. Increase scale for independent practice in a SQLite client. The browser academy uses the standard dataset.
+The scale-5 database contains 6,000 customers, 30,000 orders, 73,235 order lines, 60,000 sessions, 172,099 web events and 89,211 stock movements. The index experiment compares measured execution plans and timings, checks result equality, and discusses the cost of maintaining indexes. The scale-20 export was also successfully exercised in CI, including 120,000 orders, 240,000 web sessions and 689,558 web events. Increase scale for independent practice in a SQLite client. The browser academy uses the standard dataset.
 
 ## Writable database labs and independent projects
 
@@ -99,5 +99,7 @@ python -m pytest test_workbook.py -q
 ```
 
 The automated workflows validate SQL exercises on two datasets, miniature examples, lab behaviour, database integrity, export, query plans, resource limits, the browser interface at desktop and mobile sizes, and equivalent queries on native PostgreSQL and SQL Server containers. The original workbook has a separate regression workflow.
+
+[Academy validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48059458114) · [Native engine validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48059458035) · [Original workbook validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48059458017)
 
 This is a local educational application, not a hosted multi-user platform or a professional certification. Do not expose the development server to a network.
