@@ -46,3 +46,18 @@ def test_ties_dates_and_reconciliation():
         actual=q(db,26)
         assert len(actual)>0
         assert sum(r["difference_cents"] for r in actual)==db.execute("SELECT SUM(header_cents-line_cents) FROM order_totals").fetchone()[0]
+
+def test_exact_source_reconciliation():
+    s=run()["summary"]
+    assert s==dict(orders=15,units=18,header_cents=1176299,line_cents=1116596,mismatches=12)
+    with connect() as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall()==[]
+
+def test_notebook_sql_matches_exercises():
+    import json
+    from workbook import ROOT
+    notebook=json.loads((ROOT/"SQL Fundamentals.ipynb").read_text(encoding="utf-8"))
+    sql_cells=[c["source"][0] for c in notebook["cells"] if c["cell_type"]=="markdown" and c["source"][0].startswith("## ")]
+    assert len(sql_cells)==26
+    for cell,exercise in zip(sql_cells,exercises()):
+        assert "```sql\n"+exercise["sql"]+"\n```" in cell

@@ -18,6 +18,9 @@ def run():
                 assert page.locator("#choices button").count()==count
                 assert page.locator("#detail tbody tr").count()>0
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(label,scope)
+                if scope=="audit":
+                    assert "59,703" in page.locator(".audit-summary").inner_text()
+                    assert page.locator("#detail tbody tr").count()==12
                 if scope in ("base","extension","audit"):
                     page.screenshot(path=str(root/"screenshots"/f"{label}-{scope}.jpg"),type="jpeg",quality=80,full_page=True)
             page.select_option("#scope","all")

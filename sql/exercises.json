@@ -2,157 +2,157 @@
   {
     "id": 1,
     "title": "Customers in California",
-    "sql": "SELECT * FROM customers WHERE state='CA' ORDER BY customer_id",
+    "sql": "SELECT *\nFROM customers\nWHERE state='CA'\nORDER BY customer_id",
     "scope": "base"
   },
   {
     "id": 2,
     "title": "Products with more than 50 units in stock",
-    "sql": "SELECT * FROM products WHERE stock>50 ORDER BY product_id",
+    "sql": "SELECT *\nFROM products\nWHERE stock>50\nORDER BY product_id",
     "scope": "base"
   },
   {
     "id": 3,
     "title": "Customer 6",
-    "sql": "SELECT * FROM customers WHERE customer_id=6",
+    "sql": "SELECT *\nFROM customers\nWHERE customer_id=6",
     "scope": "base"
   },
   {
     "id": 4,
     "title": "Update a product price",
-    "sql": "UPDATE products SET price_cents=70000 WHERE product_id=3; SELECT * FROM products WHERE product_id=3",
+    "sql": "UPDATE products\nSET price_cents=70000\nWHERE product_id=3;\n\nSELECT *\nFROM products\nWHERE product_id=3",
     "scope": "mutation"
   },
   {
     "id": 5,
     "title": "Delete and restore an unreferenced customer",
-    "sql": "INSERT INTO customers VALUES(11,'Temporary customer','CA'); DELETE FROM customers WHERE customer_id=11; INSERT INTO customers VALUES(11,'Temporary customer','CA'); SELECT COUNT(*) AS restored FROM customers WHERE customer_id=11",
+    "sql": "INSERT INTO customers\nVALUES(11,'Temporary customer','CA');\n\nDELETE\nFROM customers\nWHERE customer_id=11;\n\nINSERT INTO customers\nVALUES(11,'Temporary customer','CA');\n\nSELECT COUNT(*) AS restored\nFROM customers\nWHERE customer_id=11",
     "scope": "mutation"
   },
   {
     "id": 6,
     "title": "Revenue by product",
-    "sql": "SELECT p.product_id,p.name,COALESCE(SUM(i.quantity*i.price_cents),0) AS revenue_cents FROM products p LEFT JOIN order_items i USING(product_id) GROUP BY p.product_id,p.name ORDER BY revenue_cents DESC,p.product_id",
+    "sql": "SELECT p.product_id, p.name, COALESCE(SUM(i.quantity*i.price_cents),0) AS revenue_cents\nFROM products p\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY p.product_id, p.name\nORDER BY revenue_cents DESC, p.product_id",
     "scope": "base"
   },
   {
     "id": 7,
     "title": "Orders per customer",
-    "sql": "SELECT c.customer_id,c.name,COUNT(s.sale_id) AS orders FROM customers c LEFT JOIN sales s USING(customer_id) GROUP BY c.customer_id,c.name ORDER BY c.customer_id",
+    "sql": "SELECT c.customer_id, c.name, COUNT(s.sale_id) AS orders\nFROM customers c\nLEFT\nJOIN sales s USING(customer_id)\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id",
     "scope": "base"
   },
   {
     "id": 8,
     "title": "Units sold per product",
-    "sql": "SELECT p.product_id,p.name,COALESCE(SUM(i.quantity),0) AS units FROM products p LEFT JOIN order_items i USING(product_id) GROUP BY p.product_id,p.name ORDER BY units DESC,p.product_id",
+    "sql": "SELECT p.product_id, p.name, COALESCE(SUM(i.quantity),0) AS units\nFROM products p\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY p.product_id, p.name\nORDER BY units DESC, p.product_id",
     "scope": "base"
   },
   {
     "id": 9,
     "title": "Top five customers by line revenue",
-    "sql": "SELECT c.customer_id,c.name,SUM(o.line_cents) AS revenue_cents FROM customers c JOIN order_totals o USING(customer_id) GROUP BY c.customer_id,c.name ORDER BY revenue_cents DESC,c.customer_id LIMIT 5",
+    "sql": "SELECT c.customer_id, c.name, SUM(o.line_cents) AS revenue_cents\nFROM customers c\nJOIN order_totals o USING(customer_id)\nGROUP BY c.customer_id, c.name\nORDER BY revenue_cents DESC, c.customer_id\nLIMIT 5",
     "scope": "base"
   },
   {
     "id": 10,
     "title": "Top five products by units",
-    "sql": "SELECT p.product_id,p.name,SUM(i.quantity) AS units FROM products p JOIN order_items i USING(product_id) GROUP BY p.product_id,p.name ORDER BY units DESC,p.product_id LIMIT 5",
+    "sql": "SELECT p.product_id, p.name, SUM(i.quantity) AS units\nFROM products p\nJOIN order_items i USING(product_id)\nGROUP BY p.product_id, p.name\nORDER BY units DESC, p.product_id\nLIMIT 5",
     "scope": "base"
   },
   {
     "id": 11,
     "title": "Orders between 16 and 20 February inclusive",
-    "sql": "SELECT * FROM sales WHERE order_date>='2022-02-16' AND order_date<'2022-02-21' ORDER BY order_date,sale_id",
+    "sql": "SELECT *\nFROM sales\nWHERE order_date>='2022-02-16' AND order_date<'2022-02-21'\nORDER BY order_date, sale_id",
     "scope": "base"
   },
   {
     "id": 12,
     "title": "Orders for customer 2",
-    "sql": "SELECT * FROM sales WHERE customer_id=2 ORDER BY sale_id",
+    "sql": "SELECT *\nFROM sales\nWHERE customer_id=2\nORDER BY sale_id",
     "scope": "base"
   },
   {
     "id": 13,
     "title": "Line revenue for customer 2",
-    "sql": "SELECT customer_id,SUM(line_cents) AS revenue_cents FROM order_totals WHERE customer_id=2 GROUP BY customer_id",
+    "sql": "SELECT customer_id, SUM(line_cents) AS revenue_cents\nFROM order_totals\nWHERE customer_id=2\nGROUP BY customer_id",
     "scope": "base"
   },
   {
     "id": 14,
     "title": "Average revenue per order",
-    "sql": "SELECT ROUND(AVG(line_cents),2) AS average_order_cents FROM order_totals",
+    "sql": "SELECT ROUND(AVG(line_cents),2) AS average_order_cents\nFROM order_totals",
     "scope": "base"
   },
   {
     "id": 15,
     "title": "Customers with the most orders (including ties)",
-    "sql": "WITH counts AS (SELECT c.customer_id,c.name,COUNT(s.sale_id) AS orders FROM customers c LEFT JOIN sales s USING(customer_id) GROUP BY c.customer_id,c.name) SELECT * FROM counts WHERE orders=(SELECT MAX(orders) FROM counts) ORDER BY customer_id",
+    "sql": "WITH counts AS (SELECT c.customer_id, c.name, COUNT(s.sale_id) AS orders\nFROM customers c\nLEFT\nJOIN sales s USING(customer_id)\nGROUP BY c.customer_id, c.name)\nSELECT *\nFROM counts\nWHERE orders=(SELECT MAX(orders)\nFROM counts)\nORDER BY customer_id",
     "scope": "base"
   },
   {
     "id": 16,
     "title": "Customers with the highest line revenue (including ties)",
-    "sql": "WITH totals AS (SELECT c.customer_id,c.name,SUM(o.line_cents) AS revenue_cents FROM customers c JOIN order_totals o USING(customer_id) GROUP BY c.customer_id,c.name) SELECT * FROM totals WHERE revenue_cents=(SELECT MAX(revenue_cents) FROM totals) ORDER BY customer_id",
+    "sql": "WITH totals AS (SELECT c.customer_id, c.name, SUM(o.line_cents) AS revenue_cents\nFROM customers c\nJOIN order_totals o USING(customer_id)\nGROUP BY c.customer_id, c.name)\nSELECT *\nFROM totals\nWHERE revenue_cents=(SELECT MAX(revenue_cents)\nFROM totals)\nORDER BY customer_id",
     "scope": "base"
   },
   {
     "id": 17,
     "title": "Highest priced products (including ties)",
-    "sql": "SELECT * FROM products WHERE price_cents=(SELECT MAX(price_cents) FROM products) ORDER BY product_id",
+    "sql": "SELECT *\nFROM products\nWHERE price_cents=(SELECT MAX(price_cents)\nFROM products)\nORDER BY product_id",
     "scope": "base"
   },
   {
     "id": 18,
     "title": "Lowest priced products (including ties)",
-    "sql": "SELECT * FROM products WHERE price_cents=(SELECT MIN(price_cents) FROM products) ORDER BY product_id",
+    "sql": "SELECT *\nFROM products\nWHERE price_cents=(SELECT MIN(price_cents)\nFROM products)\nORDER BY product_id",
     "scope": "base"
   },
   {
     "id": 19,
     "title": "Units sold by illustrative category",
-    "sql": "SELECT c.category,COALESCE(SUM(i.quantity),0) AS units FROM product_categories c LEFT JOIN order_items i USING(product_id) GROUP BY c.category ORDER BY units DESC,c.category",
+    "sql": "SELECT c.category, COALESCE(SUM(i.quantity),0) AS units\nFROM product_categories c\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY c.category\nORDER BY units DESC, c.category",
     "scope": "extension"
   },
   {
     "id": 20,
     "title": "Line revenue by illustrative category",
-    "sql": "SELECT c.category,COALESCE(SUM(i.quantity*i.price_cents),0) AS revenue_cents FROM product_categories c LEFT JOIN order_items i USING(product_id) GROUP BY c.category ORDER BY revenue_cents DESC,c.category",
+    "sql": "SELECT c.category, COALESCE(SUM(i.quantity*i.price_cents),0) AS revenue_cents\nFROM product_categories c\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY c.category\nORDER BY revenue_cents DESC, c.category",
     "scope": "extension"
   },
   {
     "id": 21,
     "title": "Customers who placed orders",
-    "sql": "SELECT COUNT(DISTINCT customer_id) AS customers FROM sales",
+    "sql": "SELECT COUNT(DISTINCT customer_id) AS customers\nFROM sales",
     "scope": "base"
   },
   {
     "id": 22,
     "title": "Most frequent illustrative shipping methods",
-    "sql": "WITH counts AS (SELECT method,COUNT(*) AS orders FROM shipping GROUP BY method) SELECT * FROM counts WHERE orders=(SELECT MAX(orders) FROM counts) ORDER BY method",
+    "sql": "WITH counts AS (SELECT method, COUNT(*) AS orders\nFROM shipping\nGROUP BY method)\nSELECT *\nFROM counts\nWHERE orders=(SELECT MAX(orders)\nFROM counts)\nORDER BY method",
     "scope": "extension"
   },
   {
     "id": 23,
     "title": "Orders by illustrative shipping method",
-    "sql": "SELECT method,COUNT(*) AS orders FROM shipping GROUP BY method ORDER BY orders DESC,method",
+    "sql": "SELECT method, COUNT(*) AS orders\nFROM shipping\nGROUP BY method\nORDER BY orders DESC, method",
     "scope": "extension"
   },
   {
     "id": 24,
     "title": "Average units per order",
-    "sql": "SELECT ROUND(AVG(units),2) AS average_units FROM order_totals",
+    "sql": "SELECT ROUND(AVG(units),2) AS average_units\nFROM order_totals",
     "scope": "base"
   },
   {
     "id": 25,
     "title": "Line revenue from 17 to 23 February inclusive",
-    "sql": "SELECT SUM(line_cents) AS revenue_cents FROM order_totals WHERE order_date>='2022-02-17' AND order_date<'2022-02-24'",
+    "sql": "SELECT SUM(line_cents) AS revenue_cents\nFROM order_totals\nWHERE order_date>='2022-02-17' AND order_date<'2022-02-24'",
     "scope": "base"
   },
   {
     "id": 26,
     "title": "Header and line totals that disagree",
-    "sql": "SELECT sale_id,header_cents,line_cents,header_cents-line_cents AS difference_cents FROM order_totals WHERE header_cents<>line_cents ORDER BY sale_id",
+    "sql": "SELECT sale_id, header_cents, line_cents, header_cents-line_cents AS difference_cents\nFROM order_totals\nWHERE header_cents<>line_cents\nORDER BY sale_id",
     "scope": "audit"
   }
 ]
