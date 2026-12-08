@@ -6,6 +6,9 @@ on:
       - '.github/workflows/academy-screenshot-refresh.yml'
 permissions:
   contents: read
+concurrency:
+  group: academy-screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   refresh:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'portfolio/academy-experience-redesign'
@@ -32,20 +35,30 @@ jobs:
           done
           python -m academy.browser_check
       - name: Replace documentation screenshots
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
+          git fetch origin refs/heads/portfolio/academy-experience-redesign
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA" || { echo 'Branch advanced; newer workflow must publish its own screenshots.'; exit 1; }
           mkdir -p docs/academy
           test "$(find results/academy-screenshots -maxdepth 1 -name '*.jpg' | wc -l)" -eq 22
           cp results/academy-screenshots/*.jpg docs/academy/
           python - <<'PY'
           from pathlib import Path
+          import hashlib, json, os
           p = Path("README.md")
           text = p.read_text()
           anchor = "[View the redesigned academy on desktop and mobile (browser screenshots)](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48083672322#artifacts)"
-          if anchor not in text:
+          hero = "![Course overview](docs/academy/desktop-overview.jpg)"
+          if anchor in text:
+              text = text.replace(anchor, hero)
+          elif hero not in text:
               raise SystemExit("README screenshot anchor missing")
-          text = text.replace(anchor, "![Course overview](docs/academy/desktop-overview.jpg)")
-          text = text.replace("## Chart Studio\n", "![SQL practice and database reference](docs/academy/desktop-practice.jpg)\n\n## Chart Studio\n\n![Chart Studio assessment](docs/academy/desktop-studio.jpg)\n")
-          text = text.replace("## The training database\n", "## The training database\n\n![Interactive database relationship explorer](docs/academy/desktop-database.jpg)\n")
+          if "![Chart Studio assessment](docs/academy/desktop-studio.jpg)" not in text:
+              text = text.replace("## Chart Studio\n", "![SQL practice and database reference](docs/academy/desktop-practice.jpg)\n\n## Chart Studio\n\n![Chart Studio assessment](docs/academy/desktop-studio.jpg)\n")
+          if "![Interactive database relationship explorer](docs/academy/desktop-database.jpg)" not in text:
+              text = text.replace("## The training database\n", "## The training database\n\n![Interactive database relationship explorer](docs/academy/desktop-database.jpg)\n")
           gallery = """<details>
           <summary>Explore the other workspaces</summary>
 
@@ -61,8 +74,12 @@ jobs:
           </details>
 
           """
-          text = text.replace("## Original notebooks and workbook", gallery + "## Original notebooks and workbook")
+          if "<summary>Explore the other workspaces</summary>" not in text:
+              text = text.replace("## Original notebooks and workbook", gallery + "## Original notebooks and workbook")
           p.write_text(text)
+          captures = sorted(Path("results/academy-screenshots").glob("*.jpg"))
+          manifest = {"source_commit": os.environ["SOURCE_SHA"], "workflow_run": os.environ["GITHUB_RUN_ID"], "screenshots": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in captures}}
+          Path("docs/academy/screenshot-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
