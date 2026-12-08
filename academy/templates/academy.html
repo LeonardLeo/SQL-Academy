@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ocean Blue Sentries | SQL Academy</title><link rel="stylesheet" href="{{ url_for('static',filename='academy.css') }}"></head>
+<body>
+<header class="topbar"><div class="identity"><div class="mark" aria-hidden="true">SQL</div><div><h1>Ocean Blue Sentries</h1><p>SQL Academy</p></div></div><div class="top-right"><span class="local">LOCAL LEARNING LAB · SQLITE</span><div class="progress-wrap"><div class="progress-label"><span>Course progress</span><strong id="progress-label">0 / 80</strong></div><progress id="progress" value="0" max="80"></progress></div></div></header>
+<div class="shell">
+<aside class="sidebar"><div class="sidebar-head"><h2>Learning path</h2><span>12 modules · 4 levels</span></div><label class="search-label" for="search">Find a lesson</label><input id="search" type="search" placeholder="e.g. window, join, cohort"><div id="path"></div><div class="sidebar-foot"><button id="reset-progress" class="quiet">Reset local progress</button><p>Progress is stored in this browser only.</p></div></aside>
+<main id="main"><nav class="tabs" aria-label="Academy sections"><button data-mode="learn" aria-pressed="true">Learn</button><button data-mode="practice" aria-pressed="false">Practice SQL</button><button data-mode="labs" aria-pressed="false">Writable labs</button><button data-mode="schema" aria-pressed="false">Database</button><button data-mode="projects" aria-pressed="false">Projects</button></nav><div id="content" aria-live="off"><p>Loading the training database and curriculum…</p></div><footer>Fictional training records · SQL runs in disposable in-memory databases · No real customer information · Not a hosted multi-user service</footer></main>
+</div>
+<script src="{{ url_for('static',filename='academy.js') }}" defer></script></body></html>
