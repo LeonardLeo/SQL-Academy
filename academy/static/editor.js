@@ -8,7 +8,7 @@ function enhanceSqlEditor(editor,schema){
     const pre=document.createElement('pre');pre.className='sql-highlight';pre.setAttribute('aria-hidden','true');wrap.prepend(pre);
     const suggest=document.createElement('div');suggest.id='sql-completions';suggest.className='sql-completions';suggest.setAttribute('role','listbox');suggest.setAttribute('aria-label','SQL suggestions');suggest.hidden=true;wrap.append(suggest);
     editor.setAttribute('aria-autocomplete','list');editor.setAttribute('aria-controls',suggest.id);editor.setAttribute('aria-expanded','false');
-    const help=document.createElement('div');help.className='editor-help';help.textContent='Ctrl+Space: suggestions · Arrow keys: choose · Tab: insert suggestion · Ctrl+Enter: run';wrap.after(help);
+    const help=document.createElement('div');help.className='editor-help';help.textContent='Ctrl+Space for suggestions | Tab to accept | Ctrl+Enter to run';wrap.after(help);
     let options=[],selected=0,wordStart=0;
     const refresh=()=>{const tokens=editor.value.match(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|"(?:""|[^"])*"|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z_0-9]*|[\s\S]/g)||[];pre.innerHTML=tokens.map(t=>{const u=t.toUpperCase();const cl=t.startsWith('--')||t.startsWith('/*')?'comment':t.startsWith("'")?'string':/^\d/.test(t)?'number':keywords.includes(u)?'keyword':functions.includes(u)?'function':relations.some(r=>r.name===t.toLowerCase())?'relation':'';return cl?'<span class="tok-'+cl+'">'+escape(t)+'</span>':escape(t)}).join('')+'\n';pre.scrollTop=editor.scrollTop;pre.scrollLeft=editor.scrollLeft};
     const hide=()=>{suggest.hidden=true;editor.setAttribute('aria-expanded','false');editor.removeAttribute('aria-activedescendant')};

@@ -1,10 +1,12 @@
-# Independent SQL projects
+# SQL projects
 
-Complete these after the relevant lessons. Each assignment is an open-ended student deliverable, not an automatically graded query. Use synthetic data, cite your metric definitions, and include executable SQL. Marks assess the work submitted, not a professional certification.
+Use the training database to answer the questions in each brief. Submit your SQL, results and the explanation requested. The marks below help you review your own work. These assignments are not graded automatically.
 
-## B-P1 · Beginner: Catalogue and inventory briefing
+## B-P1: Catalogue and inventory briefing
 
-**Prerequisites:** B1–B3, B7
+**Level:** Beginner
+
+**Before you begin:** B1 to B3, B7
 
 An inventory supervisor needs an understandable picture of the catalogue and stock exposure.
 
@@ -14,24 +16,30 @@ An inventory supervisor needs an understandable picture of the catalogue and sto
 2. Count products by category and calculate stock totals per store.
 3. Identify low-stock combinations and separate zero stock from low stock.
 
-### Deliverables
+### What to submit
 
-- Three SQL files or one annotated script; a table of counts and low-stock flags; a short note on NULL versus zero.
+- Three SQL files or one annotated script.
+- A table of product counts and low-stock combinations.
+- A short explanation of NULL and zero stock.
 
-### Verification
+### Check your work
 
-- Check category totals add to the full catalogue; compare store stock totals to the global sum; use a tie-aware query.
+- Check that category counts add up to the catalogue total.
+- Compare the sum of stock by store with the overall stock total.
+- Include all products tied for a price extreme.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Correct selection and boundaries: 3
 - Counts and totals: 3
 - Tie and missing-value handling: 2
 - Readable explanation: 2
 
-## B-P2 · Beginner: Customer registration review
+## B-P2: Customer registration review
 
-**Prerequisites:** B1–B3, B5–B6
+**Level:** Beginner
+
+**Before you begin:** B1 to B3, B5 to B6
 
 The customer team wants a basic profile without exposing unnecessary individual information.
 
@@ -41,51 +49,60 @@ The customer team wants a basic profile without exposing unnecessary individual 
 2. Count registrations by year and month.
 3. Report known and unknown region counts and explain why they differ from zero.
 
-### Deliverables
+### What to submit
 
-- Grouped registration tables; a two-paragraph briefing; annotated SQL.
+- Registration summaries by month, region and segment.
+- A short briefing and your annotated SQL.
 
-### Verification
+### Check your work
 
-- Reconcile all segment counts to customer count; verify unknown count independently; use half-open date ranges.
+- Check that segment counts add up to the total number of customers.
+- Count customers with unknown regions separately.
+- Use the start of the next period as the exclusive upper date bound.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Filters and date boundaries: 3
 - Grouping and reconciliation: 4
 - NULL treatment: 2
 - Clarity: 1
 
-## B-P3 · Beginner: Support desk workload
+## B-P3: Support desk workload
 
-**Prerequisites:** B2–B3, B5–B7
+**Level:** Beginner
+
+**Before you begin:** B2 to B3, B5 to B7
 
 A support manager wants to understand ticket demand and current workload.
 
 ### Tasks
 
 1. Count tickets by topic and priority.
-2. Separate open and closed tickets; report unrated closed tickets.
+2. Separate open and closed tickets. Report unrated closed tickets.
 3. Calculate average ratings only for rated tickets and count the denominator.
 
-### Deliverables
+### What to submit
 
-- Workload table and SQL; one explanation of the rating denominator.
+- A workload table, SQL and an explanation of which tickets enter the average rating.
 
-### Verification
+### Check your work
 
-- Open + closed must equal total; rated closed tickets cannot exceed closed tickets; missing ratings must not become zero.
+- Open and closed counts must add up to all tickets.
+- Rated closed tickets cannot outnumber closed tickets.
+- Leave missing ratings out of the average.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Conditional counts: 4
 - Ratings and missing data: 3
 - Checks: 2
 - Presentation: 1
 
-## B-P4 · Beginner: Procurement status register
+## B-P4: Procurement status register
 
-**Prerequisites:** B1–B3, B5, B7
+**Level:** Beginner
+
+**Before you begin:** B1 to B3, B5, B7
 
 A buyer needs a basic overview of purchase order status and delivery dates.
 
@@ -95,24 +112,28 @@ A buyer needs a basic overview of purchase order status and delivery dates.
 2. Count received, open and cancelled orders by supplier.
 3. Identify late received orders and group the count by supplier.
 
-### Deliverables
+### What to submit
 
-- SQL script; status table; late-order list; explain the selected date fields.
+- A SQL script, status summary and list of late orders.
+- Explain which dates you used.
 
-### Verification
+### Check your work
 
-- Status counts reconcile to purchase_orders; late records have a received date after expected_on.
+- Check status counts against purchase_orders.
+- A late received order must have a receipt date after its expected date.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Correct filters: 3
 - Date comparisons: 3
 - Aggregation: 3
 - Explanation: 1
 
-## B-P5 · Beginner: Digital activity snapshot
+## B-P5: Digital activity snapshot
 
-**Prerequisites:** B3, B4, B6, B7
+**Level:** Beginner
+
+**Before you begin:** B3, B4, B6, B7
 
 A marketing analyst needs a simple report on website activity.
 
@@ -122,24 +143,28 @@ A marketing analyst needs a simple report on website activity.
 2. Count anonymous versus identified sessions.
 3. Count event types separately from sessions and explain why their totals differ.
 
-### Deliverables
+### What to submit
 
-- Session and event summaries with clear labels; SQL and a one-paragraph interpretation.
+- Session and event summaries with clear labels.
+- Your SQL and a brief interpretation.
 
-### Verification
+### Check your work
 
-- Session device counts and source counts each sum to session total; anonymous plus identified equals all sessions.
+- Device counts and source counts must each add up to the number of sessions.
+- Identified and anonymous visits must also add up to the session total.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Correct grain: 4
 - Counts and labels: 3
 - Reconciliation: 2
 - Explanation: 1
 
-## I-P1 · Intermediate: Retail performance review
+## I-P1: Retail performance review
 
-**Prerequisites:** I1–I3
+**Level:** Intermediate
+
+**Before you begin:** I1 to I3
 
 A retail director wants comparable store and monthly sales indicators.
 
@@ -149,24 +174,28 @@ A retail director wants comparable store and monthly sales indicators.
 2. Find products never sold and customers without completed purchases.
 3. Compare average order value across channels using order-level values.
 
-### Deliverables
+### What to submit
 
-- SQL with staged CTEs; a store-month report; metric dictionary.
+- Your SQL with named query steps, a store and month report, and definitions for each metric.
 
-### Verification
+### Check your work
 
-- Reconcile monthly revenue to global completed revenue; test customers without orders; do not average raw lines.
+- Check monthly revenue against overall completed revenue.
+- Check that customers without orders are retained where required.
+- Average order totals rather than line amounts.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Joins and grain: 4
 - Metric definitions: 3
 - Missing groups: 2
 - Explanation: 1
 
-## I-P2 · Intermediate: Supplier catalogue and purchasing analysis
+## I-P2: Supplier catalogue and purchasing analysis
 
-**Prerequisites:** I1, I4, I7
+**Level:** Intermediate
+
+**Before you begin:** I1, I4, I7
 
 The buying team wants to see sourcing choices and historical procurement spend.
 
@@ -176,24 +205,28 @@ The buying team wants to see sourcing choices and historical procurement spend.
 2. Compute received procurement spend by supplier and category.
 3. List open purchase quantities at store/product grain and identify products with the lowest supplier cost.
 
-### Deliverables
+### What to submit
 
-- Three query stages; procurement summary; annotated relationship diagram.
+- Three SQL query stages, a procurement summary and a diagram of the table relationships.
 
-### Verification
+### Check your work
 
-- Check supplier/product composite keys; ensure order counts are not line counts; reconcile line spend.
+- Check both supplier and product keys when matching offers.
+- Count orders at header level.
+- Compare spend with the independent total of purchase lines.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Bridge joins: 4
 - Spend and quantities: 3
 - Integrity checks: 2
 - Clarity: 1
 
-## I-P3 · Intermediate: Customer engagement overlap
+## I-P3: Customer engagement overlap
 
-**Prerequisites:** I3, I5–I6
+**Level:** Intermediate
+
+**Before you begin:** I3, I5 to I6
 
 The CRM team wants to understand overlap between sales, support and identified web visitors.
 
@@ -203,24 +236,28 @@ The CRM team wants to understand overlap between sales, support and identified w
 2. Find shared, exclusive and combined sets using INTERSECT, EXCEPT and UNION.
 3. Produce segment counts for at least two sets.
 
-### Deliverables
+### What to submit
 
-- Set-operation SQL; set definitions and overlap table.
+- SQL for the sets, a definition of each group and an overlap table.
 
-### Verification
+### Check your work
 
-- No NULL customer IDs in identified sets; intersections cannot exceed either set; use distinct keys before segment aggregation.
+- Exclude missing customer IDs from identified sets.
+- An intersection cannot contain more customers than either set.
+- Use distinct customer IDs before counting segments.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Set correctness: 4
 - Joins and grain: 3
 - Checks: 2
 - Explanation: 1
 
-## I-P4 · Intermediate: Campaign response analysis
+## I-P4: Campaign response analysis
 
-**Prerequisites:** I2, I3, I6
+**Level:** Intermediate
+
+**Before you begin:** I2, I3, I6
 
 The marketing team needs to compare response outcomes, not claim causal sales uplift.
 
@@ -230,24 +267,28 @@ The marketing team needs to compare response outcomes, not claim causal sales up
 2. Join campaign budgets after aggregating contacts.
 3. List campaigns with above-average response rates, defining whether average is campaign-weighted or contact-weighted.
 
-### Deliverables
+### What to submit
 
-- SQL, response-rate table and a brief discussion of denominators and limitations.
+- Your SQL, a response-rate table and an explanation of the denominators.
 
-### Verification
+### Check your work
 
-- Check response counts do not exceed contacts; do not multiply budget by contact count; handle zero denominators.
+- Responses cannot outnumber contacts.
+- Do not multiply campaign budget by contact count.
+- Handle a denominator of zero.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Aggregation grain: 4
 - Rates and costs: 3
 - Missing values: 2
 - Limitations: 1
 
-## I-P5 · Intermediate: Database quality profile
+## I-P5: Database quality profile
 
-**Prerequisites:** I1, I7
+**Level:** Intermediate
+
+**Before you begin:** I1, I7
 
 The analytics team needs to decide whether the data can be used for reports.
 
@@ -257,24 +298,27 @@ The analytics team needs to decide whether the data can be used for reports.
 2. Check missing values, orphan relationships and chronological rules across customers, orders, returns, tickets and shipments.
 3. Write a single summary table of rule names and exception counts using UNION ALL.
 
-### Deliverables
+### What to submit
 
-- SQL profiling script; quality register with rule, population, exception count and interpretation.
+- A SQL profiling script and a register showing the rule, tested population, exception count and meaning.
 
-### Verification
+### Check your work
 
-- Validate each rule separately; zero exceptions are recorded; distinguish deliberate payment gaps from invalid data.
+- Test each rule separately and record zero exceptions as a result.
+- Distinguish expected payment gaps from invalid records.
 
-### Assessment (10 marks)
+### Marks (10)
 
 - Rule definitions: 3
 - Correct checks: 4
 - Reconciliation: 2
 - Interpretation: 1
 
-## A-P1 · Advanced: Order and payment audit
+## A-P1: Order and payment audit
 
-**Prerequisites:** A3, M2 foundations
+**Level:** Advanced
+
+**Before you begin:** A3, M2 foundations
 
 Finance needs a traceable difference between completed sales and settlement.
 
@@ -285,24 +329,28 @@ Finance needs a traceable difference between completed sales and settlement.
 3. Demonstrate direct line/payment fan-out and fix it with preaggregation.
 4. Produce a ranked exception table.
 
-### Deliverables
+### What to submit
 
-- Reconciliation SQL; exception register; note showing join row counts before and after.
+- Reconciliation SQL, an exception register and before-and-after join counts.
 
-### Verification
+### Check your work
 
-- Verify totals independently; failed payments excluded; preserve zero-payment orders; prove line and order totals agree.
+- Calculate the totals independently.
+- Exclude failed payments and retain orders with no settlement.
+- Check line revenue against order revenue.
 
-### Assessment (15 marks)
+### Marks (15)
 
 - Preaggregation: 5
 - Reconciliation: 4
 - Return rates: 3
 - Explanation: 3
 
-## A-P2 · Advanced: Calendar-based inventory activity
+## A-P2: Calendar-based inventory activity
 
-**Prerequisites:** A2, A4–A5
+**Level:** Advanced
+
+**Before you begin:** A2, A4 to A5
 
 Operations needs a movement report that retains quiet days.
 
@@ -312,24 +360,28 @@ Operations needs a movement report that retains quiet days.
 2. Calculate signed net movements, rolling seven-day sales units and cumulative movements.
 3. Identify highest movement days and month-to-month sale changes.
 
-### Deliverables
+### What to submit
 
-- Time-series SQL; calendar coverage table; note distinguishing snapshot stock from movement totals.
+- Time-series SQL, a table showing calendar coverage and an explanation of stock snapshots and movements.
 
-### Verification
+### Check your work
 
-- Daily date count equals calendar length; reconcile signed movement components; no claim of closing stock without opening balance.
+- The number of daily rows must equal the calendar length.
+- Check the signed movement components against net change.
+- Do not claim a closing stock balance without an opening balance.
 
-### Assessment (15 marks)
+### Marks (15)
 
 - Calendar spine: 4
 - Window frames: 4
 - Reconciliation: 4
 - Limitations: 3
 
-## A-P3 · Advanced: Service and fulfilment review
+## A-P3: Service and fulfilment review
 
-**Prerequisites:** A2, A4, A6
+**Level:** Advanced
+
+**Before you begin:** A2, A4, A6
 
 Customer operations needs a review of support resolution and delivery times.
 
@@ -339,24 +391,28 @@ Customer operations needs a review of support resolution and delivery times.
 2. Calculate median duration and rank longest closed tickets.
 3. Join dispatch and delivery events to report transit by store and flag undelivered dispatches.
 
-### Deliverables
+### What to submit
 
-- SLA and fulfilment tables; SQL; explanation of censoring and denominators.
+- Service and fulfilment summaries, SQL and an explanation of which tickets and shipments enter each measure.
 
-### Verification
+### Check your work
 
-- Open tickets excluded from closed durations; delivery events matched to dispatch by order; missing delivery not treated as zero days.
+- Exclude open tickets from final resolution durations.
+- Match delivery and dispatch for the same order.
+- Do not treat an absent delivery as zero transit days.
 
-### Assessment (15 marks)
+### Marks (15)
 
 - SLA definitions: 4
 - Windows and median: 4
 - Event joins: 4
 - Interpretation: 3
 
-## A-P4 · Advanced: Digital funnel analysis
+## A-P4: Digital funnel analysis
 
-**Prerequisites:** I5, A7
+**Level:** Advanced
+
+**Before you begin:** I5, A7
 
 A digital team needs session-level conversion without repeated-click inflation.
 
@@ -366,24 +422,28 @@ A digital team needs session-level conversion without repeated-click inflation.
 2. Measure checkout abandonment and repeated product views.
 3. Compare monthly conversion rates and rank source performance with deterministic ties.
 
-### Deliverables
+### What to submit
 
-- Funnel SQL; session-level stage table; denominator definitions.
+- Funnel SQL, a session-level stage table and definitions of each denominator.
 
-### Verification
+### Check your work
 
-- Stage counts cannot exceed sessions; distinguish event Purchase from retail orders; check duplicate views do not inflate conversion.
+- Stage counts cannot exceed session counts.
+- Keep web Purchase events separate from retail order records.
+- Check that repeated product views do not inflate the conversion count.
 
-### Assessment (15 marks)
+### Marks (15)
 
 - Session grain: 5
 - Rates and stage loss: 4
 - Ranking and time: 3
 - Checks: 3
 
-## A-P5 · Advanced: Product and supplier ranking
+## A-P5: Product and supplier ranking
 
-**Prerequisites:** A1, A4, I4
+**Level:** Advanced
+
+**Before you begin:** A1, A4, I4
 
 Category managers need stable comparisons that handle ties.
 
@@ -393,43 +453,49 @@ Category managers need stable comparisons that handle ties.
 2. Select three products per category with deterministic ROW_NUMBER.
 3. Compare supplier price percentile rank by product and explain why ranks differ.
 
-### Deliverables
+### What to submit
 
-- Three rank outputs; SQL; tie-case demonstration on a small fixture.
+- The three ranking outputs, SQL and a small example showing tied values.
 
-### Verification
+### Check your work
 
-- Verify rank semantics with tied data; aggregate revenue first; avoid comparing supplier prices across different products.
+- Check the behaviour of each ranking function on ties.
+- Calculate revenue before ranking.
+- Compare supplier prices within the same product.
 
-### Assessment (15 marks)
+### Marks (15)
 
 - Window partitioning: 5
 - Tie handling: 4
 - Metric grain: 3
 - Explanation: 3
 
-## M-P1 · Mastery: Customer lifecycle and financial exposure
+## M-P1: Customer lifecycle and financial exposure
 
-**Prerequisites:** M1–M3
+**Level:** Mastery
+
+**Before you begin:** M1 to M3
 
 A business analyst needs a defensible customer lifecycle and settlement report.
 
 ### Tasks
 
 1. Build first completed purchase cohorts and next-month retention with eligible cohorts.
-2. Rank products and stores; compute return-adjusted revenue and simplified margin.
+2. Rank products and stores. Compute return-adjusted revenue and simplified margin.
 3. Reconcile customer-level settlement exposure and report top 20 buyers.
 4. Verify on a second seed and compare execution plans.
 
-### Deliverables
+### What to submit
 
-- Annotated SQL pipeline; cohort matrix; financial tables; reproducibility notes.
+- An annotated SQL script, cohort matrix, financial tables and instructions for reproducing the results.
 
-### Verification
+### Check your work
 
-- Cohort numerators do not exceed denominators; returned quantity respects original sales; settlement and revenue reconcile independently; document query plans.
+- Returning cohort members cannot outnumber original members.
+- Returned quantities cannot exceed original sold quantities.
+- Reconcile settlement and revenue independently and document the query plans.
 
-### Assessment (25 marks)
+### Marks (25)
 
 - Cohorts: 5
 - Multi-grain metrics: 7
@@ -437,9 +503,11 @@ A business analyst needs a defensible customer lifecycle and settlement report.
 - Independent checks: 5
 - Reproducibility: 4
 
-## M-P2 · Mastery: Supplier reliability and replenishment scenario
+## M-P2: Supplier reliability and replenishment scenario
 
-**Prerequisites:** M4, A5–A6
+**Level:** Mastery
+
+**Before you begin:** M4, A5 to A6
 
 A procurement lead wants to prioritise stock shortfalls and supplier reliability.
 
@@ -450,15 +518,17 @@ A procurement lead wants to prioritise stock shortfalls and supplier reliability
 3. Rank supplier reliability within region and identify remaining reorder exposure.
 4. Evaluate a minimum-wholesale-cost scenario without calling it realised savings.
 
-### Deliverables
+### What to submit
 
-- Supplier scorecard; store/product exception register; SQL and scenario assumptions.
+- A supplier scorecard, store and product shortfall register, SQL and planning assumptions.
 
-### Verification
+### Check your work
 
-- Verify order counts against headers; weighted costs from lines; stock plus open supply joined by both keys; no reconciliation claim without opening balance.
+- Check order counts against purchase headers and weighted costs against lines.
+- Match stock and open supply using both store and product.
+- Do not claim a reconciled stock balance without an opening quantity.
 
-### Assessment (25 marks)
+### Marks (25)
 
 - Procurement metrics: 6
 - Composite joins: 6
@@ -466,9 +536,11 @@ A procurement lead wants to prioritise stock shortfalls and supplier reliability
 - Checks: 5
 - Limitations: 3
 
-## M-P3 · Mastery: Behavioural lifecycle and campaign association
+## M-P3: Behavioural lifecycle and campaign association
 
-**Prerequisites:** M5, M1, A7
+**Level:** Mastery
+
+**Before you begin:** M5, M1, A7
 
 Marketing needs observed customer behaviour and a careful interpretation of contacts.
 
@@ -479,15 +551,17 @@ Marketing needs observed customer behaviour and a careful interpretation of cont
 3. Count contacts with completed purchases within a 30-day window and compare campaign response rates.
 4. Explain why contact association is not causal attribution.
 
-### Deliverables
+### What to submit
 
-- Session-grain pipeline; cohort and campaign tables; methodology and bias note.
+- A session-level query, cohort and campaign tables, plus a note about the method and its limits.
 
-### Verification
+### Check your work
 
-- Check stage order; avoid treating anonymous visits as one customer; count each contact once; compare results on a second seed.
+- Verify the event order and count each contact once.
+- Do not combine anonymous sessions into a single person.
+- Compare the results using a second data seed.
 
-### Assessment (25 marks)
+### Marks (25)
 
 - Event sequence: 6
 - Cohort logic: 5
@@ -495,9 +569,11 @@ Marketing needs observed customer behaviour and a careful interpretation of cont
 - Checks: 5
 - Limitations: 4
 
-## M-P4 · Mastery: Historical price and service lifecycle
+## M-P4: Historical price and service lifecycle
 
-**Prerequisites:** M6, A4, A6
+**Level:** Mastery
+
+**Before you begin:** M6, A4, A6
 
 An operations analyst needs to reconstruct facts as of particular dates.
 
@@ -508,15 +584,17 @@ An operations analyst needs to reconstruct facts as of particular dates.
 3. Build monthly open-ticket backlogs and delivery-to-ticket windows.
 4. Test interval boundaries and missing matches explicitly.
 
-### Deliverables
+### What to submit
 
-- Temporal SQL; exception tables; example timeline and test cases.
+- Temporal queries, exception tables, an example timeline and boundary test cases.
 
-### Verification
+### Check your work
 
-- Latest price before sale; no overlapping intervals; count tickets open at each historical date; no causal claim from ticket timing.
+- Select the latest price effective before or on the sale date.
+- Check that validity intervals do not overlap.
+- Count tickets open on each specified date without claiming that ticket timing proves causation.
 
-### Assessment (25 marks)
+### Marks (25)
 
 - Temporal joins: 7
 - Backlog and events: 6
@@ -524,9 +602,11 @@ An operations analyst needs to reconstruct facts as of particular dates.
 - Grain: 4
 - Explanation: 3
 
-## M-P5 · Mastery: Cross-engine analytical and integrity audit
+## M-P5: Cross-engine analytical and integrity audit
 
-**Prerequisites:** M7, engineering guide
+**Level:** Mastery
+
+**Before you begin:** M7, engineering guide
 
 A data engineering team needs the same small audit to work across three SQL engines.
 
@@ -537,15 +617,17 @@ A data engineering team needs the same small audit to work across three SQL engi
 3. Compare indexed and unindexed execution plans on a larger dataset.
 4. Document constraints, dialect differences, test inputs and independent checks.
 
-### Deliverables
+### What to submit
 
-- Three engine scripts; result comparison; plan evidence; reproducible setup instructions.
+- SQL scripts for the three engines, a result comparison, execution plans and setup instructions.
 
-### Verification
+### Check your work
 
-- Compare equivalent results across engines on the same seed; demonstrate constraints; no benchmark claim without measured execution; document unsupported features.
+- Use the same seed when comparing results.
+- Demonstrate the required constraints.
+- Measure execution before making performance claims and document unsupported features.
 
-### Assessment (25 marks)
+### Marks (25)
 
 - Correct audit metrics: 6
 - Cross-engine equivalence: 6
