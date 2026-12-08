@@ -16,6 +16,13 @@ def run():
             page.goto(BASE)
             expect(page.locator("#content h2")).to_have_text("Reading tables")
             assert page.locator("#path [data-module]").count()==28
+            page.locator('[data-mode="overview"]').click()
+            expect(page.locator(".course-level")).to_have_count(4)
+            expect(page.locator(".sidebar")).not_to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(label,"overview")
+            page.screenshot(path=str(ROOT/f"{label}-overview.jpg"),type="jpeg",quality=85,full_page=True)
+            page.locator("#resume-course").click()
+            expect(page.locator("#content h2")).to_have_text("Reading tables")
             if label=="mobile":
                 expect(page.locator("#path-body")).not_to_be_visible()
                 page.locator("#path-toggle").click()
@@ -24,6 +31,9 @@ def run():
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-learn.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-exercise="B1-1"]').click()
+            page.locator("#reference-table").select_option("products")
+            expect(page.locator("#reference-columns")).to_contain_text("product_id")
+            expect(page.locator("#reference-columns")).to_contain_text("list_price_cents")
             page.locator("#editor").fill("SEL")
             expect(page.locator("#sql-completions")).to_be_visible()
             page.locator("#editor").press("Tab")
@@ -150,7 +160,7 @@ def run():
             expect(page.locator("#content h2")).to_have_text("Complex analytical patterns")
             page.locator('[data-exercise="M3-6"]').click()
             expect(page.locator("#content h2")).to_contain_text("Capstone")
-            for tab in ("learn","practice","labs","schema","projects","engines","visual"):
+            for tab in ("overview","learn","practice","labs","schema","projects","engines","visual"):
                 page.locator(f'[data-mode="{tab}"]').click()
                 expect(page.locator("body")).to_have_attribute("data-workspace",tab)
                 if tab in ("learn","practice"):
