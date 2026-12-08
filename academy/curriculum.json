@@ -1,0 +1,686 @@
+[
+  {
+    "id": "B1",
+    "level": "Beginner",
+    "title": "Reading tables",
+    "lesson": "Rows represent records; columns describe their attributes. SELECT projects columns, WHERE filters rows, and ORDER BY makes output deterministic. NULL is missing, not zero.",
+    "example": "SELECT product_id, name FROM products ORDER BY product_id LIMIT 3;",
+    "exercises": [
+      {
+        "id": "B1-1",
+        "title": "List products",
+        "prompt": "Return product_id, name and list_price_cents for all products.",
+        "solution": "SELECT product_id,name,list_price_cents FROM products",
+        "hint": "Select only the three named columns.",
+        "ordered": false
+      },
+      {
+        "id": "B1-2",
+        "title": "Active catalogue",
+        "prompt": "Return product_id and name for active products.",
+        "solution": "SELECT product_id,name FROM products WHERE active=1",
+        "hint": "Use WHERE active=1.",
+        "ordered": false
+      },
+      {
+        "id": "B1-3",
+        "title": "Price range",
+        "prompt": "Return product_id and list_price_cents for products priced from 10,000 to 20,000 cents inclusive.",
+        "solution": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents BETWEEN 10000 AND 20000",
+        "hint": "BETWEEN includes both boundaries.",
+        "ordered": false
+      },
+      {
+        "id": "B1-4",
+        "title": "Missing region",
+        "prompt": "Return customer_id and name of customers without a region.",
+        "solution": "SELECT customer_id,name FROM customers WHERE region_id IS NULL",
+        "hint": "Use IS NULL, not = NULL.",
+        "ordered": false
+      },
+      {
+        "id": "B1-5",
+        "title": "Top ten prices",
+        "prompt": "Return product_id and list_price_cents for the ten highest-priced products. Break ties by ascending product_id.",
+        "solution": "SELECT product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id LIMIT 10",
+        "hint": "Sort before LIMIT.",
+        "ordered": true
+      },
+      {
+        "id": "B1-6",
+        "title": "Unique channels",
+        "prompt": "Return the distinct order channels, alphabetically.",
+        "solution": "SELECT DISTINCT channel FROM orders ORDER BY channel",
+        "hint": "DISTINCT removes duplicates.",
+        "ordered": true
+      }
+    ]
+  },
+  {
+    "id": "B2",
+    "level": "Beginner",
+    "title": "Expressions and filters",
+    "lesson": "Boolean conditions combine with AND and OR; parentheses matter. CASE creates derived categories. Integer cents avoid currency rounding in this dataset.",
+    "example": "SELECT name, CASE WHEN active=1 THEN 'Live' ELSE 'Retired' END AS state FROM products LIMIT 3;",
+    "exercises": [
+      {
+        "id": "B2-1",
+        "title": "Customer segments",
+        "prompt": "Return customer_id and segment for Business or Education customers.",
+        "solution": "SELECT customer_id,segment FROM customers WHERE segment IN ('Business','Education')",
+        "hint": "Use IN or an OR condition.",
+        "ordered": false
+      },
+      {
+        "id": "B2-2",
+        "title": "January orders",
+        "prompt": "Return order_id and ordered_on for orders in January 2025.",
+        "solution": "SELECT order_id,ordered_on FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+        "hint": "Use an inclusive start and exclusive end.",
+        "ordered": false
+      },
+      {
+        "id": "B2-3",
+        "title": "Discounted lines",
+        "prompt": "Return line_id and discount_pct for lines with at least 10 percent discount and quantity greater than 1.",
+        "solution": "SELECT line_id,discount_pct FROM order_lines WHERE discount_pct>=10 AND quantity>1",
+        "hint": "Combine two conditions with AND.",
+        "ordered": false
+      },
+      {
+        "id": "B2-4",
+        "title": "Gross line amount",
+        "prompt": "For line IDs 1–50 return line_id and gross amount in cents (quantity times unit price).",
+        "solution": "SELECT line_id,quantity*unit_price_cents FROM order_lines WHERE line_id BETWEEN 1 AND 50",
+        "hint": "Multiply quantity by price before discounts.",
+        "ordered": false
+      },
+      {
+        "id": "B2-5",
+        "title": "Inventory flags",
+        "prompt": "Return store_id, product_id and 'Low' when stock <= reorder_point, otherwise 'OK'.",
+        "solution": "SELECT store_id,product_id,CASE WHEN stock<=reorder_point THEN 'Low' ELSE 'OK' END FROM inventory",
+        "hint": "CASE WHEN ... THEN ... ELSE ... END.",
+        "ordered": false
+      },
+      {
+        "id": "B2-6",
+        "title": "Missing shipment labels",
+        "prompt": "For orders 1–100 return order_id and shipping_method, replacing NULL with 'Not applicable'.",
+        "solution": "SELECT order_id,COALESCE(shipping_method,'Not applicable') FROM orders WHERE order_id<=100",
+        "hint": "COALESCE returns the first non-null value.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "B3",
+    "level": "Beginner",
+    "title": "Aggregation",
+    "lesson": "COUNT(*) counts rows, COUNT(column) ignores NULL, and SUM adds values. GROUP BY changes the grain. HAVING filters grouped results.",
+    "example": "SELECT channel, COUNT(*) AS orders FROM orders GROUP BY channel;",
+    "exercises": [
+      {
+        "id": "B3-1",
+        "title": "Customer count",
+        "prompt": "Return the number of customers.",
+        "solution": "SELECT COUNT(*) FROM customers",
+        "hint": "Use COUNT(*).",
+        "ordered": false
+      },
+      {
+        "id": "B3-2",
+        "title": "Product stock total",
+        "prompt": "Return total stock across all stores and products.",
+        "solution": "SELECT SUM(stock) FROM inventory",
+        "hint": "Sum stock, not product IDs.",
+        "ordered": false
+      },
+      {
+        "id": "B3-3",
+        "title": "Customers by segment",
+        "prompt": "Return segment and customer count.",
+        "solution": "SELECT segment,COUNT(*) FROM customers GROUP BY segment",
+        "hint": "Group by segment.",
+        "ordered": false
+      },
+      {
+        "id": "B3-4",
+        "title": "Average catalogue price",
+        "prompt": "Return category_id and average list price in cents rounded to two decimal places.",
+        "solution": "SELECT category_id,ROUND(AVG(list_price_cents),2) FROM products GROUP BY category_id",
+        "hint": "Combine AVG and ROUND.",
+        "ordered": false
+      },
+      {
+        "id": "B3-5",
+        "title": "Busy stores",
+        "prompt": "Return store_id and number of completed orders for stores with at least 300 completed orders.",
+        "solution": "SELECT store_id,COUNT(*) FROM orders WHERE status='Completed' GROUP BY store_id HAVING COUNT(*)>=300",
+        "hint": "WHERE filters orders; HAVING filters counts.",
+        "ordered": false
+      },
+      {
+        "id": "B3-6",
+        "title": "Null-aware count",
+        "prompt": "Return total customer count, count with a region and count without a region, in that order.",
+        "solution": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+        "hint": "COUNT(region_id) ignores missing values.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "I1",
+    "level": "Intermediate",
+    "title": "Relationships and joins",
+    "lesson": "Identify the grain before joining. An inner join retains matches; LEFT JOIN keeps unmatched left rows. Joining two one-to-many tables without preaggregation can multiply rows.",
+    "example": "SELECT p.name,c.name AS category FROM products p JOIN categories c USING(category_id) LIMIT 3;",
+    "exercises": [
+      {
+        "id": "I1-1",
+        "title": "Product categories",
+        "prompt": "Return product_id, product name and category name for every product.",
+        "solution": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c USING(category_id)",
+        "hint": "Join on category_id.",
+        "ordered": false
+      },
+      {
+        "id": "I1-2",
+        "title": "All customer regions",
+        "prompt": "Return customer_id and region name, including customers without a region.",
+        "solution": "SELECT c.customer_id,r.name FROM customers c LEFT JOIN regions r USING(region_id)",
+        "hint": "Preserve all customers with LEFT JOIN.",
+        "ordered": false
+      },
+      {
+        "id": "I1-3",
+        "title": "Orders and employees",
+        "prompt": "Return order_id and employee name for orders 1–100, including online orders without an employee.",
+        "solution": "SELECT o.order_id,e.name FROM orders o LEFT JOIN employees e USING(employee_id) WHERE o.order_id<=100",
+        "hint": "Use LEFT JOIN, not INNER JOIN.",
+        "ordered": false
+      },
+      {
+        "id": "I1-4",
+        "title": "Unpurchased products",
+        "prompt": "Return product_id and name of products never present in any order line.",
+        "solution": "SELECT p.product_id,p.name FROM products p LEFT JOIN order_lines l USING(product_id) WHERE l.line_id IS NULL",
+        "hint": "An anti-join finds missing matches.",
+        "ordered": false
+      },
+      {
+        "id": "I1-5",
+        "title": "Customers without orders",
+        "prompt": "Return customer_id for customers who never placed an order.",
+        "solution": "SELECT c.customer_id FROM customers c WHERE NOT EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id)",
+        "hint": "NOT EXISTS avoids NULL pitfalls.",
+        "ordered": false
+      },
+      {
+        "id": "I1-6",
+        "title": "Manager relationships",
+        "prompt": "Return employee_id, employee name and manager name, including the director.",
+        "solution": "SELECT e.employee_id,e.name,m.name FROM employees e LEFT JOIN employees m ON e.manager_id=m.employee_id",
+        "hint": "Join employees to a second alias of itself.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "I2",
+    "level": "Intermediate",
+    "title": "Business metrics",
+    "lesson": "Revenue here means completed-order line value after discounts, before returns. Costs are captured at purchase. Always distinguish orders, lines, units and customers.",
+    "example": "SELECT SUM(net_cents) FROM order_values WHERE status='Completed';",
+    "exercises": [
+      {
+        "id": "I2-1",
+        "title": "Completed revenue",
+        "prompt": "Return total net cents from completed orders.",
+        "solution": "SELECT SUM(net_cents) FROM order_values WHERE status='Completed'",
+        "hint": "Use order_values and filter status.",
+        "ordered": false
+      },
+      {
+        "id": "I2-2",
+        "title": "Revenue per customer",
+        "prompt": "Return customer_id and completed revenue, including zero for customers with none.",
+        "solution": "SELECT c.customer_id,COALESCE(SUM(o.net_cents),0) FROM customers c LEFT JOIN order_values o ON c.customer_id=o.customer_id AND o.status='Completed' GROUP BY c.customer_id",
+        "hint": "Put the status filter in ON to preserve zero-order customers.",
+        "ordered": false
+      },
+      {
+        "id": "I2-3",
+        "title": "Average order value",
+        "prompt": "Return the completed-order average net cents rounded to two decimals.",
+        "solution": "SELECT ROUND(AVG(net_cents),2) FROM order_values WHERE status='Completed'",
+        "hint": "Average at the order grain.",
+        "ordered": false
+      },
+      {
+        "id": "I2-4",
+        "title": "Category gross margin",
+        "prompt": "Return category_id and completed net revenue minus line cost, in cents.",
+        "solution": "SELECT p.category_id,SUM(l.net_cents-l.cost_total_cents) FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE o.status='Completed' GROUP BY p.category_id",
+        "hint": "Use historical unit cost and net revenue.",
+        "ordered": false
+      },
+      {
+        "id": "I2-5",
+        "title": "Monthly completed orders",
+        "prompt": "Return month YYYY-MM, completed order count and distinct customer count.",
+        "solution": "SELECT substr(ordered_on,1,7),COUNT(*),COUNT(DISTINCT customer_id) FROM orders WHERE status='Completed' GROUP BY substr(ordered_on,1,7)",
+        "hint": "Count distinct customer IDs separately from orders.",
+        "ordered": false
+      },
+      {
+        "id": "I2-6",
+        "title": "Return units",
+        "prompt": "Return product_id and total returned units for products with returns.",
+        "solution": "SELECT l.product_id,SUM(r.quantity) FROM returns r JOIN order_lines l USING(line_id) GROUP BY l.product_id",
+        "hint": "Returns have their own quantity.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "I3",
+    "level": "Intermediate",
+    "title": "Subqueries and CTEs",
+    "lesson": "A common table expression names an intermediate relation. Scalar subqueries return a single value; correlated EXISTS tests whether a matching row exists. UNION combines compatible result sets.",
+    "example": "WITH totals AS (SELECT customer_id,SUM(net_cents) AS revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT COUNT(*) FROM totals;",
+    "exercises": [
+      {
+        "id": "I3-1",
+        "title": "Above-average price",
+        "prompt": "Return product_id and list_price_cents above the catalogue average.",
+        "solution": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents>(SELECT AVG(list_price_cents) FROM products)",
+        "hint": "Use a scalar subquery.",
+        "ordered": false
+      },
+      {
+        "id": "I3-2",
+        "title": "Repeat completed buyers",
+        "prompt": "Return customer_id and count for customers with at least three completed orders.",
+        "solution": "WITH c AS (SELECT customer_id,COUNT(*) AS n FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,n FROM c WHERE n>=3",
+        "hint": "Aggregate in a CTE.",
+        "ordered": false
+      },
+      {
+        "id": "I3-3",
+        "title": "Customers with completed orders in both years",
+        "prompt": "Return customer_id for customers with completed orders in both 2024 and 2025.",
+        "solution": "SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on LIKE '2024-%' INTERSECT SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on LIKE '2025-%'",
+        "hint": "INTERSECT returns common IDs.",
+        "ordered": false
+      },
+      {
+        "id": "I3-4",
+        "title": "2024 but not 2025 buyers",
+        "prompt": "Return customer_id for completed buyers in 2024 with no completed order in 2025.",
+        "solution": "SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on LIKE '2024-%' EXCEPT SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on LIKE '2025-%'",
+        "hint": "EXCEPT returns left-only IDs.",
+        "ordered": false
+      },
+      {
+        "id": "I3-5",
+        "title": "High value orders",
+        "prompt": "Return order_id and net_cents for completed orders above the average completed order value.",
+        "solution": "SELECT order_id,net_cents FROM order_values WHERE status='Completed' AND net_cents>(SELECT AVG(net_cents) FROM order_values WHERE status='Completed')",
+        "hint": "Keep the reference average in the same scope.",
+        "ordered": false
+      },
+      {
+        "id": "I3-6",
+        "title": "Regional sales",
+        "prompt": "Return store region_id and total completed order revenue.",
+        "solution": "WITH t AS (SELECT store_id,SUM(net_cents) AS revenue FROM order_values WHERE status='Completed' GROUP BY store_id) SELECT s.region_id,SUM(t.revenue) FROM t JOIN stores s USING(store_id) GROUP BY s.region_id",
+        "hint": "Aggregate store totals before grouping regions.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "A1",
+    "level": "Advanced",
+    "title": "Window functions",
+    "lesson": "Windows calculate over related rows without collapsing them. PARTITION BY restarts a calculation; ORDER BY defines sequence. ROW_NUMBER selects one deterministic row; RANK retains ties. ROWS frames explicitly define running totals.",
+    "example": "SELECT order_id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) FROM orders LIMIT 5;",
+    "exercises": [
+      {
+        "id": "A1-1",
+        "title": "First completed order",
+        "prompt": "Return customer_id, order_id and ordered_on for each customer's first completed order; break same-day ties by order_id.",
+        "solution": "WITH x AS (SELECT customer_id,order_id,ordered_on,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) rn FROM orders WHERE status='Completed') SELECT customer_id,order_id,ordered_on FROM x WHERE rn=1",
+        "hint": "Rank within customers, then filter in an outer query.",
+        "ordered": false
+      },
+      {
+        "id": "A1-2",
+        "title": "Price ranking",
+        "prompt": "Return product_id, category_id and RANK within category by descending list price.",
+        "solution": "SELECT product_id,category_id,RANK() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC) FROM products",
+        "hint": "Do not include product_id in the rank ordering if ties must share rank.",
+        "ordered": false
+      },
+      {
+        "id": "A1-3",
+        "title": "Three leading products per category",
+        "prompt": "Return category_id,product_id and revenue for the top three completed-revenue products per category, ties broken by product_id.",
+        "solution": "WITH t AS (SELECT p.category_id,l.product_id,SUM(l.net_cents) revenue FROM line_values l JOIN products p USING(product_id) JOIN orders o USING(order_id) WHERE o.status='Completed' GROUP BY p.category_id,l.product_id),x AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY revenue DESC,product_id) rn FROM t) SELECT category_id,product_id,revenue FROM x WHERE rn<=3",
+        "hint": "Aggregate first, then rank.",
+        "ordered": false
+      },
+      {
+        "id": "A1-4",
+        "title": "Previous completed purchase",
+        "prompt": "For customer 1 return order_id, ordered_on and previous completed order date, including NULL for the first.",
+        "solution": "SELECT order_id,ordered_on,LAG(ordered_on) OVER(ORDER BY ordered_on,order_id) FROM orders WHERE customer_id=1 AND status='Completed'",
+        "hint": "LAG reads the preceding row.",
+        "ordered": false
+      },
+      {
+        "id": "A1-5",
+        "title": "Running monthly revenue",
+        "prompt": "Return month, completed revenue and cumulative completed revenue across months, in chronological order.",
+        "solution": "WITH t AS (SELECT substr(ordered_on,1,7) month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month,revenue,SUM(revenue) OVER(ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM t ORDER BY month",
+        "hint": "Window over monthly aggregates.",
+        "ordered": true
+      },
+      {
+        "id": "A1-6",
+        "title": "Revenue quartiles",
+        "prompt": "Return customer_id and NTILE(4) by descending completed revenue, breaking ties by customer_id; exclude customers without completed orders.",
+        "solution": "WITH t AS (SELECT customer_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,NTILE(4) OVER(ORDER BY revenue DESC,customer_id) FROM t",
+        "hint": "NTILE divides ordered rows, not total revenue.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "A2",
+    "level": "Advanced",
+    "title": "Time series and missing periods",
+    "lesson": "Calendar tables preserve dates without activity. LAG compares periods, and explicit windows define moving statistics. Date arithmetic in SQLite uses date(), strftime() and julianday().",
+    "example": "SELECT day FROM calendar WHERE day BETWEEN '2025-01-01' AND '2025-01-07';",
+    "exercises": [
+      {
+        "id": "A2-1",
+        "title": "Daily revenue with zero days",
+        "prompt": "Return every January 2025 calendar day and completed revenue, including zeros.",
+        "solution": "SELECT c.day,COALESCE(SUM(o.net_cents),0) FROM calendar c LEFT JOIN order_values o ON o.ordered_on=c.day AND o.status='Completed' WHERE c.month='2025-01' GROUP BY c.day",
+        "hint": "Filter order status in the join.",
+        "ordered": false
+      },
+      {
+        "id": "A2-2",
+        "title": "Monthly change",
+        "prompt": "Return month, completed revenue and difference from preceding month's revenue; first difference NULL.",
+        "solution": "WITH t AS (SELECT substr(ordered_on,1,7) month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month,revenue,revenue-LAG(revenue) OVER(ORDER BY month) FROM t",
+        "hint": "Subtract LAG(revenue).",
+        "ordered": false
+      },
+      {
+        "id": "A2-3",
+        "title": "Seven-day moving order count",
+        "prompt": "Return January 2025 day, completed orders and sum of the current and preceding six calendar days within January.",
+        "solution": "WITH t AS (SELECT c.day,COUNT(o.order_id) n FROM calendar c LEFT JOIN orders o ON o.ordered_on=c.day AND o.status='Completed' WHERE c.month='2025-01' GROUP BY c.day) SELECT day,n,SUM(n) OVER(ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) FROM t",
+        "hint": "Build daily rows before applying a ROWS frame.",
+        "ordered": false
+      },
+      {
+        "id": "A2-4",
+        "title": "Shipping delays",
+        "prompt": "Return shipping_method and average days from order to shipment, rounded to two decimals, for completed shipped orders.",
+        "solution": "SELECT shipping_method,ROUND(AVG(julianday(shipped_on)-julianday(ordered_on)),2) FROM orders WHERE status='Completed' AND shipped_on IS NOT NULL GROUP BY shipping_method",
+        "hint": "Subtract julianday values.",
+        "ordered": false
+      },
+      {
+        "id": "A2-5",
+        "title": "First purchase cohorts",
+        "prompt": "Return first completed purchase month and customer count.",
+        "solution": "WITH firsts AS (SELECT customer_id,MIN(ordered_on) first_date FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT substr(first_date,1,7),COUNT(*) FROM firsts GROUP BY 1",
+        "hint": "Find first date per customer, then aggregate.",
+        "ordered": false
+      },
+      {
+        "id": "A2-6",
+        "title": "Customers active in final 90 days",
+        "prompt": "Return customer_id and completed order count from 2025-10-03 through 2025-12-31 inclusive.",
+        "solution": "SELECT customer_id,COUNT(*) FROM orders WHERE status='Completed' AND ordered_on>='2025-10-03' AND ordered_on<'2026-01-01' GROUP BY customer_id",
+        "hint": "Use fixed dataset dates, not the current date.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "A3",
+    "level": "Advanced",
+    "title": "Data quality and dimensional analysis",
+    "lesson": "Separate measures with different grains before joining. A failed payment is not settlement; a returned unit is not necessarily an entire line. Reconciliation exposes differences rather than hiding them.",
+    "example": "SELECT order_id,SUM(amount_cents) FROM payments WHERE status='Settled' GROUP BY order_id LIMIT 5;",
+    "exercises": [
+      {
+        "id": "A3-1",
+        "title": "Settlement by order",
+        "prompt": "Return order_id, completed net revenue and settled payment cents for completed orders, including zero settlements.",
+        "solution": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents,COALESCE(p.paid,0) FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed'",
+        "hint": "Aggregate payments before joining order values.",
+        "ordered": false
+      },
+      {
+        "id": "A3-2",
+        "title": "Settlement discrepancies",
+        "prompt": "Return completed order_id and revenue minus settled payments where the difference is nonzero.",
+        "solution": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents-COALESCE(p.paid,0) FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' AND o.net_cents<>COALESCE(p.paid,0)",
+        "hint": "Compare preaggregated totals.",
+        "ordered": false
+      },
+      {
+        "id": "A3-3",
+        "title": "Return rate by product",
+        "prompt": "Return product_id, completed units, returned units and returned percentage rounded to two decimals; only products with completed sales.",
+        "solution": "WITH s AS (SELECT l.product_id,SUM(l.quantity) units FROM order_lines l JOIN orders o USING(order_id) WHERE o.status='Completed' GROUP BY l.product_id),r AS (SELECT l.product_id,SUM(r.quantity) units FROM returns r JOIN order_lines l USING(line_id) GROUP BY l.product_id) SELECT s.product_id,s.units,COALESCE(r.units,0),ROUND(100.0*COALESCE(r.units,0)/s.units,2) FROM s LEFT JOIN r USING(product_id)",
+        "hint": "Use separately aggregated numerator and denominator.",
+        "ordered": false
+      },
+      {
+        "id": "A3-4",
+        "title": "Inventory shortfalls",
+        "prompt": "Return store_id and sum of positive reorder shortfalls (reorder_point minus stock, floored at zero). Include all stores.",
+        "solution": "SELECT store_id,SUM(CASE WHEN stock<reorder_point THEN reorder_point-stock ELSE 0 END) FROM inventory GROUP BY store_id",
+        "hint": "Use CASE within SUM.",
+        "ordered": false
+      },
+      {
+        "id": "A3-5",
+        "title": "Customer region and store region",
+        "prompt": "Return customer region_id and store region_id plus completed order count, including unknown customer regions.",
+        "solution": "SELECT c.region_id,s.region_id,COUNT(*) FROM orders o JOIN customers c USING(customer_id) JOIN stores s USING(store_id) WHERE o.status='Completed' GROUP BY c.region_id,s.region_id",
+        "hint": "Use qualified column names for both dimensions.",
+        "ordered": false
+      },
+      {
+        "id": "A3-6",
+        "title": "Employee hierarchy",
+        "prompt": "Return employee_id and depth from director (director depth 0).",
+        "solution": "WITH RECURSIVE tree(employee_id,depth) AS (SELECT employee_id,0 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id,t.depth+1 FROM employees e JOIN tree t ON e.manager_id=t.employee_id) SELECT employee_id,depth FROM tree",
+        "hint": "Anchor the recursive CTE at the root.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "M1",
+    "level": "Mastery",
+    "title": "Cohorts and customer behaviour",
+    "lesson": "Mastery exercises combine several grains and time definitions. Explicitly define eligibility, denominators and observation windows. Censored cohorts need care; the examples describe observed activity only.",
+    "example": "WITH firsts AS (SELECT customer_id,MIN(ordered_on) first_day FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT * FROM firsts LIMIT 5;",
+    "exercises": [
+      {
+        "id": "M1-1",
+        "title": "Cohort activity matrix",
+        "prompt": "Return first completed purchase month, activity month and distinct active customers for every observed cohort/month pair.",
+        "solution": "WITH f AS (SELECT customer_id,substr(MIN(ordered_on),1,7) cohort FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT f.cohort,substr(o.ordered_on,1,7),COUNT(DISTINCT o.customer_id) FROM orders o JOIN f USING(customer_id) WHERE o.status='Completed' GROUP BY 1,2",
+        "hint": "Join each completed activity to the customer's first month.",
+        "ordered": false
+      },
+      {
+        "id": "M1-2",
+        "title": "Next-month retention",
+        "prompt": "For cohorts before December 2025 return cohort month, cohort size and number of customers with a completed order in the immediately following calendar month.",
+        "solution": "WITH f AS (SELECT customer_id,substr(MIN(ordered_on),1,7) cohort FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT cohort,COUNT(*),SUM(CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=f.customer_id AND o.status='Completed' AND substr(o.ordered_on,1,7)=strftime('%Y-%m',date(f.cohort||'-01','+1 month'))) THEN 1 ELSE 0 END) FROM f WHERE cohort<'2025-12' GROUP BY cohort",
+        "hint": "Use EXISTS so multiple repeat orders count once.",
+        "ordered": false
+      },
+      {
+        "id": "M1-3",
+        "title": "Repeat rate by segment",
+        "prompt": "Return segment, completed buyers, repeat buyers (two or more completed orders) and repeat percentage rounded to two decimals.",
+        "solution": "WITH t AS (SELECT customer_id,COUNT(*) n FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT c.segment,COUNT(*),SUM(t.n>=2),ROUND(100.0*SUM(t.n>=2)/COUNT(*),2) FROM t JOIN customers c USING(customer_id) GROUP BY c.segment",
+        "hint": "Use buyers, not all registered customers, as denominator.",
+        "ordered": false
+      },
+      {
+        "id": "M1-4",
+        "title": "Median completed order value",
+        "prompt": "Return median completed order net cents, including the mean of the middle two when count is even.",
+        "solution": "WITH t AS (SELECT net_cents,ROW_NUMBER() OVER(ORDER BY net_cents,order_id) rn,COUNT(*) OVER() n FROM order_values WHERE status='Completed') SELECT AVG(net_cents) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+        "hint": "Use row number and total count to identify the middle positions.",
+        "ordered": false
+      },
+      {
+        "id": "M1-5",
+        "title": "Purchase gaps",
+        "prompt": "Return customer_id and maximum gap in days between consecutive completed orders for customers with at least two completed orders.",
+        "solution": "WITH t AS (SELECT customer_id,julianday(ordered_on)-julianday(LAG(ordered_on) OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id)) gap FROM orders WHERE status='Completed') SELECT customer_id,MAX(gap) FROM t WHERE gap IS NOT NULL GROUP BY customer_id",
+        "hint": "Use LAG per customer before aggregating.",
+        "ordered": false
+      },
+      {
+        "id": "M1-6",
+        "title": "Reactivation",
+        "prompt": "Return customer_id and count of completed purchases preceded by a gap of at least 90 days; exclude customers with no such purchase.",
+        "solution": "WITH t AS (SELECT customer_id,julianday(ordered_on)-julianday(LAG(ordered_on) OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id)) gap FROM orders WHERE status='Completed') SELECT customer_id,COUNT(*) FROM t WHERE gap>=90 GROUP BY customer_id",
+        "hint": "Filter calculated gaps before counting.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "M2",
+    "level": "Mastery",
+    "title": "Multi-grain financial analysis",
+    "lesson": "Revenue, settlement, returns and margin are distinct measures. Returns use the original discounted unit price; this generated dataset has exact whole-cent discounted unit prices. Avoid fan-out and state what the metric excludes.",
+    "example": "SELECT SUM(net_cents),SUM(cost_total_cents) FROM line_values;",
+    "exercises": [
+      {
+        "id": "M2-1",
+        "title": "Net revenue after returns",
+        "prompt": "Return completed revenue, returned value at original discounted price and revenue after returns, in cents.",
+        "solution": "WITH s AS (SELECT SUM(l.net_cents) revenue FROM line_values l JOIN orders o USING(order_id) WHERE o.status='Completed'),r AS (SELECT COALESCE(SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100),0) returned FROM returns r JOIN order_lines l USING(line_id)) SELECT revenue,returned,revenue-returned FROM s CROSS JOIN r",
+        "hint": "Compute the two measures separately.",
+        "ordered": false
+      },
+      {
+        "id": "M2-2",
+        "title": "Store settlement reconciliation",
+        "prompt": "Return store_id, completed revenue, settled payments on completed orders and revenue minus payments.",
+        "solution": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.store_id,SUM(o.net_cents),SUM(COALESCE(p.paid,0)),SUM(o.net_cents-COALESCE(p.paid,0)) FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' GROUP BY o.store_id",
+        "hint": "Preaggregate settlement by order before store totals.",
+        "ordered": false
+      },
+      {
+        "id": "M2-3",
+        "title": "Monthly return-adjusted revenue by sale month",
+        "prompt": "Return sale month, completed revenue and revenue minus returns attributed to original sale month (not return date).",
+        "solution": "WITH r AS (SELECT l.order_id,SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100) returned FROM returns r JOIN order_lines l USING(line_id) GROUP BY l.order_id) SELECT substr(o.ordered_on,1,7),SUM(o.net_cents),SUM(o.net_cents-COALESCE(r.returned,0)) FROM order_values o LEFT JOIN r USING(order_id) WHERE o.status='Completed' GROUP BY 1",
+        "hint": "Aggregate return value by order, then use sale date.",
+        "ordered": false
+      },
+      {
+        "id": "M2-4",
+        "title": "Concentration by customer",
+        "prompt": "Return customer_id, completed revenue and cumulative percentage of total completed revenue in descending revenue order with customer_id tie-break, rounded to two decimals.",
+        "solution": "WITH t AS (SELECT customer_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,revenue,ROUND(100.0*SUM(revenue) OVER(ORDER BY revenue DESC,customer_id ROWS UNBOUNDED PRECEDING)/SUM(revenue) OVER(),2) FROM t",
+        "hint": "Use a running sum divided by the unpartitioned total.",
+        "ordered": false
+      },
+      {
+        "id": "M2-5",
+        "title": "Category share within store",
+        "prompt": "Return store_id,category_id, completed revenue and percentage of that store's revenue rounded to two decimals.",
+        "solution": "WITH t AS (SELECT o.store_id,p.category_id,SUM(l.net_cents) revenue FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE o.status='Completed' GROUP BY o.store_id,p.category_id) SELECT store_id,category_id,revenue,ROUND(100.0*revenue/SUM(revenue) OVER(PARTITION BY store_id),2) FROM t",
+        "hint": "The denominator is the store's full revenue, not the global total.",
+        "ordered": false
+      },
+      {
+        "id": "M2-6",
+        "title": "Gross margin after returns",
+        "prompt": "Return category_id and completed gross margin after reversing both returned revenue and returned unit cost.",
+        "solution": "SELECT p.category_id,SUM(l.net_cents-l.cost_total_cents-COALESCE(r.quantity,0)*(l.unit_price_cents*(100-l.discount_pct)/100-l.unit_cost_cents)) FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) LEFT JOIN returns r USING(line_id) WHERE o.status='Completed' GROUP BY p.category_id",
+        "hint": "Each line has at most one return record; reverse returned units' net price and cost.",
+        "ordered": false
+      }
+    ]
+  },
+  {
+    "id": "M3",
+    "level": "Mastery",
+    "title": "Complex analytical patterns",
+    "lesson": "Use a calendar spine and correct partition keys. Conditional aggregation builds comparable measures; recursive CTEs traverse hierarchies. Use explicit tie rules and test alternative datasets rather than hard-coding known answers.",
+    "example": "SELECT COUNT(*) FROM orders WHERE status='Completed';",
+    "exercises": [
+      {
+        "id": "M3-1",
+        "title": "Year-over-year category revenue",
+        "prompt": "Return category_id, completed revenue in 2024 and 2025, and percentage change rounded to two decimals (NULL if 2024 revenue is zero). Include all categories.",
+        "solution": "WITH t AS (SELECT p.category_id,SUM(CASE WHEN o.ordered_on LIKE '2024-%' THEN l.net_cents ELSE 0 END) y24,SUM(CASE WHEN o.ordered_on LIKE '2025-%' THEN l.net_cents ELSE 0 END) y25 FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE o.status='Completed' GROUP BY p.category_id) SELECT c.category_id,COALESCE(y24,0),COALESCE(y25,0),ROUND(100.0*(y25-y24)/NULLIF(y24,0),2) FROM categories c LEFT JOIN t USING(category_id)",
+        "hint": "Use conditional aggregation and NULLIF for safe division.",
+        "ordered": false
+      },
+      {
+        "id": "M3-2",
+        "title": "Product pairs",
+        "prompt": "Return the ten most frequent unordered product pairs in completed orders: smaller product_id, larger product_id and distinct order count. Sort count descending then IDs ascending.",
+        "solution": "SELECT a.product_id,b.product_id,COUNT(DISTINCT a.order_id) n FROM order_lines a JOIN order_lines b ON a.order_id=b.order_id AND a.product_id<b.product_id JOIN orders o ON o.order_id=a.order_id WHERE o.status='Completed' GROUP BY a.product_id,b.product_id ORDER BY n DESC,a.product_id,b.product_id LIMIT 10",
+        "hint": "Self-join lines on order; inequality avoids mirrored pairs.",
+        "ordered": true
+      },
+      {
+        "id": "M3-3",
+        "title": "Manager descendants",
+        "prompt": "Return manager employee_id and total descendants (direct plus indirect) for employees who have descendants.",
+        "solution": "WITH RECURSIVE t(ancestor,descendant) AS (SELECT manager_id,employee_id FROM employees WHERE manager_id IS NOT NULL UNION ALL SELECT t.ancestor,e.employee_id FROM t JOIN employees e ON e.manager_id=t.descendant) SELECT ancestor,COUNT(*) FROM t GROUP BY ancestor",
+        "hint": "Seed every direct manager relation, then recursively expand descendants.",
+        "ordered": false
+      },
+      {
+        "id": "M3-4",
+        "title": "Top store per month",
+        "prompt": "Return month, store_id and completed revenue for the leading store each month; break ties by ascending store_id.",
+        "solution": "WITH t AS (SELECT substr(ordered_on,1,7) month,store_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1,2),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY month ORDER BY revenue DESC,store_id) rn FROM t) SELECT month,store_id,revenue FROM r WHERE rn=1",
+        "hint": "Aggregate before ranking.",
+        "ordered": false
+      },
+      {
+        "id": "M3-5",
+        "title": "Consecutive active days",
+        "prompt": "For each store return store_id and longest run of consecutive calendar days with completed orders.",
+        "solution": "WITH d AS (SELECT DISTINCT store_id,ordered_on FROM orders WHERE status='Completed'),g AS (SELECT store_id,julianday(ordered_on)-ROW_NUMBER() OVER(PARTITION BY store_id ORDER BY ordered_on) grp FROM d),runs AS (SELECT store_id,grp,COUNT(*) n FROM g GROUP BY store_id,grp) SELECT store_id,MAX(n) FROM runs GROUP BY store_id",
+        "hint": "Date ordinal minus row number stays constant on consecutive dates.",
+        "ordered": false
+      },
+      {
+        "id": "M3-6",
+        "title": "Capstone: customer value and payment exposure",
+        "prompt": "Return customer_id, completed order count, completed revenue, settled payments on those orders and revenue minus settled payments for the 20 highest-revenue completed buyers. Break ties by customer_id; order by revenue descending then customer_id.",
+        "solution": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id),t AS (SELECT o.customer_id,COUNT(*) n,SUM(o.net_cents) revenue,SUM(COALESCE(p.paid,0)) paid FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' GROUP BY o.customer_id) SELECT customer_id,n,revenue,paid,revenue-paid FROM t ORDER BY revenue DESC,customer_id LIMIT 20",
+        "hint": "Reconcile payments at order grain, then aggregate by customer.",
+        "ordered": true
+      }
+    ]
+  }
+]
