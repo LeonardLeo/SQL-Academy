@@ -117,4 +117,4 @@ python -m pytest academy -q
 python -m pytest test_workbook.py -q
 ```
 
-GitHub Actions runs the query and lab tests, verifies the larger exports, checks both native databases and exercises the live interface on desktop and mobile. Passing the supplied examples does not prove a query works for all possible data. The academy is designed for local study. Do not expose the unauthenticated development server to a network.
+GitHub Actions runs the query and lab tests, verifies the larger exports, checks both native databases and exercises the live interface on desktop and mobile. Passing the supplied examples does not prove a query works for all possible data. The [latest application validation](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440139) includes 81 automated tests and browser checks at desktop and mobile sizes. The [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440161) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48069440413) also passed. The academy is designed for local study. Do not expose the unauthenticated development server to a network.
