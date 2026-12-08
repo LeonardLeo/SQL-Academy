@@ -17,7 +17,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output",type=Path)
     parser.add_argument("--seed",type=int,default=42)
-    parser.add_argument("--scale",type=int,choices=range(1,6),default=1)
+    parser.add_argument("--scale",type=int,choices=range(1,21),default=1)
     args=parser.parse_args()
     for table in export(args.output,args.seed,args.scale):
         print(table["name"],table["rows"])

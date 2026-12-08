@@ -8,14 +8,14 @@ ROOT=Path(__file__).resolve().parent
 START=date(2023,1,1)
 END=date(2025,12,31)
 DEFAULT_SEED=42
-DATA_VERSION=1
+DATA_VERSION=2
 
 def day(n):
     return (START+timedelta(days=n)).isoformat()
 
 def build(seed=DEFAULT_SEED,scale=1):
-    if not isinstance(scale,int) or not 1<=scale<=5:
-        raise ValueError("scale must be an integer from 1 to 5")
+    if not isinstance(scale,int) or not 1<=scale<=20:
+        raise ValueError("scale must be an integer from 1 to 20")
     rng=random.Random(seed)
     db=sqlite3.connect(":memory:",check_same_thread=False)
     db.executescript((ROOT/"schema.sql").read_text())
@@ -73,6 +73,9 @@ def build(seed=DEFAULT_SEED,scale=1):
     for table,rows,n in (("orders",orders,9),("order_lines",lines,7),("payments",payments,6),("returns",returns,5)):
         db.executemany(f"INSERT INTO {table} VALUES("+",".join("?"*n)+")",rows)
     db.executemany("INSERT INTO inventory VALUES(?,?,?,?)",[(s,p[0],rng.randint(0,80),rng.choice((5,10,15))) for s in range(1,13) for p in products])
+    from .expansion import expand
+    db.executescript((ROOT/'expansion.sql').read_text())
+    expand(db,seed,scale)
     db.commit()
     return db
 

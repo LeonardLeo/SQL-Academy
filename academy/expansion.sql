@@ -1,0 +1,20 @@
+-- Additional operational domains. All data is fictional.
+CREATE TABLE suppliers(supplier_id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE,region_id INTEGER NOT NULL REFERENCES regions(region_id),lead_days INTEGER NOT NULL CHECK(lead_days>0));
+CREATE TABLE supplier_products(supplier_id INTEGER NOT NULL REFERENCES suppliers(supplier_id),product_id INTEGER NOT NULL REFERENCES products(product_id),wholesale_cents INTEGER NOT NULL CHECK(wholesale_cents>0),PRIMARY KEY(supplier_id,product_id));
+CREATE TABLE purchase_orders(po_id INTEGER PRIMARY KEY,supplier_id INTEGER NOT NULL REFERENCES suppliers(supplier_id),store_id INTEGER NOT NULL REFERENCES stores(store_id),ordered_on TEXT NOT NULL,expected_on TEXT NOT NULL,received_on TEXT,status TEXT NOT NULL CHECK(status IN ('Received','Open','Cancelled')));
+CREATE TABLE purchase_lines(po_line_id INTEGER PRIMARY KEY,po_id INTEGER NOT NULL REFERENCES purchase_orders(po_id),product_id INTEGER NOT NULL REFERENCES products(product_id),quantity INTEGER NOT NULL CHECK(quantity>0),unit_cost_cents INTEGER NOT NULL CHECK(unit_cost_cents>0));
+CREATE TABLE stock_movements(movement_id INTEGER PRIMARY KEY,store_id INTEGER NOT NULL,product_id INTEGER NOT NULL,moved_on TEXT NOT NULL,delta INTEGER NOT NULL CHECK(delta<>0),reason TEXT NOT NULL CHECK(reason IN ('Receipt','Sale','Adjustment')),FOREIGN KEY(store_id,product_id) REFERENCES inventory(store_id,product_id));
+CREATE TABLE support_tickets(ticket_id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL REFERENCES customers(customer_id),order_id INTEGER REFERENCES orders(order_id),opened_on TEXT NOT NULL,closed_on TEXT,topic TEXT NOT NULL,priority TEXT NOT NULL CHECK(priority IN ('Low','Normal','High')),satisfaction INTEGER CHECK(satisfaction BETWEEN 1 AND 5));
+CREATE TABLE campaigns(campaign_id INTEGER PRIMARY KEY,name TEXT NOT NULL,channel TEXT NOT NULL,start_on TEXT NOT NULL,end_on TEXT NOT NULL,budget_cents INTEGER NOT NULL CHECK(budget_cents>0));
+CREATE TABLE campaign_contacts(campaign_id INTEGER NOT NULL REFERENCES campaigns(campaign_id),customer_id INTEGER NOT NULL REFERENCES customers(customer_id),contacted_on TEXT NOT NULL,responded INTEGER NOT NULL CHECK(responded IN (0,1)),PRIMARY KEY(campaign_id,customer_id));
+CREATE TABLE web_sessions(session_id INTEGER PRIMARY KEY,customer_id INTEGER REFERENCES customers(customer_id),started_on TEXT NOT NULL,device TEXT NOT NULL,source TEXT NOT NULL);
+CREATE TABLE web_events(event_id INTEGER PRIMARY KEY,session_id INTEGER NOT NULL REFERENCES web_sessions(session_id),event_no INTEGER NOT NULL,event_type TEXT NOT NULL,product_id INTEGER REFERENCES products(product_id),UNIQUE(session_id,event_no));
+CREATE TABLE price_history(product_id INTEGER NOT NULL REFERENCES products(product_id),effective_on TEXT NOT NULL,price_cents INTEGER NOT NULL CHECK(price_cents>0),PRIMARY KEY(product_id,effective_on));
+CREATE TABLE shipment_events(shipment_event_id INTEGER PRIMARY KEY,order_id INTEGER NOT NULL REFERENCES orders(order_id),event_on TEXT NOT NULL,event_type TEXT NOT NULL CHECK(event_type IN ('Dispatched','Delivered')),UNIQUE(order_id,event_type));
+CREATE INDEX idx_po_supplier ON purchase_orders(supplier_id,ordered_on);
+CREATE INDEX idx_purchase_lines_po ON purchase_lines(po_id);
+CREATE INDEX idx_movements_store_product ON stock_movements(store_id,product_id,moved_on);
+CREATE INDEX idx_tickets_customer ON support_tickets(customer_id,opened_on);
+CREATE INDEX idx_sessions_customer ON web_sessions(customer_id,started_on);
+CREATE INDEX idx_events_session ON web_events(session_id,event_no);
+CREATE INDEX idx_shipments_order ON shipment_events(order_id);
