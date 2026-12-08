@@ -1,0 +1,290 @@
+[
+  {
+    "id": "V-B1",
+    "level": "Beginner",
+    "title": "Orders by sales channel",
+    "prompt": "The sales team wants a bar chart showing how many orders came through each channel, regardless of status. Return channel and order count, sorted by channel.",
+    "kind": "bar",
+    "columns": [
+      "Channel",
+      "Orders"
+    ],
+    "solution": "SELECT channel,COUNT(*) FROM orders GROUP BY channel ORDER BY channel",
+    "hint": "Count order headers, not line items.",
+    "ordered": true
+  },
+  {
+    "id": "V-B2",
+    "level": "Beginner",
+    "title": "Customer registrations by year",
+    "prompt": "Plot the number of customers who joined in each calendar year. Return the four-character year and number of customers in chronological order.",
+    "kind": "bar",
+    "columns": [
+      "Year",
+      "Customers"
+    ],
+    "solution": "SELECT SUBSTR(joined_on,1,4),COUNT(*) FROM customers GROUP BY 1 ORDER BY 1",
+    "hint": "Extract the year from joined_on before grouping.",
+    "ordered": true
+  },
+  {
+    "id": "V-B3",
+    "level": "Beginner",
+    "title": "Catalogue by category",
+    "prompt": "Show the number of products in each category. Return category ID and product count in ascending category ID order.",
+    "kind": "bar",
+    "columns": [
+      "Category ID",
+      "Products"
+    ],
+    "solution": "SELECT category_id,COUNT(*) FROM products GROUP BY category_id ORDER BY category_id",
+    "hint": "Use the products table. No sales join is needed.",
+    "ordered": true
+  },
+  {
+    "id": "V-B4",
+    "level": "Beginner",
+    "title": "Support tickets by priority",
+    "prompt": "Show the number of support tickets for each priority. Count all tickets and sort the priority names alphabetically.",
+    "kind": "bar",
+    "columns": [
+      "Priority",
+      "Tickets"
+    ],
+    "solution": "SELECT priority,COUNT(*) FROM support_tickets GROUP BY priority ORDER BY priority",
+    "hint": "A ticket is a single row in support_tickets.",
+    "ordered": true
+  },
+  {
+    "id": "V-B5",
+    "level": "Beginner",
+    "title": "Website visits by device",
+    "prompt": "Compare the number of web sessions on each device. Return device and session count in alphabetical device order.",
+    "kind": "bar",
+    "columns": [
+      "Device",
+      "Sessions"
+    ],
+    "solution": "SELECT device,COUNT(*) FROM web_sessions GROUP BY device ORDER BY device",
+    "hint": "Count sessions rather than events.",
+    "ordered": true
+  },
+  {
+    "id": "V-I1",
+    "level": "Intermediate",
+    "title": "Revenue by product category",
+    "prompt": "The commercial team needs total completed-order revenue by category after discounts and before returns. Return category name and revenue in currency units, rounded to two decimals. Sort by category name.",
+    "kind": "hbar",
+    "columns": [
+      "Category",
+      "Revenue"
+    ],
+    "solution": "SELECT c.name,ROUND(SUM(l.net_cents)/100.0,2) FROM line_values l JOIN products p USING(product_id) JOIN categories c USING(category_id) JOIN orders o USING(order_id) WHERE o.status='Completed' GROUP BY c.category_id,c.name ORDER BY c.name",
+    "hint": "Use line_values and restrict order status before summing.",
+    "ordered": true
+  },
+  {
+    "id": "V-I2",
+    "level": "Intermediate",
+    "title": "Monthly registrations",
+    "prompt": "Build a line chart showing new customer registrations by month from January 2024 through December 2024, including zero months. Return YYYY-MM and count in chronological order.",
+    "kind": "line",
+    "columns": [
+      "Month",
+      "Customers"
+    ],
+    "solution": "WITH m AS (SELECT DISTINCT month FROM calendar WHERE year=2024),c AS (SELECT SUBSTR(joined_on,1,7) month,COUNT(*) n FROM customers GROUP BY 1) SELECT m.month,COALESCE(c.n,0) FROM m LEFT JOIN c USING(month) ORDER BY m.month",
+    "hint": "Start from the calendar months and join aggregated registrations.",
+    "ordered": true
+  },
+  {
+    "id": "V-I3",
+    "level": "Intermediate",
+    "title": "Procurement status by supplier",
+    "prompt": "Compare received and open purchase orders for suppliers 1 through 8. Return supplier ID, received count and open count in ascending supplier ID order. Keep suppliers with no matching orders.",
+    "kind": "grouped",
+    "columns": [
+      "Supplier ID",
+      "Received",
+      "Open"
+    ],
+    "solution": "SELECT s.supplier_id,SUM(CASE WHEN p.status='Received' THEN 1 ELSE 0 END),SUM(CASE WHEN p.status='Open' THEN 1 ELSE 0 END) FROM suppliers s LEFT JOIN purchase_orders p USING(supplier_id) WHERE s.supplier_id<=8 GROUP BY s.supplier_id ORDER BY s.supplier_id",
+    "hint": "Use two conditional counts and keep the supplier rows.",
+    "ordered": true
+  },
+  {
+    "id": "V-I4",
+    "level": "Intermediate",
+    "title": "Known and anonymous visits",
+    "prompt": "Show identified and anonymous web sessions by source. Return source, identified count and anonymous count. Sort by source.",
+    "kind": "stacked",
+    "columns": [
+      "Source",
+      "Identified",
+      "Anonymous"
+    ],
+    "solution": "SELECT source,COUNT(customer_id),COUNT(*)-COUNT(customer_id) FROM web_sessions GROUP BY source ORDER BY source",
+    "hint": "COUNT(customer_id) ignores NULL; COUNT(*) does not.",
+    "ordered": true
+  },
+  {
+    "id": "V-I5",
+    "level": "Intermediate",
+    "title": "Campaign response rate",
+    "prompt": "Compare response rates for campaigns 1 through 10. Return campaign ID and percentage of contacts responding, rounded to two decimal places. Sort by campaign ID.",
+    "kind": "bar",
+    "columns": [
+      "Campaign ID",
+      "Response %"
+    ],
+    "solution": "SELECT campaign_id,ROUND(100.0*AVG(responded),2) FROM campaign_contacts WHERE campaign_id<=10 GROUP BY campaign_id ORDER BY campaign_id",
+    "hint": "The response flag is either zero or one.",
+    "ordered": true
+  },
+  {
+    "id": "V-A1",
+    "level": "Advanced",
+    "title": "Daily sales and seven-day average",
+    "prompt": "Plot completed-order counts and their trailing seven-day average for every day in March 2025. Include quiet days and use the six preceding February days for the first window. Return date, daily count and average rounded to two decimals. Sort by date.",
+    "kind": "multi",
+    "columns": [
+      "Date",
+      "Orders",
+      "7-day average"
+    ],
+    "solution": "WITH d AS (SELECT c.day,COUNT(o.order_id) n FROM calendar c LEFT JOIN orders o ON o.ordered_on=c.day AND o.status='Completed' WHERE c.day>='2025-02-23' AND c.day<'2025-04-01' GROUP BY c.day),w AS (SELECT day,n,ROUND(AVG(n) OVER(ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW),2) av FROM d) SELECT day,n,av FROM w WHERE day>='2025-03-01' ORDER BY day",
+    "hint": "Compute the window before filtering to March.",
+    "ordered": true
+  },
+  {
+    "id": "V-A2",
+    "level": "Advanced",
+    "title": "Session conversion funnel",
+    "prompt": "Create a funnel showing sessions that reached Product view, Add to cart, Checkout and Purchase, in that order. Count each session at most once per stage. Return stage label and session count.",
+    "kind": "funnel",
+    "columns": [
+      "Stage",
+      "Sessions"
+    ],
+    "solution": "WITH f AS (SELECT session_id,MAX(event_type='Product view') v,MAX(event_type='Add to cart') c,MAX(event_type='Checkout') h,MAX(event_type='Purchase') p FROM web_events GROUP BY session_id),s AS (SELECT 1 k,'Product view' stage,SUM(v) n FROM f UNION ALL SELECT 2,'Add to cart',SUM(c) FROM f UNION ALL SELECT 3,'Checkout',SUM(h) FROM f UNION ALL SELECT 4,'Purchase',SUM(p) FROM f) SELECT stage,n FROM s ORDER BY k",
+    "hint": "Build one row per session and aggregate flags. Use a stage number to control display order.",
+    "ordered": true
+  },
+  {
+    "id": "V-A3",
+    "level": "Advanced",
+    "title": "Support SLA by topic",
+    "prompt": "Compare closed tickets resolved within three days with closed tickets taking longer. Return topic, within-target count and late count, in alphabetical order. Do not include open tickets.",
+    "kind": "stacked",
+    "columns": [
+      "Topic",
+      "Within 3 days",
+      "Over 3 days"
+    ],
+    "solution": "SELECT topic,SUM(CASE WHEN JULIANDAY(closed_on)-JULIANDAY(opened_on)<=3 THEN 1 ELSE 0 END),SUM(CASE WHEN JULIANDAY(closed_on)-JULIANDAY(opened_on)>3 THEN 1 ELSE 0 END) FROM support_tickets WHERE closed_on IS NOT NULL GROUP BY topic ORDER BY topic",
+    "hint": "Restrict the population before calculating SLA counts.",
+    "ordered": true
+  },
+  {
+    "id": "V-A4",
+    "level": "Advanced",
+    "title": "Supplier lead time versus spend",
+    "prompt": "Make a scatter plot with one point per supplier who has received purchase orders. Return supplier ID, mean elapsed receipt days rounded to two decimals and total received procurement spend in currency units rounded to two decimals. Sort by supplier ID.",
+    "kind": "scatter",
+    "columns": [
+      "Supplier ID",
+      "Mean receipt days",
+      "Spend"
+    ],
+    "solution": "WITH a AS (SELECT supplier_id,ROUND(AVG(JULIANDAY(received_on)-JULIANDAY(ordered_on)),2) days FROM purchase_orders WHERE status='Received' GROUP BY supplier_id),b AS (SELECT o.supplier_id,ROUND(SUM(l.quantity*l.unit_cost_cents)/100.0,2) spend FROM purchase_orders o JOIN purchase_lines l USING(po_id) WHERE o.status='Received' GROUP BY o.supplier_id) SELECT a.supplier_id,a.days,b.spend FROM a JOIN b USING(supplier_id) ORDER BY a.supplier_id",
+    "hint": "Lead time belongs to the order header, but spend belongs to the lines. Aggregate separately.",
+    "ordered": true
+  },
+  {
+    "id": "V-A5",
+    "level": "Advanced",
+    "title": "Stock movement by month",
+    "prompt": "Chart positive received units and positive sold units by month for store 1 in 2025. Include all twelve calendar months. Return month, received units and sold units. Sort by month.",
+    "kind": "grouped",
+    "columns": [
+      "Month",
+      "Received units",
+      "Sold units"
+    ],
+    "solution": "WITH m AS (SELECT DISTINCT month FROM calendar WHERE year=2025),d AS (SELECT SUBSTR(moved_on,1,7) month,SUM(CASE WHEN reason='Receipt' THEN delta ELSE 0 END) r,SUM(CASE WHEN reason='Sale' THEN -delta ELSE 0 END) s FROM stock_movements WHERE store_id=1 GROUP BY 1) SELECT m.month,COALESCE(d.r,0),COALESCE(d.s,0) FROM m LEFT JOIN d USING(month) ORDER BY m.month",
+    "hint": "Use the sign of movements carefully, and join to a complete month list.",
+    "ordered": true
+  },
+  {
+    "id": "V-M1",
+    "level": "Mastery",
+    "title": "First-purchase cohort retention",
+    "prompt": "Create a line chart of next-month retention for completed-order customer cohorts whose first purchase occurred in 2024. Include cohorts with no returning customers. Return first purchase month and next-month retention percentage rounded to two decimals. Sort chronologically.",
+    "kind": "line",
+    "columns": [
+      "Cohort month",
+      "Retention %"
+    ],
+    "solution": "WITH f AS (SELECT customer_id,DATE(MIN(ordered_on),'start of month') first_month FROM orders WHERE status='Completed' GROUP BY customer_id),a AS (SELECT f.customer_id,f.first_month,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=f.customer_id AND o.status='Completed' AND o.ordered_on>=DATE(f.first_month,'+1 month') AND o.ordered_on<DATE(f.first_month,'+2 months')) THEN 1 ELSE 0 END retained FROM f WHERE f.first_month>='2024-01-01' AND f.first_month<'2025-01-01') SELECT SUBSTR(first_month,1,7),ROUND(100.0*AVG(retained),2) FROM a GROUP BY first_month ORDER BY first_month",
+    "hint": "Identify each customer's first completed purchase before checking the next calendar month.",
+    "ordered": true
+  },
+  {
+    "id": "V-M2",
+    "level": "Mastery",
+    "title": "Settlement exposure by store",
+    "prompt": "Compare completed-order revenue and settled payments by store, in currency units rounded to two decimals. Keep completed orders with no settled payments. Return store ID, revenue and settled amount sorted by store ID.",
+    "kind": "grouped",
+    "columns": [
+      "Store ID",
+      "Revenue",
+      "Settled"
+    ],
+    "solution": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.store_id,ROUND(SUM(o.net_cents)/100.0,2),ROUND(SUM(COALESCE(p.paid,0))/100.0,2) FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' GROUP BY o.store_id ORDER BY o.store_id",
+    "hint": "Preaggregate settlement to order grain. Do not join individual payments to line items.",
+    "ordered": true
+  },
+  {
+    "id": "V-M3",
+    "level": "Mastery",
+    "title": "Historical support backlog",
+    "prompt": "Plot how many tickets were open on the last day of every month in 2025. A ticket counts when opened on or before month end and not closed by that date. Return YYYY-MM and count sorted chronologically.",
+    "kind": "line",
+    "columns": [
+      "Month",
+      "Open tickets"
+    ],
+    "solution": "WITH m AS (SELECT month,MAX(day) d FROM calendar WHERE year=2025 GROUP BY month) SELECT m.month,COUNT(t.ticket_id) FROM m LEFT JOIN support_tickets t ON t.opened_on<=m.d AND (t.closed_on IS NULL OR t.closed_on>m.d) GROUP BY m.month ORDER BY m.month",
+    "hint": "Reconstruct each month-end independently, including tickets closed after the snapshot.",
+    "ordered": true
+  },
+  {
+    "id": "V-M4",
+    "level": "Mastery",
+    "title": "Procurement coverage at store level",
+    "prompt": "Show total stock and units on open purchase orders for each store. Do not count stock multiple times when joining purchase lines. Return store ID, stock units and open units sorted by store ID.",
+    "kind": "grouped",
+    "columns": [
+      "Store ID",
+      "Current stock",
+      "Open supply"
+    ],
+    "solution": "WITH i AS (SELECT store_id,SUM(stock) stock FROM inventory GROUP BY store_id),p AS (SELECT o.store_id,SUM(l.quantity) supply FROM purchase_orders o JOIN purchase_lines l USING(po_id) WHERE o.status='Open' GROUP BY o.store_id) SELECT i.store_id,i.stock,COALESCE(p.supply,0) FROM i LEFT JOIN p USING(store_id) ORDER BY i.store_id",
+    "hint": "Aggregate independent facts to store level before joining.",
+    "ordered": true
+  },
+  {
+    "id": "V-M5",
+    "level": "Mastery",
+    "title": "Supplier spend concentration",
+    "prompt": "Show the cumulative percentage of received procurement spend as suppliers are added from largest to smallest spend. Return supplier ID and cumulative percentage rounded to two decimals, sorted by spend descending and ID ascending for ties.",
+    "kind": "line",
+    "columns": [
+      "Supplier ID (spend rank)",
+      "Cumulative spend %"
+    ],
+    "solution": "WITH s AS (SELECT o.supplier_id,SUM(l.quantity*l.unit_cost_cents) spend FROM purchase_orders o JOIN purchase_lines l USING(po_id) WHERE o.status='Received' GROUP BY o.supplier_id) SELECT supplier_id,ROUND(100.0*SUM(spend) OVER(ORDER BY spend DESC,supplier_id ROWS UNBOUNDED PRECEDING)/SUM(spend) OVER(),2) FROM s ORDER BY spend DESC,supplier_id",
+    "hint": "Group spend by supplier first, then divide the running total by overall spend.",
+    "ordered": true
+  }
+]
