@@ -1,0 +1,387 @@
+[
+  {
+    "id": "L9",
+    "level": "Beginner",
+    "title": "Insert several products",
+    "prompt": "Insert item 4 Cable, stock 20, price 900 and item 5 Mouse, stock 12, price 1500. Keep all existing rows.",
+    "solution": "INSERT INTO items VALUES(4,'Cable',20,900),(5,'Mouse',12,1500);",
+    "hint": "Use a multi-row VALUES list.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L10",
+    "level": "Beginner",
+    "title": "Insert with explicit columns",
+    "prompt": "Insert item 4 Pen, stock 25, price 200 using an explicit column list.",
+    "solution": "INSERT INTO items(id,name,stock,price_cents) VALUES(4,'Pen',25,200);",
+    "hint": "Column lists make insert intent clear.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L11",
+    "level": "Beginner",
+    "title": "Add to stock",
+    "prompt": "Add five units to item 1 using its existing stock value.",
+    "solution": "UPDATE items SET stock=stock+5 WHERE id=1;",
+    "hint": "Update with arithmetic rather than replacing the whole table.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L12",
+    "level": "Beginner",
+    "title": "Conditional price update",
+    "prompt": "Increase price_cents by 100 for all items costing less than 4000 cents.",
+    "solution": "UPDATE items SET price_cents=price_cents+100 WHERE price_cents<4000;",
+    "hint": "Use WHERE to restrict the price range.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L13",
+    "level": "Beginner",
+    "title": "Rename a product",
+    "prompt": "Rename item 3 to Pocket notebook. Preserve all other fields.",
+    "solution": "UPDATE items SET name='Pocket notebook' WHERE id=3;",
+    "hint": "Use the primary key in the filter.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L14",
+    "level": "Beginner",
+    "title": "Restock empty items",
+    "prompt": "Set stock to 15 for every item currently out of stock.",
+    "solution": "UPDATE items SET stock=15 WHERE stock=0;",
+    "hint": "Zero is a real quantity.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L15",
+    "level": "Beginner",
+    "title": "Record a purchase",
+    "prompt": "Insert purchase 3 for item 2, quantity 3. Do not modify stock.",
+    "solution": "INSERT INTO purchases VALUES(3,2,3);",
+    "hint": "The referenced item must already exist.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L16",
+    "level": "Beginner",
+    "title": "Correct a purchase quantity",
+    "prompt": "Change purchase 1 quantity to 4 and preserve every other record.",
+    "solution": "UPDATE purchases SET qty=4 WHERE id=1;",
+    "hint": "Use the purchase ID, not the item ID.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L17",
+    "level": "Intermediate",
+    "title": "Insert and reference",
+    "prompt": "Insert item 4 Cable, stock 20, price 900, then purchase 3 for item 4 quantity 2.",
+    "solution": "INSERT INTO items VALUES(4,'Cable',20,900); INSERT INTO purchases VALUES(3,4,2);",
+    "hint": "Insert the parent before the child.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L18",
+    "level": "Intermediate",
+    "title": "Delete child then parent",
+    "prompt": "Delete purchase 1, then item 1. Preserve remaining records and constraints.",
+    "solution": "DELETE FROM purchases WHERE id=1; DELETE FROM items WHERE id=1;",
+    "hint": "Delete dependent rows before the referenced row.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L19",
+    "level": "Intermediate",
+    "title": "Delete by subquery",
+    "prompt": "Delete all items with no purchase record; preserve purchases.",
+    "solution": "DELETE FROM items WHERE NOT EXISTS(SELECT 1 FROM purchases p WHERE p.item_id=items.id);",
+    "hint": "An anti-join can express absence.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L20",
+    "level": "Intermediate",
+    "title": "Update via related rows",
+    "prompt": "Increase stock by 2 for items with at least one purchase.",
+    "solution": "UPDATE items SET stock=stock+2 WHERE EXISTS(SELECT 1 FROM purchases p WHERE p.item_id=items.id);",
+    "hint": "EXISTS checks the relationship without duplication.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L21",
+    "level": "Intermediate",
+    "title": "Create category lookup",
+    "prompt": "Create categories(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE). Insert (1,'Office') and (2,'Electronics'). Preserve existing tables.",
+    "solution": "CREATE TABLE categories(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE); INSERT INTO categories VALUES(1,'Office'),(2,'Electronics');",
+    "hint": "Use PRIMARY KEY, NOT NULL and UNIQUE.",
+    "invalid": [
+      "INSERT INTO categories VALUES(3,NULL)",
+      "INSERT INTO categories VALUES(3,'Office')"
+    ],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L22",
+    "level": "Intermediate",
+    "title": "Create child table",
+    "prompt": "Create deliveries(id INTEGER PRIMARY KEY,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0)). Insert delivery (1,2,5).",
+    "solution": "CREATE TABLE deliveries(id INTEGER PRIMARY KEY,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0)); INSERT INTO deliveries VALUES(1,2,5);",
+    "hint": "Define constraints before inserting.",
+    "invalid": [
+      "INSERT INTO deliveries VALUES(2,99,1)",
+      "INSERT INTO deliveries VALUES(2,1,0)",
+      "INSERT INTO deliveries VALUES(2,NULL,1)"
+    ],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L23",
+    "level": "Intermediate",
+    "title": "Add optional description",
+    "prompt": "Add nullable TEXT column description to items and set item 1 description to 'Desk lighting'. Other descriptions must remain NULL.",
+    "solution": "ALTER TABLE items ADD COLUMN description TEXT; UPDATE items SET description='Desk lighting' WHERE id=1;",
+    "hint": "New nullable fields default to NULL.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L24",
+    "level": "Intermediate",
+    "title": "Copy a filtered snapshot",
+    "prompt": "Create table stock_snapshot using CREATE TABLE AS SELECT with columns id,name,stock for items with stock > 0. Keep source tables unchanged.",
+    "solution": "CREATE TABLE stock_snapshot AS SELECT id,name,stock FROM items WHERE stock>0;",
+    "hint": "A snapshot stores a copy, unlike a view.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L25",
+    "level": "Advanced",
+    "title": "Create an order summary view",
+    "prompt": "Create view item_purchases with columns id and purchased_qty, including every item and zero for no purchases.",
+    "solution": "CREATE VIEW item_purchases AS SELECT i.id,COALESCE(SUM(p.qty),0) AS purchased_qty FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id;",
+    "hint": "LEFT JOIN preserves items without purchases.",
+    "invalid": [],
+    "probes": [
+      "INSERT INTO purchases VALUES(3,1,5)",
+      "INSERT INTO items VALUES(4,'Cable',7,900)"
+    ],
+    "trace": null
+  },
+  {
+    "id": "L26",
+    "level": "Advanced",
+    "title": "Commit a change",
+    "prompt": "Start a transaction, set item 2 stock to 9, and COMMIT. Preserve all other rows.",
+    "solution": "BEGIN; UPDATE items SET stock=9 WHERE id=2; COMMIT;",
+    "hint": "COMMIT makes the transaction's changes visible in the final state.",
+    "invalid": [],
+    "probes": [],
+    "trace": "commit"
+  },
+  {
+    "id": "L27",
+    "level": "Advanced",
+    "title": "Savepoint rollback",
+    "prompt": "Begin, set item 1 stock to 12, create savepoint step, set item 2 stock to 0, roll back to step, release step and commit. Final stocks: 12,5,0.",
+    "solution": "BEGIN; UPDATE items SET stock=12 WHERE id=1; SAVEPOINT step; UPDATE items SET stock=0 WHERE id=2; ROLLBACK TO step; RELEASE step; COMMIT;",
+    "hint": "Rollback to a savepoint preserves earlier changes.",
+    "invalid": [],
+    "probes": [],
+    "trace": "savepoint"
+  },
+  {
+    "id": "L28",
+    "level": "Advanced",
+    "title": "Conditional upsert",
+    "prompt": "Use SQLite ON CONFLICT to insert item 2 Keyboard, stock 3, price 5900; on existing ID add the incoming stock to current stock. Final stock 8.",
+    "solution": "INSERT INTO items VALUES(2,'Keyboard',3,5900) ON CONFLICT(id) DO UPDATE SET stock=items.stock+excluded.stock;",
+    "hint": "excluded refers to the incoming row.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L29",
+    "level": "Advanced",
+    "title": "Temporary work table",
+    "prompt": "Create TEMP TABLE work_items AS SELECT id,stock FROM items WHERE stock>0; increase stock in that temporary table by one. Preserve permanent tables.",
+    "solution": "CREATE TEMP TABLE work_items AS SELECT id,stock FROM items WHERE stock>0; UPDATE work_items SET stock=stock+1;",
+    "hint": "Temporary tables are scoped to the current connection.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L30",
+    "level": "Advanced",
+    "title": "Create composite index",
+    "prompt": "Create nonunique index idx_item_stock on items(stock,price_cents), in that order. Preserve data.",
+    "solution": "CREATE INDEX idx_item_stock ON items(stock,price_cents);",
+    "hint": "Column order affects supported search patterns.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L31",
+    "level": "Advanced",
+    "title": "Create unique index",
+    "prompt": "Create unique index idx_unique_name on items(name), preserving all data.",
+    "solution": "CREATE UNIQUE INDEX idx_unique_name ON items(name);",
+    "hint": "A unique index enforces uniqueness.",
+    "invalid": [
+      "INSERT INTO items VALUES(4,'Lamp',1,100)"
+    ],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L32",
+    "level": "Advanced",
+    "title": "Create a filtered view",
+    "prompt": "Create view low_stock with id,name,stock for items where stock<=5. Keep base rows unchanged.",
+    "solution": "CREATE VIEW low_stock AS SELECT id,name,stock FROM items WHERE stock<=5;",
+    "hint": "A view reevaluates its defining query.",
+    "invalid": [],
+    "probes": [
+      "UPDATE items SET stock=1 WHERE id=1",
+      "INSERT INTO items VALUES(4,'Cable',10,900)"
+    ],
+    "trace": null
+  },
+  {
+    "id": "L33",
+    "level": "Mastery",
+    "title": "Create an insert audit",
+    "prompt": "Create table stock_audit(item_id INTEGER NOT NULL,old_stock INTEGER NOT NULL,new_stock INTEGER NOT NULL). Create AFTER UPDATE OF stock trigger audit_stock on items recording item ID, old stock and new stock when stock changes. No initial audit rows.",
+    "solution": "CREATE TABLE stock_audit(item_id INTEGER NOT NULL,old_stock INTEGER NOT NULL,new_stock INTEGER NOT NULL); CREATE TRIGGER audit_stock AFTER UPDATE OF stock ON items WHEN OLD.stock<>NEW.stock BEGIN INSERT INTO stock_audit VALUES(NEW.id,OLD.stock,NEW.stock); END;",
+    "hint": "Use OLD and NEW and a WHEN condition.",
+    "invalid": [],
+    "probes": [
+      "UPDATE items SET stock=12 WHERE id=1",
+      "UPDATE items SET stock=12 WHERE id=1",
+      "UPDATE items SET stock=2 WHERE id=2"
+    ],
+    "trace": null
+  },
+  {
+    "id": "L34",
+    "level": "Mastery",
+    "title": "Enforce a stock boundary",
+    "prompt": "Create BEFORE UPDATE OF stock trigger prevent_large_stock on items. Abort with 'stock exceeds capacity' when NEW.stock>100. Preserve original rows.",
+    "solution": "CREATE TRIGGER prevent_large_stock BEFORE UPDATE OF stock ON items WHEN NEW.stock>100 BEGIN SELECT RAISE(ABORT,'stock exceeds capacity'); END;",
+    "hint": "Test both an invalid and valid update.",
+    "invalid": [
+      "UPDATE items SET stock=101 WHERE id=1"
+    ],
+    "probes": [
+      "UPDATE items SET stock=100 WHERE id=1"
+    ],
+    "trace": null
+  },
+  {
+    "id": "L35",
+    "level": "Mastery",
+    "title": "Maintain stock on purchase",
+    "prompt": "Create AFTER INSERT trigger deduct_stock on purchases that subtracts NEW.qty from the referenced item's stock. Preserve original data. Existing nonnegative stock constraint should reject overdraws.",
+    "solution": "CREATE TRIGGER deduct_stock AFTER INSERT ON purchases BEGIN UPDATE items SET stock=stock-NEW.qty WHERE id=NEW.item_id; END;",
+    "hint": "Update the referenced row inside the trigger.",
+    "invalid": [
+      "INSERT INTO purchases VALUES(4,2,99)"
+    ],
+    "probes": [
+      "INSERT INTO purchases VALUES(3,2,2)"
+    ],
+    "trace": null
+  },
+  {
+    "id": "L36",
+    "level": "Mastery",
+    "title": "Create a partial index",
+    "prompt": "Create nonunique partial index idx_available on items(price_cents) WHERE stock>0. Preserve data.",
+    "solution": "CREATE INDEX idx_available ON items(price_cents) WHERE stock>0;",
+    "hint": "A partial index includes only rows satisfying its predicate.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L37",
+    "level": "Mastery",
+    "title": "Migrate without losing rows",
+    "prompt": "Add NOT NULL INTEGER reorder_point with default 5 and CHECK(reorder_point>=0) to items. Set item 2 reorder_point to 8.",
+    "solution": "ALTER TABLE items ADD COLUMN reorder_point INTEGER NOT NULL DEFAULT 5 CHECK(reorder_point>=0); UPDATE items SET reorder_point=8 WHERE id=2;",
+    "hint": "Apply the default to existing rows before custom values.",
+    "invalid": [
+      "UPDATE items SET reorder_point=-1 WHERE id=1"
+    ],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L38",
+    "level": "Mastery",
+    "title": "Create reconciliation table",
+    "prompt": "Create item_reconciliation(id INTEGER PRIMARY KEY,stock INTEGER NOT NULL,purchased_qty INTEGER NOT NULL), populated for all items with current stock and total purchased quantity (zero for no purchases). Preserve base rows.",
+    "solution": "CREATE TABLE item_reconciliation(id INTEGER PRIMARY KEY,stock INTEGER NOT NULL,purchased_qty INTEGER NOT NULL); INSERT INTO item_reconciliation SELECT i.id,i.stock,COALESCE(SUM(p.qty),0) FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id;",
+    "hint": "Aggregate purchases at item grain before writing.",
+    "invalid": [],
+    "probes": [],
+    "trace": null
+  },
+  {
+    "id": "L39",
+    "level": "Mastery",
+    "title": "Atomic purchase and stock update",
+    "prompt": "In one explicit committed transaction insert purchase 3 for item 1 quantity 2 and deduct 2 from item 1 stock. Final stock 8; preserve unrelated data.",
+    "solution": "BEGIN; INSERT INTO purchases VALUES(3,1,2); UPDATE items SET stock=stock-2 WHERE id=1; COMMIT;",
+    "hint": "Both writes belong inside the same transaction.",
+    "invalid": [],
+    "probes": [],
+    "trace": "atomic"
+  },
+  {
+    "id": "L40",
+    "level": "Mastery",
+    "title": "Create referential staging table",
+    "prompt": "Create purchase_stage(batch_id INTEGER NOT NULL,row_no INTEGER NOT NULL,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0),PRIMARY KEY(batch_id,row_no)). Insert (1,1,2,3) and (1,2,1,2). Preserve existing tables.",
+    "solution": "CREATE TABLE purchase_stage(batch_id INTEGER NOT NULL,row_no INTEGER NOT NULL,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0),PRIMARY KEY(batch_id,row_no)); INSERT INTO purchase_stage VALUES(1,1,2,3),(1,2,1,2);",
+    "hint": "Composite keys identify the source row, not the item.",
+    "invalid": [
+      "INSERT INTO purchase_stage VALUES(1,1,1,1)",
+      "INSERT INTO purchase_stage VALUES(1,3,99,1)",
+      "INSERT INTO purchase_stage VALUES(1,3,1,0)"
+    ],
+    "probes": [],
+    "trace": null
+  }
+]

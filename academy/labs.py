@@ -21,8 +21,11 @@ LABS=[
 {"id":"L8","level":"Mastery","title":"Create an integrity trigger","prompt":"Create trigger stock_guard BEFORE INSERT ON purchases. Abort with message 'insufficient stock' if NEW.qty exceeds the stock of the referenced item. Preserve existing data.","hint":"Use a WHEN clause, scalar subquery and SELECT RAISE(ABORT,'insufficient stock').","solution":"CREATE TRIGGER stock_guard BEFORE INSERT ON purchases WHEN NEW.qty>(SELECT stock FROM items WHERE id=NEW.item_id) BEGIN SELECT RAISE(ABORT,'insufficient stock'); END;","check":"trigger"}
 ]
 
+from .extended_labs import EXTRA_LABS, grade_extra
+LABS.extend(EXTRA_LABS)
+
 def lab_list():
-    return [{k:v for k,v in lab.items() if k!="solution"} for lab in LABS]
+    return [{k:v for k,v in lab.items() if k not in ("solution","invalid","probes","trace","check")} for lab in LABS]
 
 def statements(script):
     # SQLite's parser recognises trigger bodies and quoted semicolons.
@@ -58,6 +61,8 @@ def run_script(db,script):
         for stmt in statements(sql):
             cur=db.execute(stmt)
             rows=cur.fetchmany(101) if cur.description else []
+            if any(isinstance(v,bytes) for row in rows for v in row): raise ValueError('Binary lab outputs are not supported.')
+            if sum(len(str(v)) for row in rows for v in row)>500000: raise ValueError('Lab output exceeds preview budget.')
             trace.append({"changed_rows":cur.rowcount,"in_transaction":db.in_transaction,"statement":stmt,"columns":[c[0] for c in cur.description] if cur.description else [],"rows":[list(r) for r in rows[:100]]})
     finally:
         db.set_authorizer(None)
@@ -72,6 +77,8 @@ def fixture():
 def grade_lab(lab_id,script):
     lab=next((l for l in LABS if l["id"]==lab_id),None)
     if not lab: raise ValueError("Unknown lab.")
+    if lab in EXTRA_LABS:
+        return grade_extra(lab,script,fixture,run_script)
     try:
         with closing(fixture()) as student,closing(fixture()) as reference:
             trace=run_script(student,script)
