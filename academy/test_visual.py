@@ -47,3 +47,12 @@ def test_api():
     assert c.post("/api/practice",json={"action":"visual_hint","id":"V-B1"}).get_json()["hint"]
     assert c.post("/api/practice",json={"action":"visual_solution","id":"V-B1"}).get_json()["solution"]
     assert c.post("/api/practice",json={"action":"visual_grade","id":"V-B1","sql":"SELECT 1"},headers={"Origin":"https://other.example"}).status_code==403
+
+def test_visual_invalid_attempt_and_duplicate_penalty():
+    invalid=grade("V-B1","SELECT no_such_column FROM orders")
+    assert invalid["score"]==0 and not invalid["passed"]
+    assert len(invalid["breakdown"])==7 and invalid["actual"] is None
+    assert not grade("V-B1","DELETE FROM orders")["passed"]
+    duplicate=grade("V-B1","WITH a AS (SELECT channel,COUNT(*) n FROM orders GROUP BY channel) SELECT * FROM a UNION ALL SELECT * FROM a ORDER BY 1")
+    assert 0<duplicate["score"]<100
+    assert run("V-A2","SELECT 'Invalid',-5")["chart"] is None

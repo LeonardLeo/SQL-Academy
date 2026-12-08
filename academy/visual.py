@@ -33,7 +33,9 @@ def chart_data(result,spec):
     if len(result["columns"])!=len(spec["columns"]):
         return None
     rows=result["rows"]
-    if not rows or any(r[0] is None or not isinstance(r[0],(str,int,float)) or len(str(r[0]))>100 or any(not isinstance(v,(int,float)) or not math.isfinite(v) for v in r[1:]) for r in rows):
+    if not rows or any(r[0] is None or not isinstance(r[0],(str,int,float)) or len(str(r[0]))>100 or any(not isinstance(v,(int,float)) or not math.isfinite(v) or abs(v)>10**15 for v in r[1:]) for r in rows):
+        return None
+    if len(rows)>60 or (spec["kind"]=="funnel" and any(r[1]<0 for r in rows)):
         return None
     return {"columns":spec["columns"],"rows":rows,"kind":spec["kind"]}
 
@@ -77,7 +79,9 @@ def grade(task_id,sql):
             with closing(build(seed,SCALES[seed])) as db:
                 result=execute(db,sql,MAX_CHART_ROWS)
         except ValueError as exc:
-            if i==0:raise
+            if i==0:
+                labels=[('Output columns',10),('Visible dataset categories',10),('Visible dataset values',25),('Visible dataset order',5),('Second dataset categories',10),('Second dataset values',35),('Second dataset order',5)]
+                return {'score':0,'passed':False,'breakdown':[{'label':label,'points':0,'max':maximum} for label,maximum in labels],'actual':None,'chart':None,'message':str(exc)}
             details.extend([{"label":"Second dataset categories","points":0,"max":10},{"label":"Second dataset values","points":0,"max":35},{"label":"Second dataset order","points":0,"max":5}])
             exact=False
             break
@@ -92,4 +96,4 @@ def grade(task_id,sql):
     score=sum(x["points"] for x in details)
     # 100 means a complete match on both datasets, not rounded partial credit.
     if not exact:score=min(score,99)
-    return {"score":score,"passed":exact,"breakdown":details,"actual":actual,"chart":chart_data(actual,spec),"message":"Both datasets match. Well done." if exact else "Review the score breakdown and compare your chart with the target. Your query must also work on the second dataset."}
+    return {"score":score,"passed":exact,"breakdown":details,"actual":actual,"chart":chart_data(actual,spec),"message":"Both datasets match." if exact else "Compare your result with the target and check the marks below. The query needs to work on the second dataset too."}
