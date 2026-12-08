@@ -18,7 +18,7 @@ function chartSVG(data,comparison=null){
     if(!data)return '<div class="chart-empty">Your query must return the requested columns with numeric values before a chart can be drawn.</div>';
     const {kind,columns,rows}=data;
     if(!rows.length)return '<div class="chart-empty">No rows to plot.</div>';
-    const W=620,H=310,left=76,right=20,top=20,bottom=80,pw=W-left-right,ph=H-top-bottom;
+    const W=620,H=310,left=kind==='scatter'?110:76,right=28,top=20,bottom=80,pw=W-left-right,ph=H-top-bottom;
     const at=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+esc(s)+'</text>';
     const line=(x1,y1,x2,y2,style='gridline')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+style+'"/>';
     const rect=(x,y,w,h,color,tip)=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="3" fill="'+color+'"><title>'+esc(tip)+'</title></rect>';
@@ -41,15 +41,15 @@ function chartSVG(data,comparison=null){
         marks=rows.map(r=>'<circle cx="'+sx(r[1])+'" cy="'+sy(r[2])+'" r="5" fill="'+chartColors[0]+'" fill-opacity=".8"><title>'+esc(r[0]+': '+columns[1]+' '+fmt(r[1])+', '+columns[2]+' '+fmt(r[2]))+'</title></circle>').join('');
         axes+=at(left+pw/2,H-18,columns[1],'class="axis-title" text-anchor="middle"')+at(17,top+ph/2,columns[2],'class="axis-title" text-anchor="middle" transform="rotate(-90 17 '+(top+ph/2)+')"');
     }else if(kind==='hbar'||kind==='funnel'){
-        const l=152,p=W-l-right,step=(H-42)/rows.length,limit=Math.max(1,...domainRows.map(r=>Math.abs(r[1]))),low=Math.min(0,...domainRows.map(r=>r[1])),high=Math.max(0,...domainRows.map(r=>r[1]),1),x=v=>l+(v-low)/(high-low)*p;
+        const l=152,p=W-l-(kind==='hbar'?85:right),step=(H-42)/rows.length,limit=Math.max(1,...domainRows.map(r=>Math.abs(r[1]))),low=Math.min(0,...domainRows.map(r=>r[1])),high=Math.max(0,...domainRows.map(r=>r[1]),1),x=v=>l+(v-low)/(high-low)*p;
         rows.forEach((r,i)=>{const yy=10+i*step+step*.14;const w=kind==='funnel'?Math.abs(r[1])/limit*p:Math.abs(x(r[1])-x(0));const xx=kind==='funnel'?l+(p-w)/2:Math.min(x(0),x(r[1]));axes+=at(l-10,yy+step*.38,String(r[0]).slice(0,25),'text-anchor="end"');marks+=rect(xx,yy,w,Math.max(2,step*.64),chartColors[0],r[0]+': '+fmt(r[1]));if(rows.length<=12)marks+=at(kind==='funnel'?l+p/2:Math.min(W-4,Math.max(l+8,x(r[1])+6)),yy+step*.42,fmt(r[1]),kind==='funnel'?'text-anchor="middle" class="inside-label"':'class="bar-label"')});
         if(kind==='hbar')axes+=line(x(0),8,x(0),H-25,'axisline')+at(l,H-12,columns[1],'class="axis-title"');
     }else{
         for(let v=lo;v<=hi+stepSize/1000;v+=stepSize){const yy=y(v);axes+=line(left,yy,W-right,yy)+at(left-9,yy+4,fmt(v),'text-anchor="end"')}
         axes+=line(left,y(0),W-right,y(0),'axisline');
         const step=pw/rows.length,cx=i=>left+step*(i+.5);
-        const stride=Math.max(1,Math.ceil(rows.length/10));
-        rows.forEach((r,i)=>{if(i%stride===0||i===rows.length-1){const tx=cx(i),ty=top+ph+19,short=rows.length<=6&&String(r[0]).length<=14;axes+=at(tx,ty,String(r[0]).slice(0,20),short?'text-anchor="middle"':'text-anchor="end" transform="rotate(-36 '+tx+' '+ty+')"')}});
+        const stride=Math.max(1,Math.ceil(rows.length/8));
+        rows.forEach((r,i)=>{if(i===rows.length-1||(i%stride===0&&i<rows.length-1-stride/2)){const tx=cx(i),ty=top+ph+19,short=rows.length<=6&&String(r[0]).length<=14;axes+=at(tx,ty,String(r[0]).slice(0,20),short?'text-anchor="middle"':'text-anchor="end" transform="rotate(-36 '+tx+' '+ty+')"')}});
         axes+=at(left+pw/2,H-8,columns[0],'text-anchor="middle" class="axis-title"');
         if(kind==='line'||kind==='multi'){
             for(let j=1;j<columns.length;j++){marks+='<polyline points="'+rows.map((r,i)=>cx(i)+','+y(r[j])).join(' ')+'" stroke="'+chartColors[j-1]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>';rows.forEach((r,i)=>{marks+='<circle cx="'+cx(i)+'" cy="'+y(r[j])+'" r="3.4" fill="'+chartColors[j-1]+'"><title>'+esc(r[0]+': '+columns[j]+' '+fmt(r[j]))+'</title></circle>'})}

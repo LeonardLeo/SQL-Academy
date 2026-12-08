@@ -121,7 +121,7 @@ Plot completed-order counts and their trailing seven-day average for every day i
 
 **Level:** Advanced
 
-Create a funnel showing sessions that reached Product view, Add to cart, Checkout and Purchase, in that order. Count each session at most once per stage. Return stage label and session count.
+Show the number of sessions containing a Product view, Add to cart, Checkout or Purchase event. Count each session at most once per stage. Display stages in that order, regardless of the sequence of events within a session. Return stage label and session count.
 
 **Output:** Stage, Sessions.
 

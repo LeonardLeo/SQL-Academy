@@ -48,6 +48,12 @@ There are 20 chart challenges, five at each level. They cover bars, grouped and 
 
 ![Funnel challenge](docs/academy/desktop-funnel.jpg)
 
+![Moving average challenge](docs/academy/desktop-trend.jpg)
+
+![Supplier scatter plot](docs/academy/desktop-scatter.jpg)
+
+[Mobile learning workspace](docs/academy/mobile-learn.jpg) | [Mobile Chart Studio](docs/academy/mobile-studio.jpg)
+
 ![Writable lab](docs/academy/desktop-lab.jpg)
 
 ![Database explorer](docs/academy/desktop-database.jpg)

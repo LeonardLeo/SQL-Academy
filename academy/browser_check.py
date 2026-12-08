@@ -16,6 +16,11 @@ def run():
             page.goto(BASE)
             expect(page.locator("#content h2")).to_have_text("Reading tables")
             assert page.locator("#path [data-module]").count()==28
+            if label=="mobile":
+                expect(page.locator("#path-body")).not_to_be_visible()
+                page.locator("#path-toggle").click()
+                expect(page.locator("#path-body")).to_be_visible()
+                page.locator("#path-toggle").click()
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-learn.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-exercise="B1-1"]').click()
@@ -96,7 +101,7 @@ def run():
             page.locator("#visual-grade").click()
             expect(page.locator("#visual-history")).to_contain_text("Attempt 1",timeout=15000)
             assert page.locator("#visual-best").inner_text()!="100/100"
-            page.locator("#visual-editor").fill("SELECT channel, COUNT(*) FROM orders GROUP BY channel ORDER BY channel")
+            page.locator("#visual-editor").fill("SELECT channel, COUNT(*)\nFROM orders\nGROUP BY channel\nORDER BY channel")
             page.locator("#visual-run").click()
             expect(page.locator("#visual-output svg")).to_be_visible(timeout=15000)
             expect(page.locator("#visual-message")).to_contain_text("Query ran")
@@ -107,6 +112,7 @@ def run():
             assert page.locator("#visual-score .score-breakdown>div").count()==7
             expect(page.locator("#studio-attempted")).to_have_text("1/20")
             expect(page.locator("#studio-perfect")).to_have_text("1/20")
+            assert page.locator("#visual-editor").evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-studio.jpg"),type="jpeg",quality=85,full_page=True)
             page.select_option("#visual-level","Advanced")
@@ -132,7 +138,11 @@ def run():
                     page.evaluate("window.scrollTo(0,0)")
                     suffix="trend" if challenge=="V-A1" else "scatter"
                     page.screenshot(path=str(ROOT/f"{label}-{suffix}.jpg"),type="jpeg",quality=85,full_page=True)
+            if label=="mobile":
+                page.locator("#path-toggle").click()
+                expect(page.locator("#path-body")).to_be_visible()
             page.locator('[data-module="M3"]').click()
+            if label=="mobile":expect(page.locator("#path-body")).not_to_be_visible()
             expect(page.locator("#content h2")).to_have_text("Complex analytical patterns")
             page.locator('[data-exercise="M3-6"]').click()
             expect(page.locator("#content h2")).to_contain_text("Capstone")
