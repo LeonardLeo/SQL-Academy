@@ -15,15 +15,20 @@ def run():
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(BASE)
             expect(page.locator("#content h2")).to_have_text("Reading tables")
-            assert page.locator("#path [data-module]").count()==12
+            assert page.locator("#path [data-module]").count()==28
             page.screenshot(path=str(ROOT/f"{label}-learn.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-exercise="B1-1"]').click()
+            page.locator("#editor").fill("SEL")
+            expect(page.locator("#sql-completions")).to_be_visible()
+            page.locator("#editor").press("Tab")
+            expect(page.locator("#editor")).to_have_value("SELECT")
             page.locator("#editor").fill("SELECT product_id, name, list_price_cents FROM products")
+            expect(page.locator(".tok-keyword").first).to_have_text("SELECT")
             page.locator("#run").click()
             expect(page.locator("#results")).to_contain_text("80 rows")
             page.locator("#check").click()
             expect(page.locator("#feedback")).to_contain_text("Correct on both")
-            expect(page.locator("#progress-label")).to_have_text("1 / 80")
+            expect(page.locator("#progress-label")).to_have_text("1 / 240")
             page.screenshot(path=str(ROOT/f"{label}-practice.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-exercise="B1-2"]').click()
             page.locator("#editor").fill("SELECT 1")
@@ -38,6 +43,7 @@ def run():
             expect(page.locator("#feedback")).to_contain_text("Correct on both")
             expect(page.locator('[data-exercise="B1-2"]')).to_contain_text("Assisted")
             page.locator('[data-mode="labs"]').click()
+            assert page.locator("[data-lab]").count()==10
             page.locator("#editor").fill("INSERT INTO items VALUES(4,'Cable',20,900);")
             page.locator("#check").click()
             expect(page.locator("#feedback")).to_contain_text("Lab passed")
@@ -50,7 +56,10 @@ def run():
             assert page.locator(".schema-results").count()==1
             page.screenshot(path=str(ROOT/f"{label}-database.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-mode="projects"]').click()
+            expect(page.locator("#content")).to_contain_text("Catalogue and inventory briefing")
+            page.select_option("#project-level","Mastery")
             expect(page.locator("#content")).to_contain_text("Customer lifecycle")
+            assert page.locator("[data-project]").count()==5
             page.locator('[data-module="M3"]').click()
             expect(page.locator("#content h2")).to_have_text("Complex analytical patterns")
             page.locator('[data-exercise="M3-6"]').click()
@@ -59,7 +68,7 @@ def run():
                 page.locator(f'[data-mode="{tab}"]').click()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(label,tab)
             page.reload()
-            expect(page.locator("#progress-label")).to_have_text("3 / 80")
+            expect(page.locator("#progress-label")).to_have_text("3 / 240")
             assert not errors,errors
             page.close()
         browser.close()
