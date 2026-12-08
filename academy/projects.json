@@ -1,0 +1,748 @@
+[
+  {
+    "id": "B-P1",
+    "level": "Beginner",
+    "title": "Catalogue and inventory briefing",
+    "prerequisites": "B1–B3, B7",
+    "scenario": "An inventory supervisor needs an understandable picture of the catalogue and stock exposure.",
+    "tasks": [
+      "List active products and price extremes, preserving ties.",
+      "Count products by category and calculate stock totals per store.",
+      "Identify low-stock combinations and separate zero stock from low stock."
+    ],
+    "deliverables": [
+      "Three SQL files or one annotated script; a table of counts and low-stock flags; a short note on NULL versus zero."
+    ],
+    "checks": [
+      "Check category totals add to the full catalogue; compare store stock totals to the global sum; use a tie-aware query."
+    ],
+    "rubric": [
+      {
+        "criterion": "Correct selection and boundaries",
+        "marks": 3
+      },
+      {
+        "criterion": "Counts and totals",
+        "marks": 3
+      },
+      {
+        "criterion": "Tie and missing-value handling",
+        "marks": 2
+      },
+      {
+        "criterion": "Readable explanation",
+        "marks": 2
+      }
+    ]
+  },
+  {
+    "id": "B-P2",
+    "level": "Beginner",
+    "title": "Customer registration review",
+    "prerequisites": "B1–B3, B5–B6",
+    "scenario": "The customer team wants a basic profile without exposing unnecessary individual information.",
+    "tasks": [
+      "Count customers by segment and region, keeping an unknown-region category.",
+      "Count registrations by year and month.",
+      "Report known and unknown region counts and explain why they differ from zero."
+    ],
+    "deliverables": [
+      "Grouped registration tables; a two-paragraph briefing; annotated SQL."
+    ],
+    "checks": [
+      "Reconcile all segment counts to customer count; verify unknown count independently; use half-open date ranges."
+    ],
+    "rubric": [
+      {
+        "criterion": "Filters and date boundaries",
+        "marks": 3
+      },
+      {
+        "criterion": "Grouping and reconciliation",
+        "marks": 4
+      },
+      {
+        "criterion": "NULL treatment",
+        "marks": 2
+      },
+      {
+        "criterion": "Clarity",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "B-P3",
+    "level": "Beginner",
+    "title": "Support desk workload",
+    "prerequisites": "B2–B3, B5–B7",
+    "scenario": "A support manager wants to understand ticket demand and current workload.",
+    "tasks": [
+      "Count tickets by topic and priority.",
+      "Separate open and closed tickets; report unrated closed tickets.",
+      "Calculate average ratings only for rated tickets and count the denominator."
+    ],
+    "deliverables": [
+      "Workload table and SQL; one explanation of the rating denominator."
+    ],
+    "checks": [
+      "Open + closed must equal total; rated closed tickets cannot exceed closed tickets; missing ratings must not become zero."
+    ],
+    "rubric": [
+      {
+        "criterion": "Conditional counts",
+        "marks": 4
+      },
+      {
+        "criterion": "Ratings and missing data",
+        "marks": 3
+      },
+      {
+        "criterion": "Checks",
+        "marks": 2
+      },
+      {
+        "criterion": "Presentation",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "B-P4",
+    "level": "Beginner",
+    "title": "Procurement status register",
+    "prerequisites": "B1–B3, B5, B7",
+    "scenario": "A buyer needs a basic overview of purchase order status and delivery dates.",
+    "tasks": [
+      "List open purchase order headers.",
+      "Count received, open and cancelled orders by supplier.",
+      "Identify late received orders and group the count by supplier."
+    ],
+    "deliverables": [
+      "SQL script; status table; late-order list; explain the selected date fields."
+    ],
+    "checks": [
+      "Status counts reconcile to purchase_orders; late records have a received date after expected_on."
+    ],
+    "rubric": [
+      {
+        "criterion": "Correct filters",
+        "marks": 3
+      },
+      {
+        "criterion": "Date comparisons",
+        "marks": 3
+      },
+      {
+        "criterion": "Aggregation",
+        "marks": 3
+      },
+      {
+        "criterion": "Explanation",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "B-P5",
+    "level": "Beginner",
+    "title": "Digital activity snapshot",
+    "prerequisites": "B3, B4, B6, B7",
+    "scenario": "A marketing analyst needs a simple report on website activity.",
+    "tasks": [
+      "Count sessions by device and source.",
+      "Count anonymous versus identified sessions.",
+      "Count event types separately from sessions and explain why their totals differ."
+    ],
+    "deliverables": [
+      "Session and event summaries with clear labels; SQL and a one-paragraph interpretation."
+    ],
+    "checks": [
+      "Session device counts and source counts each sum to session total; anonymous plus identified equals all sessions."
+    ],
+    "rubric": [
+      {
+        "criterion": "Correct grain",
+        "marks": 4
+      },
+      {
+        "criterion": "Counts and labels",
+        "marks": 3
+      },
+      {
+        "criterion": "Reconciliation",
+        "marks": 2
+      },
+      {
+        "criterion": "Explanation",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "I-P1",
+    "level": "Intermediate",
+    "title": "Retail performance review",
+    "prerequisites": "I1–I3",
+    "scenario": "A retail director wants comparable store and monthly sales indicators.",
+    "tasks": [
+      "Calculate completed orders, distinct buyers, units and line revenue by store and month.",
+      "Find products never sold and customers without completed purchases.",
+      "Compare average order value across channels using order-level values."
+    ],
+    "deliverables": [
+      "SQL with staged CTEs; a store-month report; metric dictionary."
+    ],
+    "checks": [
+      "Reconcile monthly revenue to global completed revenue; test customers without orders; do not average raw lines."
+    ],
+    "rubric": [
+      {
+        "criterion": "Joins and grain",
+        "marks": 4
+      },
+      {
+        "criterion": "Metric definitions",
+        "marks": 3
+      },
+      {
+        "criterion": "Missing groups",
+        "marks": 2
+      },
+      {
+        "criterion": "Explanation",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "I-P2",
+    "level": "Intermediate",
+    "title": "Supplier catalogue and purchasing analysis",
+    "prerequisites": "I1, I4, I7",
+    "scenario": "The buying team wants to see sourcing choices and historical procurement spend.",
+    "tasks": [
+      "Join products to their supplier offers, including product and supplier names.",
+      "Compute received procurement spend by supplier and category.",
+      "List open purchase quantities at store/product grain and identify products with the lowest supplier cost."
+    ],
+    "deliverables": [
+      "Three query stages; procurement summary; annotated relationship diagram."
+    ],
+    "checks": [
+      "Check supplier/product composite keys; ensure order counts are not line counts; reconcile line spend."
+    ],
+    "rubric": [
+      {
+        "criterion": "Bridge joins",
+        "marks": 4
+      },
+      {
+        "criterion": "Spend and quantities",
+        "marks": 3
+      },
+      {
+        "criterion": "Integrity checks",
+        "marks": 2
+      },
+      {
+        "criterion": "Clarity",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "I-P3",
+    "level": "Intermediate",
+    "title": "Customer engagement overlap",
+    "prerequisites": "I3, I5–I6",
+    "scenario": "The CRM team wants to understand overlap between sales, support and identified web visitors.",
+    "tasks": [
+      "Create distinct customer sets for completed purchases, support tickets and identified sessions.",
+      "Find shared, exclusive and combined sets using INTERSECT, EXCEPT and UNION.",
+      "Produce segment counts for at least two sets."
+    ],
+    "deliverables": [
+      "Set-operation SQL; set definitions and overlap table."
+    ],
+    "checks": [
+      "No NULL customer IDs in identified sets; intersections cannot exceed either set; use distinct keys before segment aggregation."
+    ],
+    "rubric": [
+      {
+        "criterion": "Set correctness",
+        "marks": 4
+      },
+      {
+        "criterion": "Joins and grain",
+        "marks": 3
+      },
+      {
+        "criterion": "Checks",
+        "marks": 2
+      },
+      {
+        "criterion": "Explanation",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "I-P4",
+    "level": "Intermediate",
+    "title": "Campaign response analysis",
+    "prerequisites": "I2, I3, I6",
+    "scenario": "The marketing team needs to compare response outcomes, not claim causal sales uplift.",
+    "tasks": [
+      "Calculate contacts and respondents per campaign and channel.",
+      "Join campaign budgets after aggregating contacts.",
+      "List campaigns with above-average response rates, defining whether average is campaign-weighted or contact-weighted."
+    ],
+    "deliverables": [
+      "SQL, response-rate table and a brief discussion of denominators and limitations."
+    ],
+    "checks": [
+      "Check response counts do not exceed contacts; do not multiply budget by contact count; handle zero denominators."
+    ],
+    "rubric": [
+      {
+        "criterion": "Aggregation grain",
+        "marks": 4
+      },
+      {
+        "criterion": "Rates and costs",
+        "marks": 3
+      },
+      {
+        "criterion": "Missing values",
+        "marks": 2
+      },
+      {
+        "criterion": "Limitations",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "I-P5",
+    "level": "Intermediate",
+    "title": "Database quality profile",
+    "prerequisites": "I1, I7",
+    "scenario": "The analytics team needs to decide whether the data can be used for reports.",
+    "tasks": [
+      "Inspect primary and composite key uniqueness in five tables.",
+      "Check missing values, orphan relationships and chronological rules across customers, orders, returns, tickets and shipments.",
+      "Write a single summary table of rule names and exception counts using UNION ALL."
+    ],
+    "deliverables": [
+      "SQL profiling script; quality register with rule, population, exception count and interpretation."
+    ],
+    "checks": [
+      "Validate each rule separately; zero exceptions are recorded; distinguish deliberate payment gaps from invalid data."
+    ],
+    "rubric": [
+      {
+        "criterion": "Rule definitions",
+        "marks": 3
+      },
+      {
+        "criterion": "Correct checks",
+        "marks": 4
+      },
+      {
+        "criterion": "Reconciliation",
+        "marks": 2
+      },
+      {
+        "criterion": "Interpretation",
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "A-P1",
+    "level": "Advanced",
+    "title": "Order and payment audit",
+    "prerequisites": "A3, M2 foundations",
+    "scenario": "Finance needs a traceable difference between completed sales and settlement.",
+    "tasks": [
+      "Reconcile order revenue to settled payments by order and store.",
+      "Calculate returned-unit rates by product.",
+      "Demonstrate direct line/payment fan-out and fix it with preaggregation.",
+      "Produce a ranked exception table."
+    ],
+    "deliverables": [
+      "Reconciliation SQL; exception register; note showing join row counts before and after."
+    ],
+    "checks": [
+      "Verify totals independently; failed payments excluded; preserve zero-payment orders; prove line and order totals agree."
+    ],
+    "rubric": [
+      {
+        "criterion": "Preaggregation",
+        "marks": 5
+      },
+      {
+        "criterion": "Reconciliation",
+        "marks": 4
+      },
+      {
+        "criterion": "Return rates",
+        "marks": 3
+      },
+      {
+        "criterion": "Explanation",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "A-P2",
+    "level": "Advanced",
+    "title": "Calendar-based inventory activity",
+    "prerequisites": "A2, A4–A5",
+    "scenario": "Operations needs a movement report that retains quiet days.",
+    "tasks": [
+      "Construct a daily calendar spine for a chosen store and product.",
+      "Calculate signed net movements, rolling seven-day sales units and cumulative movements.",
+      "Identify highest movement days and month-to-month sale changes."
+    ],
+    "deliverables": [
+      "Time-series SQL; calendar coverage table; note distinguishing snapshot stock from movement totals."
+    ],
+    "checks": [
+      "Daily date count equals calendar length; reconcile signed movement components; no claim of closing stock without opening balance."
+    ],
+    "rubric": [
+      {
+        "criterion": "Calendar spine",
+        "marks": 4
+      },
+      {
+        "criterion": "Window frames",
+        "marks": 4
+      },
+      {
+        "criterion": "Reconciliation",
+        "marks": 4
+      },
+      {
+        "criterion": "Limitations",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "A-P3",
+    "level": "Advanced",
+    "title": "Service and fulfilment review",
+    "prerequisites": "A2, A4, A6",
+    "scenario": "Customer operations needs a review of support resolution and delivery times.",
+    "tasks": [
+      "Calculate closure rate and closed-ticket SLA by priority.",
+      "Calculate median duration and rank longest closed tickets.",
+      "Join dispatch and delivery events to report transit by store and flag undelivered dispatches."
+    ],
+    "deliverables": [
+      "SLA and fulfilment tables; SQL; explanation of censoring and denominators."
+    ],
+    "checks": [
+      "Open tickets excluded from closed durations; delivery events matched to dispatch by order; missing delivery not treated as zero days."
+    ],
+    "rubric": [
+      {
+        "criterion": "SLA definitions",
+        "marks": 4
+      },
+      {
+        "criterion": "Windows and median",
+        "marks": 4
+      },
+      {
+        "criterion": "Event joins",
+        "marks": 4
+      },
+      {
+        "criterion": "Interpretation",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "A-P4",
+    "level": "Advanced",
+    "title": "Digital funnel analysis",
+    "prerequisites": "I5, A7",
+    "scenario": "A digital team needs session-level conversion without repeated-click inflation.",
+    "tasks": [
+      "Aggregate event flags per session and calculate stages by device and source.",
+      "Measure checkout abandonment and repeated product views.",
+      "Compare monthly conversion rates and rank source performance with deterministic ties."
+    ],
+    "deliverables": [
+      "Funnel SQL; session-level stage table; denominator definitions."
+    ],
+    "checks": [
+      "Stage counts cannot exceed sessions; distinguish event Purchase from retail orders; check duplicate views do not inflate conversion."
+    ],
+    "rubric": [
+      {
+        "criterion": "Session grain",
+        "marks": 5
+      },
+      {
+        "criterion": "Rates and stage loss",
+        "marks": 4
+      },
+      {
+        "criterion": "Ranking and time",
+        "marks": 3
+      },
+      {
+        "criterion": "Checks",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "A-P5",
+    "level": "Advanced",
+    "title": "Product and supplier ranking",
+    "prerequisites": "A1, A4, I4",
+    "scenario": "Category managers need stable comparisons that handle ties.",
+    "tasks": [
+      "Rank product revenue within categories using RANK and DENSE_RANK.",
+      "Select three products per category with deterministic ROW_NUMBER.",
+      "Compare supplier price percentile rank by product and explain why ranks differ."
+    ],
+    "deliverables": [
+      "Three rank outputs; SQL; tie-case demonstration on a small fixture."
+    ],
+    "checks": [
+      "Verify rank semantics with tied data; aggregate revenue first; avoid comparing supplier prices across different products."
+    ],
+    "rubric": [
+      {
+        "criterion": "Window partitioning",
+        "marks": 5
+      },
+      {
+        "criterion": "Tie handling",
+        "marks": 4
+      },
+      {
+        "criterion": "Metric grain",
+        "marks": 3
+      },
+      {
+        "criterion": "Explanation",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "M-P1",
+    "level": "Mastery",
+    "title": "Customer lifecycle and financial exposure",
+    "prerequisites": "M1–M3",
+    "scenario": "A business analyst needs a defensible customer lifecycle and settlement report.",
+    "tasks": [
+      "Build first completed purchase cohorts and next-month retention with eligible cohorts.",
+      "Rank products and stores; compute return-adjusted revenue and simplified margin.",
+      "Reconcile customer-level settlement exposure and report top 20 buyers.",
+      "Verify on a second seed and compare execution plans."
+    ],
+    "deliverables": [
+      "Annotated SQL pipeline; cohort matrix; financial tables; reproducibility notes."
+    ],
+    "checks": [
+      "Cohort numerators do not exceed denominators; returned quantity respects original sales; settlement and revenue reconcile independently; document query plans."
+    ],
+    "rubric": [
+      {
+        "criterion": "Cohorts",
+        "marks": 5
+      },
+      {
+        "criterion": "Multi-grain metrics",
+        "marks": 7
+      },
+      {
+        "criterion": "Window logic",
+        "marks": 4
+      },
+      {
+        "criterion": "Independent checks",
+        "marks": 5
+      },
+      {
+        "criterion": "Reproducibility",
+        "marks": 4
+      }
+    ]
+  },
+  {
+    "id": "M-P2",
+    "level": "Mastery",
+    "title": "Supplier reliability and replenishment scenario",
+    "prerequisites": "M4, A5–A6",
+    "scenario": "A procurement lead wants to prioritise stock shortfalls and supplier reliability.",
+    "tasks": [
+      "Calculate supplier on-time receipt rate and weighted historical costs.",
+      "Combine stock snapshot with open purchase units at composite grain.",
+      "Rank supplier reliability within region and identify remaining reorder exposure.",
+      "Evaluate a minimum-wholesale-cost scenario without calling it realised savings."
+    ],
+    "deliverables": [
+      "Supplier scorecard; store/product exception register; SQL and scenario assumptions."
+    ],
+    "checks": [
+      "Verify order counts against headers; weighted costs from lines; stock plus open supply joined by both keys; no reconciliation claim without opening balance."
+    ],
+    "rubric": [
+      {
+        "criterion": "Procurement metrics",
+        "marks": 6
+      },
+      {
+        "criterion": "Composite joins",
+        "marks": 6
+      },
+      {
+        "criterion": "Ranking and scenario",
+        "marks": 5
+      },
+      {
+        "criterion": "Checks",
+        "marks": 5
+      },
+      {
+        "criterion": "Limitations",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "M-P3",
+    "level": "Mastery",
+    "title": "Behavioural lifecycle and campaign association",
+    "prerequisites": "M5, M1, A7",
+    "scenario": "Marketing needs observed customer behaviour and a careful interpretation of contacts.",
+    "tasks": [
+      "Build ordered session funnels using earliest event positions.",
+      "Calculate identified visitor cohorts and repeat visits.",
+      "Count contacts with completed purchases within a 30-day window and compare campaign response rates.",
+      "Explain why contact association is not causal attribution."
+    ],
+    "deliverables": [
+      "Session-grain pipeline; cohort and campaign tables; methodology and bias note."
+    ],
+    "checks": [
+      "Check stage order; avoid treating anonymous visits as one customer; count each contact once; compare results on a second seed."
+    ],
+    "rubric": [
+      {
+        "criterion": "Event sequence",
+        "marks": 6
+      },
+      {
+        "criterion": "Cohort logic",
+        "marks": 5
+      },
+      {
+        "criterion": "Contact window",
+        "marks": 5
+      },
+      {
+        "criterion": "Checks",
+        "marks": 5
+      },
+      {
+        "criterion": "Limitations",
+        "marks": 4
+      }
+    ]
+  },
+  {
+    "id": "M-P4",
+    "level": "Mastery",
+    "title": "Historical price and service lifecycle",
+    "prerequisites": "M6, A4, A6",
+    "scenario": "An operations analyst needs to reconstruct facts as of particular dates.",
+    "tasks": [
+      "Create price validity intervals and as-of joins to historical order dates.",
+      "Compare reference prices with recorded transaction prices without overwriting them.",
+      "Build monthly open-ticket backlogs and delivery-to-ticket windows.",
+      "Test interval boundaries and missing matches explicitly."
+    ],
+    "deliverables": [
+      "Temporal SQL; exception tables; example timeline and test cases."
+    ],
+    "checks": [
+      "Latest price before sale; no overlapping intervals; count tickets open at each historical date; no causal claim from ticket timing."
+    ],
+    "rubric": [
+      {
+        "criterion": "Temporal joins",
+        "marks": 7
+      },
+      {
+        "criterion": "Backlog and events",
+        "marks": 6
+      },
+      {
+        "criterion": "Boundary tests",
+        "marks": 5
+      },
+      {
+        "criterion": "Grain",
+        "marks": 4
+      },
+      {
+        "criterion": "Explanation",
+        "marks": 3
+      }
+    ]
+  },
+  {
+    "id": "M-P5",
+    "level": "Mastery",
+    "title": "Cross-engine analytical and integrity audit",
+    "prerequisites": "M7, engineering guide",
+    "scenario": "A data engineering team needs the same small audit to work across three SQL engines.",
+    "tasks": [
+      "Implement order/line reconciliation, settlement exceptions and supplier catalogue checks.",
+      "Port at least five queries to PostgreSQL and SQL Server using engine-specific syntax where needed.",
+      "Compare indexed and unindexed execution plans on a larger dataset.",
+      "Document constraints, dialect differences, test inputs and independent checks."
+    ],
+    "deliverables": [
+      "Three engine scripts; result comparison; plan evidence; reproducible setup instructions."
+    ],
+    "checks": [
+      "Compare equivalent results across engines on the same seed; demonstrate constraints; no benchmark claim without measured execution; document unsupported features."
+    ],
+    "rubric": [
+      {
+        "criterion": "Correct audit metrics",
+        "marks": 6
+      },
+      {
+        "criterion": "Cross-engine equivalence",
+        "marks": 6
+      },
+      {
+        "criterion": "Plans and design",
+        "marks": 5
+      },
+      {
+        "criterion": "Testing",
+        "marks": 5
+      },
+      {
+        "criterion": "Documentation",
+        "marks": 3
+      }
+    ]
+  }
+]
