@@ -1,18 +1,18 @@
 /* Chart Studio: separate practice history and marks. */
-let visualLevel='Beginner',visualId='V-B1',visualResult=null,visualMessage='',visualHint='',visualSolution='',visualTargetVisible=true;
+let visualLevel='Beginner',visualId='V-B1',visualResult=null,visualMessage='',visualHint='',visualSolution='',visualTargetVisible=true,visualLastSql=null;
 const targetCache=new Map();
 const visualKey='ocean-blue-chart-studio-v1';
 let visualSaved={drafts:{},history:{},assisted:{}};
 try{const previous=JSON.parse(localStorage.getItem(visualKey)||'null');if(previous?.drafts&&previous?.history&&previous?.assisted)visualSaved=previous}catch(_){}
 function visualSave(){try{localStorage.setItem(visualKey,JSON.stringify(visualSaved))}catch(_){}}
-function visualRemember(){const editor=el('visual-editor');if(editor){visualSaved.drafts[visualId]=editor.value;visualSave()}}
+function visualRemember(){const editor=el('visual-editor');if(editor){visualSaved.drafts[visualId]=editor.value;visualSave();visualQueryState()}}
 function visualTask(){return course.visual.find(t=>t.id===visualId)}
 function visualHistory(){return visualSaved.history[visualId]||[]}
 function visualBest(id){return Math.max(0,...(visualSaved.history[id]||[]).filter(x=>!x.assisted).map(x=>x.score))}
-function visualResetView(){visualResult=null;visualMessage='';visualHint='';visualSolution=''}
+function visualResetView(){visualResult=null;visualMessage='';visualHint='';visualSolution='';visualLastSql=null}
 function visualReset(){visualSaved={drafts:{},history:{},assisted:{}};visualSave();visualResetView()}
 const visualType={bar:'Column chart',hbar:'Horizontal bar chart',line:'Line chart',multi:'Two-series line chart',grouped:'Grouped columns',stacked:'Stacked columns',scatter:'Scatter plot',funnel:'Funnel'};
-const chartColors=['#7654d4','#e0a04c','#347a9f'];
+const chartColors=['#164ec0','#c77b19','#297d83'];
 const fmt=v=>Number(v).toLocaleString('en-GB',{maximumFractionDigits:2,notation:Math.abs(v)>=100000?'compact':'standard'});
 function chartSVG(data,comparison=null){
     if(!data)return '<div class="chart-empty">Your query must return the requested columns with numeric values before a chart can be drawn.</div>';
@@ -76,6 +76,13 @@ async function loadTarget(){
     try{const data=await call({action:'visual_target',id});if(data.error)throw Error(data.error);targetCache.set(id,data);if(mode==='visual'&&visualId===id){targetRender();visualOutput()}}
     catch(e){if(mode==='visual'&&visualId===id&&el('visual-target'))el('visual-target').textContent=e.message}
 }
+function visualQueryState(){
+    const node=el('visual-query-state'),editor=el('visual-editor');
+    if(!node||!editor)return;
+    const stale=visualLastSql!==null&&editor.value!==visualLastSql;
+    node.dataset.state=stale?'stale':visualResult?'current':'empty';
+    node.textContent=stale?'Query edited. Run or submit again to update your result.':visualResult?'Result matches the last executed query.':'Run your SQL to compare the results.';
+}
 function visualOutput(){
     const out=el('visual-output'),score=el('visual-score'),history=el('visual-history');
     if(!out)return;
@@ -90,6 +97,9 @@ function visualOutput(){
     el('studio-attempted').textContent=course.visual.filter(q=>(visualSaved.history[q.id]||[]).length>0).length+'/20';
     el('studio-perfect').textContent=course.visual.filter(q=>visualBest(q.id)===100).length+'/20';
     el('visual-best').textContent=best+'/100';
+    visualQueryState();
+    const shared=visualTargetVisible&&visualResult?.chart&&targetCache.get(visualId)?.kind===visualResult.chart.kind;
+    el('visual-scale-note').textContent=shared?'Target and output use a shared numeric scale.':'Compare the plotted values with the target when it is visible.';
 }
 async function visualAction(actionName){
     if(busy)return;
@@ -100,8 +110,8 @@ async function visualAction(actionName){
         const reply=await call({action:actionName,id:visualId,sql:editor.value});if(reply.error)throw Error(reply.error);
         if(actionName==='visual_hint'){visualHint=reply.hint;visualMessage='Hint opened.'}
         else if(actionName==='visual_solution'){visualSolution=reply.solution;visualSaved.assisted[visualId]=true;visualSave();visualMessage='Reference opened.'}
-        else{visualResult=reply;visualMessage=actionName==='visual_grade'?reply.message:'Query ran. Submit it when you are ready for a score.';if(actionName==='visual_grade'){const history=visualSaved.history[visualId]||[];history.push({score:reply.score,assisted:!!visualSaved.assisted[visualId],passed:reply.passed});visualSaved.history[visualId]=history;visualSave()}}
-    }catch(e){visualMessage=e.message; if(actionName==='visual_grade'||actionName==='visual_run')visualResult=null}
+        else{visualResult=reply;visualLastSql=editor.value;visualMessage=actionName==='visual_grade'?reply.message:'Query ran. Submit it when you are ready for a score.';if(actionName==='visual_grade'){const history=visualSaved.history[visualId]||[];history.push({score:reply.score,assisted:!!visualSaved.assisted[visualId],passed:reply.passed});visualSaved.history[visualId]=history;visualSave()}}
+    }catch(e){visualMessage=e.message; if(actionName==='visual_grade'||actionName==='visual_run'){visualResult=null;visualLastSql=null}}
     finally{busy=false;buttons.forEach(x=>x.disabled=false);targetRender();visualOutput();renderVisualChallengeList()}
 }
 function renderVisualChallengeList(){
@@ -114,12 +124,12 @@ function renderVisual(){
     el('content').innerHTML='<div class="studio-heading"><div><div class="eyebrow">Independent assessment</div><h2>Chart Studio</h2><p>Turn a business question into a chart by writing SQL. We check the data behind the chart, not its appearance.</p></div><div class="studio-stats"><div><small>Attempted</small><strong id="studio-attempted">'+attempted+'/20</strong></div><div><small>Perfect scores</small><strong id="studio-perfect">'+completed+'/20</strong></div></div></div>'+
         '<div class="studio-catalogue"><label for="visual-level">Challenge level</label><select id="visual-level">'+levels.map(v=>'<option '+(v===visualLevel?'selected':'')+'>'+v+'</option>').join('')+'</select><div id="visual-list"></div></div>'+
         '<div class="studio-brief"><div class="brief-meta"><span>'+esc(t.level)+' / '+esc(t.id)+'</span><span>'+esc(visualType[t.kind])+'</span></div><h3>'+esc(t.title)+'</h3><p>'+esc(t.prompt)+'</p><div class="column-contract"><span>Return columns in this order</span>'+t.columns.map((v,i)=>'<b>'+String(i+1).padStart(2,'0')+' '+esc(v)+'</b>').join('')+'</div></div>'+
-        '<div class="studio-main"><div class="studio-charts">'+panel('<div class="target-control"><button id="visual-toggle" class="quiet">'+(visualTargetVisible?'Hide target':'Show target')+'</button></div><div id="visual-target"></div>','chart-panel target-panel')+panel('<div id="visual-output"></div>','chart-panel output-panel')+'</div>'+
-        '<div class="studio-workbench">'+panel('<div class="workbench-heading"><div><div class="eyebrow">SQL workspace</div><h3>Write your query</h3></div><span>SQLite</span></div><label class="sr" for="visual-editor">SQL answer for chart challenge</label><textarea id="visual-editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SELECT ...">'+esc(visualSaved.drafts[visualId]||'')+'</textarea><div class="button-row"><button id="visual-run">Run &amp; plot</button><button id="visual-grade" class="primary">Submit for score</button><button id="visual-hint">Hint</button><button id="visual-reference">Reference</button></div><p id="visual-message" role="status" aria-live="polite"></p><div id="visual-help"></div>','studio-editor')+
-        '<div class="stack studio-marks">'+panel('<div class="eyebrow">Assessment</div><div id="visual-score"></div><p class="keynote">10 marks for columns, 40 for the visible dataset and 50 for a second dataset. Aliases do not affect the score.</p>','score-panel')+panel('<div class="history-head"><h3>Attempt history</h3><span id="visual-attempt-count"></span></div><div id="visual-history"></div><div class="history-best"><span>Best independent score</span><strong id="visual-best"></strong></div>')+'</div></div></div>';
+        '<nav class="studio-jump" aria-label="Chart Studio workspace shortcuts"><span>Workspace</span><a href="#visual-target">Target</a><a href="#visual-editor">SQL query</a><a href="#visual-output">Your chart</a><a href="#visual-score">Assessment</a></nav><p id="visual-scale-note" class="scale-note"></p><div class="studio-main"><div class="studio-charts">'+panel('<div class="target-control"><button id="visual-toggle" class="quiet" aria-controls="visual-target" aria-expanded="'+visualTargetVisible+'">'+(visualTargetVisible?'Hide target':'Show target')+'</button></div><div id="visual-target" tabindex="-1"></div>','chart-panel target-panel')+panel('<div id="visual-output" tabindex="-1"></div>','chart-panel output-panel')+'</div>'+
+        '<div class="studio-workbench">'+panel('<div class="workbench-heading"><div><div class="eyebrow">SQL workspace</div><h3>Write your query</h3></div><span>SQLite</span></div><label class="sr" for="visual-editor">SQL answer for chart challenge</label><textarea id="visual-editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SELECT ...">'+esc(visualSaved.drafts[visualId]||'')+'</textarea><div class="button-row"><button id="visual-run">Run &amp; plot</button><button id="visual-grade" class="primary">Submit for score</button><button id="visual-hint">Hint</button><button id="visual-reference">Reference</button></div><p id="visual-query-state" class="query-state" role="status"></p><p id="visual-message" role="status" aria-live="polite"></p><div id="visual-help"></div>','studio-editor')+
+        '<div class="stack studio-marks">'+panel('<div class="eyebrow">Assessment</div><div id="visual-score" tabindex="-1"></div><p class="keynote">10 marks for columns, 40 for the visible dataset and 50 for a second dataset. Aliases do not affect the score.</p>','score-panel')+panel('<div class="history-head"><h3>Attempt history</h3><span id="visual-attempt-count"></span></div><div id="visual-history"></div><div class="history-best"><span>Best independent score</span><strong id="visual-best"></strong></div>')+'</div></div></div>';
     renderVisualChallengeList();targetRender();loadTarget();visualOutput();
     const editor=el('visual-editor');editor.oninput=visualRemember;enhanceSqlEditor(editor,course.schema);editor.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();visualAction('visual_run')}};
     el('visual-level').onchange=e=>{if(busy)return;visualRemember();visualLevel=e.target.value;visualId=course.visual.find(t=>t.level===visualLevel).id;visualResetView();renderVisual()};
-    el('visual-toggle').onclick=()=>{visualTargetVisible=!visualTargetVisible;el('visual-toggle').textContent=visualTargetVisible?'Hide target':'Show target';loadTarget();visualOutput()};
+    el('visual-toggle').onclick=()=>{visualTargetVisible=!visualTargetVisible;el('visual-toggle').textContent=visualTargetVisible?'Hide target':'Show target';el('visual-toggle').setAttribute('aria-expanded',String(visualTargetVisible));loadTarget();visualOutput()};
     for(const [id,actionName] of [['visual-run','visual_run'],['visual-grade','visual_grade'],['visual-hint','visual_hint'],['visual-reference','visual_solution']])el(id).onclick=()=>visualAction(actionName);
 }

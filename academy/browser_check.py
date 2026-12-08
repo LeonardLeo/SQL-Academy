@@ -14,8 +14,24 @@ def run():
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(BASE)
-            expect(page.locator("#content h2")).to_have_text("Reading tables")
+            page.keyboard.press("Tab")
+            expect(page.locator(".skip-link")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("#main")).to_be_focused()
+            expect(page.locator("#content h2")).to_have_text("Learn SQL by working with a business database.")
             assert page.locator("#path [data-module]").count()==28
+            page.locator('[data-mode="overview"]').click()
+            expect(page.locator(".course-level")).to_have_count(4)
+            expect(page.locator(".sidebar")).not_to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(label,"overview")
+            page.screenshot(path=str(ROOT/f"{label}-overview.jpg"),type="jpeg",quality=85,full_page=True)
+            page.locator("#resume-course").click()
+            expect(page.locator("#content h2")).to_have_text("Reading tables")
+            expect(page.locator("#previous-lesson")).to_be_disabled()
+            page.locator("#next-lesson").click()
+            expect(page.locator(".lesson-progression")).to_contain_text("Lesson 2 of 28")
+            page.locator("#previous-lesson").click()
+            expect(page.locator("#content h2")).to_have_text("Reading tables")
             if label=="mobile":
                 expect(page.locator("#path-body")).not_to_be_visible()
                 page.locator("#path-toggle").click()
@@ -24,6 +40,12 @@ def run():
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-learn.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-exercise="B1-1"]').click()
+            page.locator(".reference-disclosure summary").click()
+            expect(page.locator("#reference-table")).not_to_be_visible()
+            page.locator(".reference-disclosure summary").click()
+            page.locator("#reference-table").select_option("products")
+            expect(page.locator("#reference-columns")).to_contain_text("product_id")
+            expect(page.locator("#reference-columns")).to_contain_text("list_price_cents")
             page.locator("#editor").fill("SEL")
             expect(page.locator("#sql-completions")).to_be_visible()
             page.locator("#editor").press("Tab")
@@ -64,6 +86,11 @@ def run():
             page.screenshot(path=str(ROOT/f"{label}-lab.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-mode="schema"]').click()
             page.locator('[data-table="order_lines"]').click()
+            expect(page.locator(".relation-focus")).to_contain_text("order_lines")
+            assert page.locator(".schema-summary .stat strong").evaluate_all("(nodes) => nodes.every(n => { const r=document.createRange();r.selectNodeContents(n);return r.getClientRects().length===1 && r.getBoundingClientRect().width <= n.clientWidth+1; })"), (label,"metric wrapping")
+            page.locator('[data-related="orders"]').first.click()
+            expect(page.locator(".relation-focus")).to_contain_text("orders")
+            page.locator('[data-table="order_lines"]').click()
             page.locator("#sample").click()
             expect(page.locator("#results")).to_contain_text("10 rows")
             expect(page.locator("#content")).to_contain_text("product_id")
@@ -95,6 +122,7 @@ def run():
             assert page.locator("[data-visual]").count()==5
             page.locator("#visual-toggle").click()
             expect(page.locator("#visual-target")).to_contain_text("Target chart hidden")
+            expect(page.locator("#visual-toggle")).to_have_attribute("aria-expanded","false")
             page.locator("#visual-toggle").click()
             expect(page.locator("#visual-target svg")).to_be_visible()
             page.locator("#visual-editor").fill("SELECT channel, COUNT(*)+1 FROM orders GROUP BY channel ORDER BY channel")
@@ -107,6 +135,15 @@ def run():
             expect(page.locator("#visual-message")).to_contain_text("Query ran")
             page.locator("#visual-grade").click()
             expect(page.locator("#visual-best")).to_have_text("100/100",timeout=15000)
+            expect(page.locator("#visual-query-state")).to_have_attribute("data-state","current")
+            expect(page.locator("#visual-scale-note")).to_contain_text("shared numeric scale")
+            page.locator("#visual-editor").fill("SELECT 1")
+            expect(page.locator("#visual-query-state")).to_have_attribute("data-state","stale")
+            page.locator("#visual-editor").fill("SELECT channel, COUNT(*)\nFROM orders\nGROUP BY channel\nORDER BY channel")
+            expect(page.locator("#visual-query-state")).to_have_attribute("data-state","current")
+            page.locator('.studio-jump a[href="#visual-editor"]').click()
+            expect(page.locator("#visual-editor")).to_be_focused()
+
             expect(page.locator("#visual-history")).to_contain_text("Attempt 2")
             expect(page.locator("#visual-score")).to_contain_text("Both datasets match")
             assert page.locator("#visual-score .score-breakdown>div").count()==7
@@ -138,6 +175,10 @@ def run():
                     page.evaluate("window.scrollTo(0,0)")
                     suffix="trend" if challenge=="V-A1" else "scatter"
                     page.screenshot(path=str(ROOT/f"{label}-{suffix}.jpg"),type="jpeg",quality=85,full_page=True)
+            # The learning rail is intentionally absent in standalone workspaces.
+            expect(page.locator(".sidebar")).not_to_be_visible()
+            page.locator('[data-mode="learn"]').click()
+            expect(page.locator(".sidebar")).to_be_visible()
             if label=="mobile":
                 page.locator("#path-toggle").click()
                 expect(page.locator("#path-body")).to_be_visible()
@@ -146,8 +187,13 @@ def run():
             expect(page.locator("#content h2")).to_have_text("Complex analytical patterns")
             page.locator('[data-exercise="M3-6"]').click()
             expect(page.locator("#content h2")).to_contain_text("Capstone")
-            for tab in ("learn","practice","labs","schema","projects","engines","visual"):
+            for tab in ("overview","learn","practice","labs","schema","projects","engines","visual"):
                 page.locator(f'[data-mode="{tab}"]').click()
+                expect(page.locator("body")).to_have_attribute("data-workspace",tab)
+                if tab in ("learn","practice"):
+                    expect(page.locator(".sidebar")).to_be_visible()
+                else:
+                    expect(page.locator(".sidebar")).not_to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(label,tab)
             page.reload()
             expect(page.locator("#progress-label")).to_have_text("3 / 240")
@@ -155,6 +201,17 @@ def run():
             expect(page.locator("#visual-history")).to_contain_text("Attempt 2")
             expect(page.locator("#visual-best")).to_have_text("100/100")
             assert not errors,errors
+            page.close()
+        # Additional responsive checks without duplicating long grading sequences.
+        for width in (320, 768, 1024, 1920):
+            page=browser.new_page(viewport={"width":width,"height":900})
+            page.goto(BASE)
+            expect(page.locator(".course-level")).to_have_count(4)
+            for tab in ("overview","learn","practice","labs","schema","projects","engines","visual"):
+                page.locator(f'[data-mode="{tab}"]').click()
+                expect(page.locator("#main")).to_be_focused()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,tab)
+                assert page.locator('.tabs button[aria-pressed="true"]').count()==1
             page.close()
         browser.close()
 
