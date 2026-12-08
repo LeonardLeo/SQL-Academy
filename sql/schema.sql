@@ -1,0 +1,62 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE customers(customer_id INTEGER PRIMARY KEY,name TEXT NOT NULL,state TEXT NOT NULL);
+CREATE TABLE products(product_id INTEGER PRIMARY KEY,name TEXT NOT NULL,price_cents INTEGER NOT NULL CHECK(price_cents>0),stock INTEGER NOT NULL CHECK(stock>=0));
+CREATE TABLE sales(sale_id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL REFERENCES customers(customer_id),order_date TEXT NOT NULL,header_cents INTEGER NOT NULL CHECK(header_cents>=0));
+CREATE TABLE order_items(line_id INTEGER PRIMARY KEY,sale_id INTEGER NOT NULL REFERENCES sales(sale_id),product_id INTEGER NOT NULL REFERENCES products(product_id),quantity INTEGER NOT NULL CHECK(quantity>0),price_cents INTEGER NOT NULL CHECK(price_cents>0));
+-- Original numeric values, dates and product names; unnecessary customer contact fields omitted.
+INSERT INTO customers VALUES (1,'Customer 1','CA'),
+(2,'Customer 2','NY'),
+(3,'Customer 3','FL'),
+(4,'Customer 4','CA'),
+(5,'Customer 5','NY'),
+(6,'Customer 6','FL'),
+(7,'Customer 7','CA'),
+(8,'Customer 8','NY'),
+(9,'Customer 9','FL'),
+(10,'Customer 10','CA');
+INSERT INTO products VALUES (1,'iPhone 12',99900,100),
+(2,'Samsung Galaxy S21',79900,50),
+(3,'iPad Air',59900,75),
+(4,'MacBook Pro',129900,25),
+(5,'Dell XPS 13',139900,20),
+(6,'Sony PlayStation 5',49900,40),
+(7,'Microsoft Xbox Series X',49900,35),
+(8,'Nintendo Switch',29900,60),
+(9,'Amazon Echo Dot',4999,200),
+(10,'Google Nest Mini',4999,150),
+(11,'Samsung QLED Q90T',199900,10),
+(12,'LG OLED CX',149900,15),
+(13,'Sony WH-1000XM4',34999,30),
+(14,'Bose QuietComfort Earbuds',27900,50),
+(15,'Apple AirPods Pro',24900,100);
+INSERT INTO sales VALUES (1,1,'2022-02-15',129900),
+(2,2,'2022-02-16',89900),
+(3,3,'2022-02-16',119800),
+(4,4,'2022-02-17',59900),
+(5,5,'2022-02-18',199900),
+(6,6,'2022-02-19',79800),
+(7,7,'2022-02-20',4999),
+(8,8,'2022-02-20',29900),
+(9,9,'2022-02-21',104800),
+(10,10,'2022-02-22',69900),
+(11,1,'2022-02-23',139900),
+(12,2,'2022-02-24',12900),
+(13,3,'2022-02-24',29900),
+(14,4,'2022-02-25',24900),
+(15,5,'2022-02-26',79900);
+INSERT INTO order_items VALUES (1,1,4,1,129900),
+(2,2,2,1,79900),
+(3,3,3,2,59900),
+(4,4,7,1,49900),
+(5,5,1,1,99900),
+(6,6,8,2,29900),
+(7,7,10,1,4999),
+(8,8,6,1,49900),
+(9,9,9,2,4999),
+(10,10,12,1,149900),
+(11,11,4,1,129900),
+(12,12,5,1,139900),
+(13,13,9,1,4999),
+(14,14,14,1,27900),
+(15,15,3,1,59900);
+CREATE VIEW order_totals AS SELECT s.sale_id,s.customer_id,s.order_date,s.header_cents,COALESCE(SUM(i.quantity*i.price_cents),0) AS line_cents,COALESCE(SUM(i.quantity),0) AS units FROM sales s LEFT JOIN order_items i USING(sale_id) GROUP BY s.sale_id,s.customer_id,s.order_date,s.header_cents;

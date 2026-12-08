@@ -1,0 +1,809 @@
+{
+  "summary": {
+    "orders": 15,
+    "units": 18,
+    "header_cents": 1176299,
+    "line_cents": 1116596,
+    "mismatches": 12
+  },
+  "exercises": [
+    {
+      "id": 1,
+      "title": "Customers in California",
+      "sql": "SELECT *\nFROM customers\nWHERE state='CA'\nORDER BY customer_id",
+      "scope": "base",
+      "rows": [
+        {
+          "customer_id": 1,
+          "name": "Customer 1",
+          "state": "CA"
+        },
+        {
+          "customer_id": 4,
+          "name": "Customer 4",
+          "state": "CA"
+        },
+        {
+          "customer_id": 7,
+          "name": "Customer 7",
+          "state": "CA"
+        },
+        {
+          "customer_id": 10,
+          "name": "Customer 10",
+          "state": "CA"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Products with more than 50 units in stock",
+      "sql": "SELECT *\nFROM products\nWHERE stock>50\nORDER BY product_id",
+      "scope": "base",
+      "rows": [
+        {
+          "product_id": 1,
+          "name": "iPhone 12",
+          "price_cents": 99900,
+          "stock": 100
+        },
+        {
+          "product_id": 3,
+          "name": "iPad Air",
+          "price_cents": 59900,
+          "stock": 75
+        },
+        {
+          "product_id": 8,
+          "name": "Nintendo Switch",
+          "price_cents": 29900,
+          "stock": 60
+        },
+        {
+          "product_id": 9,
+          "name": "Amazon Echo Dot",
+          "price_cents": 4999,
+          "stock": 200
+        },
+        {
+          "product_id": 10,
+          "name": "Google Nest Mini",
+          "price_cents": 4999,
+          "stock": 150
+        },
+        {
+          "product_id": 15,
+          "name": "Apple AirPods Pro",
+          "price_cents": 24900,
+          "stock": 100
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Customer 6",
+      "sql": "SELECT *\nFROM customers\nWHERE customer_id=6",
+      "scope": "base",
+      "rows": [
+        {
+          "customer_id": 6,
+          "name": "Customer 6",
+          "state": "FL"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Update a product price",
+      "sql": "UPDATE products\nSET price_cents=70000\nWHERE product_id=3;\n\nSELECT *\nFROM products\nWHERE product_id=3",
+      "scope": "mutation",
+      "rows": [
+        {
+          "product_id": 3,
+          "name": "iPad Air",
+          "price_cents": 70000,
+          "stock": 75
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Delete and restore an unreferenced customer",
+      "sql": "INSERT INTO customers\nVALUES(11,'Temporary customer','CA');\n\nDELETE\nFROM customers\nWHERE customer_id=11;\n\nINSERT INTO customers\nVALUES(11,'Temporary customer','CA');\n\nSELECT COUNT(*) AS restored\nFROM customers\nWHERE customer_id=11",
+      "scope": "mutation",
+      "rows": [
+        {
+          "restored": 1
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Revenue by product",
+      "sql": "SELECT p.product_id, p.name, COALESCE(SUM(i.quantity*i.price_cents),0) AS revenue_cents\nFROM products p\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY p.product_id, p.name\nORDER BY revenue_cents DESC, p.product_id",
+      "scope": "base",
+      "rows": [
+        {
+          "product_id": 4,
+          "name": "MacBook Pro",
+          "revenue_cents": 259800
+        },
+        {
+          "product_id": 3,
+          "name": "iPad Air",
+          "revenue_cents": 179700
+        },
+        {
+          "product_id": 12,
+          "name": "LG OLED CX",
+          "revenue_cents": 149900
+        },
+        {
+          "product_id": 5,
+          "name": "Dell XPS 13",
+          "revenue_cents": 139900
+        },
+        {
+          "product_id": 1,
+          "name": "iPhone 12",
+          "revenue_cents": 99900
+        },
+        {
+          "product_id": 2,
+          "name": "Samsung Galaxy S21",
+          "revenue_cents": 79900
+        },
+        {
+          "product_id": 8,
+          "name": "Nintendo Switch",
+          "revenue_cents": 59800
+        },
+        {
+          "product_id": 6,
+          "name": "Sony PlayStation 5",
+          "revenue_cents": 49900
+        },
+        {
+          "product_id": 7,
+          "name": "Microsoft Xbox Series X",
+          "revenue_cents": 49900
+        },
+        {
+          "product_id": 14,
+          "name": "Bose QuietComfort Earbuds",
+          "revenue_cents": 27900
+        },
+        {
+          "product_id": 9,
+          "name": "Amazon Echo Dot",
+          "revenue_cents": 14997
+        },
+        {
+          "product_id": 10,
+          "name": "Google Nest Mini",
+          "revenue_cents": 4999
+        },
+        {
+          "product_id": 11,
+          "name": "Samsung QLED Q90T",
+          "revenue_cents": 0
+        },
+        {
+          "product_id": 13,
+          "name": "Sony WH-1000XM4",
+          "revenue_cents": 0
+        },
+        {
+          "product_id": 15,
+          "name": "Apple AirPods Pro",
+          "revenue_cents": 0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Orders per customer",
+      "sql": "SELECT c.customer_id, c.name, COUNT(s.sale_id) AS orders\nFROM customers c\nLEFT\nJOIN sales s USING(customer_id)\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id",
+      "scope": "base",
+      "rows": [
+        {
+          "customer_id": 1,
+          "name": "Customer 1",
+          "orders": 2
+        },
+        {
+          "customer_id": 2,
+          "name": "Customer 2",
+          "orders": 2
+        },
+        {
+          "customer_id": 3,
+          "name": "Customer 3",
+          "orders": 2
+        },
+        {
+          "customer_id": 4,
+          "name": "Customer 4",
+          "orders": 2
+        },
+        {
+          "customer_id": 5,
+          "name": "Customer 5",
+          "orders": 2
+        },
+        {
+          "customer_id": 6,
+          "name": "Customer 6",
+          "orders": 1
+        },
+        {
+          "customer_id": 7,
+          "name": "Customer 7",
+          "orders": 1
+        },
+        {
+          "customer_id": 8,
+          "name": "Customer 8",
+          "orders": 1
+        },
+        {
+          "customer_id": 9,
+          "name": "Customer 9",
+          "orders": 1
+        },
+        {
+          "customer_id": 10,
+          "name": "Customer 10",
+          "orders": 1
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Units sold per product",
+      "sql": "SELECT p.product_id, p.name, COALESCE(SUM(i.quantity),0) AS units\nFROM products p\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY p.product_id, p.name\nORDER BY units DESC, p.product_id",
+      "scope": "base",
+      "rows": [
+        {
+          "product_id": 3,
+          "name": "iPad Air",
+          "units": 3
+        },
+        {
+          "product_id": 9,
+          "name": "Amazon Echo Dot",
+          "units": 3
+        },
+        {
+          "product_id": 4,
+          "name": "MacBook Pro",
+          "units": 2
+        },
+        {
+          "product_id": 8,
+          "name": "Nintendo Switch",
+          "units": 2
+        },
+        {
+          "product_id": 1,
+          "name": "iPhone 12",
+          "units": 1
+        },
+        {
+          "product_id": 2,
+          "name": "Samsung Galaxy S21",
+          "units": 1
+        },
+        {
+          "product_id": 5,
+          "name": "Dell XPS 13",
+          "units": 1
+        },
+        {
+          "product_id": 6,
+          "name": "Sony PlayStation 5",
+          "units": 1
+        },
+        {
+          "product_id": 7,
+          "name": "Microsoft Xbox Series X",
+          "units": 1
+        },
+        {
+          "product_id": 10,
+          "name": "Google Nest Mini",
+          "units": 1
+        },
+        {
+          "product_id": 12,
+          "name": "LG OLED CX",
+          "units": 1
+        },
+        {
+          "product_id": 14,
+          "name": "Bose QuietComfort Earbuds",
+          "units": 1
+        },
+        {
+          "product_id": 11,
+          "name": "Samsung QLED Q90T",
+          "units": 0
+        },
+        {
+          "product_id": 13,
+          "name": "Sony WH-1000XM4",
+          "units": 0
+        },
+        {
+          "product_id": 15,
+          "name": "Apple AirPods Pro",
+          "units": 0
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Top five customers by line revenue",
+      "sql": "SELECT c.customer_id, c.name, SUM(o.line_cents) AS revenue_cents\nFROM customers c\nJOIN order_totals o USING(customer_id)\nGROUP BY c.customer_id, c.name\nORDER BY revenue_cents DESC, c.customer_id\nLIMIT 5",
+      "scope": "base",
+      "rows": [
+        {
+          "customer_id": 1,
+          "name": "Customer 1",
+          "revenue_cents": 259800
+        },
+        {
+          "customer_id": 2,
+          "name": "Customer 2",
+          "revenue_cents": 219800
+        },
+        {
+          "customer_id": 5,
+          "name": "Customer 5",
+          "revenue_cents": 159800
+        },
+        {
+          "customer_id": 10,
+          "name": "Customer 10",
+          "revenue_cents": 149900
+        },
+        {
+          "customer_id": 3,
+          "name": "Customer 3",
+          "revenue_cents": 124799
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Top five products by units",
+      "sql": "SELECT p.product_id, p.name, SUM(i.quantity) AS units\nFROM products p\nJOIN order_items i USING(product_id)\nGROUP BY p.product_id, p.name\nORDER BY units DESC, p.product_id\nLIMIT 5",
+      "scope": "base",
+      "rows": [
+        {
+          "product_id": 3,
+          "name": "iPad Air",
+          "units": 3
+        },
+        {
+          "product_id": 9,
+          "name": "Amazon Echo Dot",
+          "units": 3
+        },
+        {
+          "product_id": 4,
+          "name": "MacBook Pro",
+          "units": 2
+        },
+        {
+          "product_id": 8,
+          "name": "Nintendo Switch",
+          "units": 2
+        },
+        {
+          "product_id": 1,
+          "name": "iPhone 12",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Orders between 16 and 20 February inclusive",
+      "sql": "SELECT *\nFROM sales\nWHERE order_date>='2022-02-16' AND order_date<'2022-02-21'\nORDER BY order_date, sale_id",
+      "scope": "base",
+      "rows": [
+        {
+          "sale_id": 2,
+          "customer_id": 2,
+          "order_date": "2022-02-16",
+          "header_cents": 89900
+        },
+        {
+          "sale_id": 3,
+          "customer_id": 3,
+          "order_date": "2022-02-16",
+          "header_cents": 119800
+        },
+        {
+          "sale_id": 4,
+          "customer_id": 4,
+          "order_date": "2022-02-17",
+          "header_cents": 59900
+        },
+        {
+          "sale_id": 5,
+          "customer_id": 5,
+          "order_date": "2022-02-18",
+          "header_cents": 199900
+        },
+        {
+          "sale_id": 6,
+          "customer_id": 6,
+          "order_date": "2022-02-19",
+          "header_cents": 79800
+        },
+        {
+          "sale_id": 7,
+          "customer_id": 7,
+          "order_date": "2022-02-20",
+          "header_cents": 4999
+        },
+        {
+          "sale_id": 8,
+          "customer_id": 8,
+          "order_date": "2022-02-20",
+          "header_cents": 29900
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Orders for customer 2",
+      "sql": "SELECT *\nFROM sales\nWHERE customer_id=2\nORDER BY sale_id",
+      "scope": "base",
+      "rows": [
+        {
+          "sale_id": 2,
+          "customer_id": 2,
+          "order_date": "2022-02-16",
+          "header_cents": 89900
+        },
+        {
+          "sale_id": 12,
+          "customer_id": 2,
+          "order_date": "2022-02-24",
+          "header_cents": 12900
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Line revenue for customer 2",
+      "sql": "SELECT customer_id, SUM(line_cents) AS revenue_cents\nFROM order_totals\nWHERE customer_id=2\nGROUP BY customer_id",
+      "scope": "base",
+      "rows": [
+        {
+          "customer_id": 2,
+          "revenue_cents": 219800
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Average revenue per order",
+      "sql": "SELECT ROUND(AVG(line_cents),2) AS average_order_cents\nFROM order_totals",
+      "scope": "base",
+      "rows": [
+        {
+          "average_order_cents": 74439.73
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Customers with the most orders (including ties)",
+      "sql": "WITH counts AS (SELECT c.customer_id, c.name, COUNT(s.sale_id) AS orders\nFROM customers c\nLEFT\nJOIN sales s USING(customer_id)\nGROUP BY c.customer_id, c.name)\nSELECT *\nFROM counts\nWHERE orders=(SELECT MAX(orders)\nFROM counts)\nORDER BY customer_id",
+      "scope": "base",
+      "rows": [
+        {
+          "customer_id": 1,
+          "name": "Customer 1",
+          "orders": 2
+        },
+        {
+          "customer_id": 2,
+          "name": "Customer 2",
+          "orders": 2
+        },
+        {
+          "customer_id": 3,
+          "name": "Customer 3",
+          "orders": 2
+        },
+        {
+          "customer_id": 4,
+          "name": "Customer 4",
+          "orders": 2
+        },
+        {
+          "customer_id": 5,
+          "name": "Customer 5",
+          "orders": 2
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Customers with the highest line revenue (including ties)",
+      "sql": "WITH totals AS (SELECT c.customer_id, c.name, SUM(o.line_cents) AS revenue_cents\nFROM customers c\nJOIN order_totals o USING(customer_id)\nGROUP BY c.customer_id, c.name)\nSELECT *\nFROM totals\nWHERE revenue_cents=(SELECT MAX(revenue_cents)\nFROM totals)\nORDER BY customer_id",
+      "scope": "base",
+      "rows": [
+        {
+          "customer_id": 1,
+          "name": "Customer 1",
+          "revenue_cents": 259800
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Highest priced products (including ties)",
+      "sql": "SELECT *\nFROM products\nWHERE price_cents=(SELECT MAX(price_cents)\nFROM products)\nORDER BY product_id",
+      "scope": "base",
+      "rows": [
+        {
+          "product_id": 11,
+          "name": "Samsung QLED Q90T",
+          "price_cents": 199900,
+          "stock": 10
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Lowest priced products (including ties)",
+      "sql": "SELECT *\nFROM products\nWHERE price_cents=(SELECT MIN(price_cents)\nFROM products)\nORDER BY product_id",
+      "scope": "base",
+      "rows": [
+        {
+          "product_id": 9,
+          "name": "Amazon Echo Dot",
+          "price_cents": 4999,
+          "stock": 200
+        },
+        {
+          "product_id": 10,
+          "name": "Google Nest Mini",
+          "price_cents": 4999,
+          "stock": 150
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Units sold by illustrative category",
+      "sql": "SELECT c.category, COALESCE(SUM(i.quantity),0) AS units\nFROM product_categories c\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY c.category\nORDER BY units DESC, c.category",
+      "scope": "extension",
+      "rows": [
+        {
+          "category": "Gaming",
+          "units": 4
+        },
+        {
+          "category": "Smart home",
+          "units": 4
+        },
+        {
+          "category": "Computers",
+          "units": 3
+        },
+        {
+          "category": "Tablets",
+          "units": 3
+        },
+        {
+          "category": "Phones",
+          "units": 2
+        },
+        {
+          "category": "Audio",
+          "units": 1
+        },
+        {
+          "category": "Televisions",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Line revenue by illustrative category",
+      "sql": "SELECT c.category, COALESCE(SUM(i.quantity*i.price_cents),0) AS revenue_cents\nFROM product_categories c\nLEFT\nJOIN order_items i USING(product_id)\nGROUP BY c.category\nORDER BY revenue_cents DESC, c.category",
+      "scope": "extension",
+      "rows": [
+        {
+          "category": "Computers",
+          "revenue_cents": 399700
+        },
+        {
+          "category": "Phones",
+          "revenue_cents": 179800
+        },
+        {
+          "category": "Tablets",
+          "revenue_cents": 179700
+        },
+        {
+          "category": "Gaming",
+          "revenue_cents": 159600
+        },
+        {
+          "category": "Televisions",
+          "revenue_cents": 149900
+        },
+        {
+          "category": "Audio",
+          "revenue_cents": 27900
+        },
+        {
+          "category": "Smart home",
+          "revenue_cents": 19996
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Customers who placed orders",
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS customers\nFROM sales",
+      "scope": "base",
+      "rows": [
+        {
+          "customers": 10
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Most frequent illustrative shipping methods",
+      "sql": "WITH counts AS (SELECT method, COUNT(*) AS orders\nFROM shipping\nGROUP BY method)\nSELECT *\nFROM counts\nWHERE orders=(SELECT MAX(orders)\nFROM counts)\nORDER BY method",
+      "scope": "extension",
+      "rows": [
+        {
+          "method": "Collection",
+          "orders": 5
+        },
+        {
+          "method": "Express",
+          "orders": 5
+        },
+        {
+          "method": "Standard",
+          "orders": 5
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Orders by illustrative shipping method",
+      "sql": "SELECT method, COUNT(*) AS orders\nFROM shipping\nGROUP BY method\nORDER BY orders DESC, method",
+      "scope": "extension",
+      "rows": [
+        {
+          "method": "Collection",
+          "orders": 5
+        },
+        {
+          "method": "Express",
+          "orders": 5
+        },
+        {
+          "method": "Standard",
+          "orders": 5
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Average units per order",
+      "sql": "SELECT ROUND(AVG(units),2) AS average_units\nFROM order_totals",
+      "scope": "base",
+      "rows": [
+        {
+          "average_units": 1.2
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Line revenue from 17 to 23 February inclusive",
+      "sql": "SELECT SUM(line_cents) AS revenue_cents\nFROM order_totals\nWHERE order_date>='2022-02-17' AND order_date<'2022-02-24'",
+      "scope": "base",
+      "rows": [
+        {
+          "revenue_cents": 554297
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Header and line totals that disagree",
+      "sql": "SELECT sale_id, header_cents, line_cents, header_cents-line_cents AS difference_cents\nFROM order_totals\nWHERE header_cents<>line_cents\nORDER BY sale_id",
+      "scope": "audit",
+      "rows": [
+        {
+          "sale_id": 2,
+          "header_cents": 89900,
+          "line_cents": 79900,
+          "difference_cents": 10000
+        },
+        {
+          "sale_id": 4,
+          "header_cents": 59900,
+          "line_cents": 49900,
+          "difference_cents": 10000
+        },
+        {
+          "sale_id": 5,
+          "header_cents": 199900,
+          "line_cents": 99900,
+          "difference_cents": 100000
+        },
+        {
+          "sale_id": 6,
+          "header_cents": 79800,
+          "line_cents": 59800,
+          "difference_cents": 20000
+        },
+        {
+          "sale_id": 8,
+          "header_cents": 29900,
+          "line_cents": 49900,
+          "difference_cents": -20000
+        },
+        {
+          "sale_id": 9,
+          "header_cents": 104800,
+          "line_cents": 9998,
+          "difference_cents": 94802
+        },
+        {
+          "sale_id": 10,
+          "header_cents": 69900,
+          "line_cents": 149900,
+          "difference_cents": -80000
+        },
+        {
+          "sale_id": 11,
+          "header_cents": 139900,
+          "line_cents": 129900,
+          "difference_cents": 10000
+        },
+        {
+          "sale_id": 12,
+          "header_cents": 12900,
+          "line_cents": 139900,
+          "difference_cents": -127000
+        },
+        {
+          "sale_id": 13,
+          "header_cents": 29900,
+          "line_cents": 4999,
+          "difference_cents": 24901
+        },
+        {
+          "sale_id": 14,
+          "header_cents": 24900,
+          "line_cents": 27900,
+          "difference_cents": -3000
+        },
+        {
+          "sale_id": 15,
+          "header_cents": 79900,
+          "line_cents": 59900,
+          "difference_cents": 20000
+        }
+      ]
+    }
+  ]
+}
