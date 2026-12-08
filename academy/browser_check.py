@@ -45,7 +45,7 @@ def run():
             page.locator("#hint").click()
             expect(page.locator("#hint-box")).to_contain_text("active=1")
             page.locator("#solution").click()
-            expect(page.locator("#solution-box")).to_contain_text("Solution revealed")
+            expect(page.locator("#solution-box")).to_contain_text("marked as assisted")
             page.locator("#use-solution").click()
             page.locator("#check").click()
             expect(page.locator("#feedback")).to_contain_text("Correct on both")

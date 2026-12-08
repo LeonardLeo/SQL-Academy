@@ -124,7 +124,7 @@
       "Anonymous"
     ],
     "solution": "SELECT source,COUNT(customer_id),COUNT(*)-COUNT(customer_id) FROM web_sessions GROUP BY source ORDER BY source",
-    "hint": "COUNT(customer_id) ignores NULL; COUNT(*) does not.",
+    "hint": "COUNT(customer_id) ignores NULL. COUNT(*) does not.",
     "ordered": true
   },
   {
