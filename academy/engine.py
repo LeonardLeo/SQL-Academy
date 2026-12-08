@@ -45,6 +45,8 @@ def limits(db):
     db.setlimit(sqlite3.SQLITE_LIMIT_COMPOUND_SELECT,50)
     db.setlimit(sqlite3.SQLITE_LIMIT_EXPR_DEPTH,100)
     db.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED,0)
+    db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER,100)
+    db.setlimit(sqlite3.SQLITE_LIMIT_LIKE_PATTERN_LENGTH,1000)
     db.setlimit(sqlite3.SQLITE_LIMIT_VDBE_OP,100000)
 
 def validate_sql(sql):

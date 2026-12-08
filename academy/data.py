@@ -22,7 +22,7 @@ def build(seed=DEFAULT_SEED,scale=1):
     db.executemany("INSERT INTO regions VALUES(?,?)",enumerate(("North","South","East","West","Central"),1))
     db.executemany("INSERT INTO categories VALUES(?,?)",enumerate(("Computing","Audio","Home","Gaming","Office","Outdoor","Accessories","Mobile"),1))
     customers=[(i,f"Customer {i:04}",None if i%37==0 else rng.randint(1,5),day(rng.randint(-365,500)),rng.choice(("Consumer","Consumer","Business","Education"))) for i in range(1,1200*scale+1)]
-    db.executemany("INSERT INTO customers VALUES(?,?,?,?)",customers)
+    db.executemany("INSERT INTO customers VALUES(?,?,?,?,?)",customers)
     products=[]
     for i in range(1,81):
         price=rng.randrange(10,401)*100

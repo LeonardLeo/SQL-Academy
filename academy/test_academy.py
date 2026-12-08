@@ -68,3 +68,13 @@ def test_api():
     assert client.post("/api/practice",json={"action":"run","sql":"SELECT 1"},headers={"Origin":"https://other.example"}).status_code==403
     assert client.post("/api/practice",json={"action":"run","sql":"SELECT 1"}).get_json()["rows"]==[[1]]
     assert client.post("/api/practice",json={"action":"run","sql":"DROP TABLE products"}).status_code==400
+
+def test_export_large_and_preserve_existing(tmp_path):
+    from .export import export
+    file=tmp_path/"large.sqlite"
+    rows=export(file,117,2)
+    assert next(t for t in rows if t["name"]=="orders")["rows"]==12000
+    with closing(sqlite3.connect(file)) as db:
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        assert not db.execute("PRAGMA foreign_key_check").fetchall()
+    with pytest.raises(ValueError):export(file)

@@ -37,7 +37,7 @@ def statements(script):
     return out
 
 DENY={sqlite3.SQLITE_ATTACH,sqlite3.SQLITE_DETACH,sqlite3.SQLITE_PRAGMA,sqlite3.SQLITE_CREATE_VTABLE,sqlite3.SQLITE_DROP_VTABLE}
-BAD_FUNCTIONS={"load_extension","readfile","writefile","edit","fts3_tokenizer","randomblob","zeroblob","printf","format"}
+BAD_FUNCTIONS={"load_extension","readfile","writefile","edit","fts3_tokenizer","randomblob","zeroblob"}
 
 def auth(action,a,b,db,trigger):
     if action in DENY or (action==sqlite3.SQLITE_FUNCTION and (b or a or "").lower() in BAD_FUNCTIONS):
@@ -58,7 +58,7 @@ def run_script(db,script):
         for stmt in statements(sql):
             cur=db.execute(stmt)
             rows=cur.fetchmany(101) if cur.description else []
-            trace.append({"statement":stmt,"columns":[c[0] for c in cur.description] if cur.description else [],"rows":[list(r) for r in rows[:100]]})
+            trace.append({"changed_rows":cur.rowcount,"in_transaction":db.in_transaction,"statement":stmt,"columns":[c[0] for c in cur.description] if cur.description else [],"rows":[list(r) for r in rows[:100]]})
     finally:
         db.set_authorizer(None)
         db.set_progress_handler(None,0)
@@ -75,8 +75,16 @@ def grade_lab(lab_id,script):
     try:
         with closing(fixture()) as student,closing(fixture()) as reference:
             trace=run_script(student,script)
+            deadline=time.monotonic()+MAX_SECONDS
             run_script(reference,lab["solution"])
+            student.set_progress_handler(lambda: int(time.monotonic()>deadline),1000)
             good=snapshot(student)==snapshot(reference) and not student.in_transaction
+            def objects(db):
+                return db.execute("SELECT type,name,tbl_name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").fetchall()
+            good=good and objects(student)==objects(reference)
+            for table in ("items","purchases"):
+                good=good and student.execute(f"PRAGMA table_info({table})").fetchall()==reference.execute(f"PRAGMA table_info({table})").fetchall()
+                good=good and student.execute(f"PRAGMA foreign_key_list({table})").fetchall()==reference.execute(f"PRAGMA foreign_key_list({table})").fetchall()
             kind=lab["check"]
             if kind=="column":
                 good=good and student.execute("PRAGMA table_info(items)").fetchall()==reference.execute("PRAGMA table_info(items)").fetchall()
@@ -86,7 +94,7 @@ def grade_lab(lab_id,script):
                 good=good and bool(student.execute("SELECT 1 FROM sqlite_schema WHERE type='view' AND name='stock_value'").fetchone())
             elif kind=="rollback":
                 tokens=[t["statement"].lstrip().upper() for t in trace]
-                good=good and any(s.startswith("BEGIN") for s in tokens) and any(s.startswith("UPDATE") for s in tokens) and any(s.startswith("ROLLBACK") for s in tokens)
+                good=good and any(s.startswith("BEGIN") for s in tokens) and any(s.startswith("UPDATE") and t["changed_rows"]>0 and t["in_transaction"] for s,t in zip(tokens,trace)) and any(s.startswith("ROLLBACK") for s in tokens)
             elif kind=="index":
                 good=good and [r[2] for r in student.execute("PRAGMA index_info(idx_purchase_item)")]==["item_id"] and any(t["statement"].lstrip().upper().startswith("EXPLAIN QUERY PLAN") and any("idx_purchase_item" in str(row) for row in t["rows"]) for t in trace)
             elif kind=="trigger":
