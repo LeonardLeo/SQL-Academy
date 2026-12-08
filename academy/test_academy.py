@@ -126,3 +126,11 @@ def test_native_track_sqlite_references():
             assert execute(db,item["sqlite"],GRADE_ROWS)["rows"],item["id"]
     assert "ordered_on DATE" in ddl("CREATE TABLE x(ordered_on TEXT NOT NULL)","postgres")
     assert "BIGINT" in ddl("CREATE TABLE x(id INTEGER PRIMARY KEY)","sqlserver")
+
+def test_all_miniature_examples():
+    with closing(build()) as db:
+        for module in curriculum():
+            mini=module["mini_example"]
+            assert module["plain"] and module["connection"] and module["pitfalls"]
+            actual=execute(db,mini["sql"])
+            assert actual["rows"]==mini["rows"],module["id"]

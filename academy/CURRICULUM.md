@@ -1,6 +1,6 @@
 # SQL Academy curriculum
 
-Start at Beginner and move through the four levels. Each lesson introduces a concept, shows how it connects to earlier and later work, gives an example, and provides assessed practice. Use the application for feedback.
+Twenty-eight connected modules. Each includes a plain-language explanation, conceptual connections, detailed notes, a worked database example and a miniature example that can be traced by hand. Practice in the live editor; use the miniature examples to check your mental model.
 
 ## B1 · Beginner: Reading tables
 
@@ -28,19 +28,31 @@ WHERE decides which rows survive. SELECT decides which columns appear. ORDER BY 
 
 NULL is an unknown value. Both NULL = NULL and NULL <> NULL evaluate to unknown; use IS NULL and IS NOT NULL. A zero stock level is a known quantity and has different meaning from missing stock.
 
-### Worked example
+### Mechanics and reasoning
+
+SELECT is a projection: it chooses which facts are displayed. WHERE is a selection: it chooses which records qualify. ORDER BY then controls their presentation. Imagine three products with prices 10, 30 and 20. Filtering for prices above 10 leaves two records; sorting descending puts 30 before 20.
+
+### Worked database example
 
 ```sql
 SELECT product_id, name FROM products ORDER BY product_id LIMIT 3;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH t(id,price) AS (VALUES(1,10),(2,30),(3,20)) SELECT id,price FROM t WHERE price>10 ORDER BY price DESC
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[2,30],[3,20]]`.
+
+Only IDs 2 and 3 survive the filter. The ORDER BY places ID 2 first even though ID 3 follows it in the input.
+
+**Common pitfalls:** The database is free to change row order unless ORDER BY is present. SELECT * often makes output harder to read and fragile if the schema changes.
 
 **Dialect note:** SQL Server uses TOP or OFFSET/FETCH instead of SQLite LIMIT.
+
+### Assessed practice
 
 - **B1-1: List products.** Return product_id, name and list_price_cents for all products.
 - **B1-2: Active catalogue.** Return product_id and name for active products.
@@ -75,19 +87,31 @@ Arithmetic acts on each selected row. Multiplication precedes addition; use pare
 
 CASE evaluates conditions in order and returns the first matching branch. COALESCE supplies a fallback but does not change the underlying stored data. Avoid replacing missing values with zero unless the business definition warrants it.
 
-### Worked example
+### Mechanics and reasoning
+
+SQL evaluates a predicate for each record. AND requires both conditions; OR requires at least one. Use parentheses when both appear. CASE creates a derived value for each row, and the first true WHEN wins.
+
+### Worked database example
 
 ```sql
 SELECT name, CASE WHEN active=1 THEN 'Live' ELSE 'Retired' END AS state FROM products LIMIT 3;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH t(stock,reorder_point) AS (VALUES(0,5),(5,5),(12,5)) SELECT stock,CASE WHEN stock<=reorder_point THEN 'Low' ELSE 'OK' END FROM t ORDER BY stock
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[0,"Low"],[5,"Low"],[12,"OK"]]`.
+
+Both zero and exactly five are low because the condition includes equality. Twelve falls into ELSE.
+
+**Common pitfalls:** Without parentheses, a condition such as A OR B AND C means A OR (B AND C), not (A OR B) AND C. Integer division truncates; use a real or decimal operand for rates.
 
 **Dialect note:** SQL Server has different date functions and does not accept SQLite's date() modifiers.
+
+### Assessed practice
 
 - **B2-1: Customer segments.** Return customer_id and segment for Business or Education customers.
 - **B2-2: January orders.** Return order_id and ordered_on for orders in January 2025.
@@ -122,19 +146,31 @@ COUNT(*) counts result rows; COUNT(region_id) ignores NULL; COUNT(DISTINCT custo
 
 WHERE filters input records before grouping. HAVING filters the result of GROUP BY. To find stores with at least 300 completed orders, restrict completed orders first and filter COUNT(*) afterward.
 
-### Worked example
+### Mechanics and reasoning
+
+GROUP BY combines records with the same key. Before grouping, each input row still exists independently. After grouping, the result has one row per key, so COUNT(*) counts records inside each group. HAVING then removes groups rather than individual records.
+
+### Worked database example
 
 ```sql
 SELECT channel, COUNT(*) AS orders FROM orders GROUP BY channel;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH t(region,amount) AS (VALUES('A',10),('A',20),('B',5)) SELECT region,COUNT(*),SUM(amount) FROM t GROUP BY region HAVING COUNT(*)>=2 ORDER BY region
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[["A",2,30]]`.
+
+Region A has two records and a total of 30. Region B has only one and is removed after aggregation.
+
+**Common pitfalls:** A COUNT(column) ignores NULL. SUM on no qualifying records can return NULL. Never use a product quantity as a count of orders.
 
 **Dialect note:** Do not rely on SQLite's permissive treatment of nonaggregated columns; PostgreSQL and SQL Server are stricter.
+
+### Assessed practice
 
 - **B3-1: Customer count.** Return the number of customers.
 - **B3-2: Product stock total.** Return total stock across all stores and products.
@@ -169,19 +205,31 @@ After selecting columns in B1, learn to shape those columns. The derived labels 
 
 Think of text functions as stationery tools: a ruler to measure, scissors to cut, and a label maker to rename. They change what you see, not the stored record. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+Text functions transform values in the result. An alias changes the result label, not the underlying table column. LIKE uses patterns, not regular expressions. Prefix matching is different from finding a substring anywhere in a value.
+
+### Worked database example
 
 ```sql
 SELECT product_id, UPPER(name) AS product_label FROM products ORDER BY product_id LIMIT 5
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(name) AS (VALUES('Cable 01'),('Lamp 02')) SELECT UPPER(name),SUBSTR(name,-2),LENGTH(name) FROM t WHERE name LIKE 'Cable%'
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[["CABLE 01","01",8]]`.
+
+The prefix filter retains Cable 01. The suffix has two characters; the length includes the separating space.
+
+**Common pitfalls:** Do not use string functions on keys merely to make joins work. Different raw keys can collapse into one transformed value. LEN and LENGTH handle trailing spaces differently across engines.
 
 **Dialect note:** SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **B4-1: Uppercase suppliers.** Return supplier_id and uppercase supplier name for all suppliers.
 - **B4-2: Supplier name length.** Return supplier_id and name length.
@@ -218,19 +266,31 @@ B2 introduced comparisons. Dates apply the same idea to time. B5 supplies the da
 
 A date filter is like a doorway: start at the beginning of the first day and stop before the first day of the next period. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+For period filters, use >= the start and < the next period. Dates of events are not interchangeable. A shipment can occur after the sale month, so choosing a different date column changes the population.
+
+### Worked database example
 
 ```sql
 SELECT ordered_on, STRFTIME('%Y-%m',ordered_on) AS month FROM orders ORDER BY order_id LIMIT 5
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(day) AS (VALUES('2024-02-28'),('2024-02-29'),('2024-03-01')) SELECT day FROM t WHERE day>='2024-02-01' AND day<'2024-03-01' ORDER BY day
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[["2024-02-28"],["2024-02-29"]]`.
+
+The leap day belongs to February. March 1 is outside the half-open interval.
+
+**Common pitfalls:** BETWEEN includes both endpoints. Using a fixed 30-day interval to describe a calendar month is wrong for most months. Apply date functions only after deciding which event date belongs in the metric.
 
 **Dialect note:** SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **B5-1: 2024 campaigns.** Return campaign_id and start_on for campaigns starting in 2024.
 - **B5-2: Expected purchase month.** For purchase orders 1–100 return po_id and expected month YYYY-MM.
@@ -267,19 +327,31 @@ Build on B2 expressions and B3 counting. This prepares left joins and denominato
 
 A missing rating is an unanswered question, not a bad rating. Ask whether a value exists before comparing it. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+NULL is unknown, not zero or an empty string. Comparisons involving NULL produce unknown, which WHERE does not retain. COALESCE supplies a result fallback; NULLIF turns an unwanted denominator into NULL so the division does not fail.
+
+### Worked database example
 
 ```sql
 SELECT ticket_id, COALESCE(satisfaction,-1) AS rating_or_unknown FROM support_tickets ORDER BY ticket_id LIMIT 5
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(rating) AS (VALUES(5),(NULL),(3)) SELECT COUNT(*),COUNT(rating),AVG(rating) FROM t
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[3,2,4]]`.
+
+There are three records but two known ratings. The average is (5 + 3) / 2 = 4.
+
+**Common pitfalls:** WHERE rating<>5 also excludes unknown ratings. If you want unknown records, say so with IS NULL. A missing rating is not evidence that a customer rated service zero.
 
 **Dialect note:** SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **B6-1: Unrated closed tickets.** Return ticket_id for closed tickets without satisfaction ratings.
 - **B6-2: Open high-priority tickets.** Return ticket_id and topic for open High-priority tickets.
@@ -316,19 +388,31 @@ Combine B3 grouping, B5 dates and B6 conditions. This leads directly to multi-me
 
 Sorting receipts into piles and counting each pile is GROUP BY. Counting only red receipts within every pile is conditional aggregation. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+Conditional aggregation is several counters inside the same group. CASE returns one for a qualifying row and zero otherwise; SUM then adds the ones. Keep denominators and numerators in the same eligible population.
+
+### Worked database example
 
 ```sql
 SELECT priority,COUNT(*) AS tickets,SUM(CASE WHEN closed_on IS NULL THEN 1 ELSE 0 END) AS open_tickets FROM support_tickets GROUP BY priority
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(status) AS (VALUES('Open'),('Closed'),('Open')) SELECT COUNT(*),SUM(CASE WHEN status='Open' THEN 1 ELSE 0 END),SUM(CASE WHEN status='Closed' THEN 1 ELSE 0 END) FROM t
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[3,2,1]]`.
+
+The two conditional counts add back to three, a useful reconciliation check.
+
+**Common pitfalls:** Counting a Boolean expression using COUNT(expression) can count false values as well as true values, because false is still non-null. Use SUM(CASE...) for a conditional count.
 
 **Dialect note:** SQLite uses LIMIT, strftime, julianday and ||. PostgreSQL and SQL Server have different date/text functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **B7-1: Supplier regional counts.** Return region_id and number of suppliers.
 - **B7-2: Campaign budgets by channel.** Return channel and total budget cents.
@@ -365,19 +449,31 @@ LEFT JOIN keeps the left record when no match exists, setting right columns to N
 
 NOT EXISTS checks for absence without the NULL complications of NOT IN. Self-joins use two aliases of the same table, for example employee and manager. Name aliases so each role is clear.
 
-### Worked example
+### Mechanics and reasoning
+
+The join key defines which rows match. LEFT JOIN produces one null-extended row for an unmatched left record; a customer with two orders appears twice. Decide whether the output is at customer or order grain before selecting measures.
+
+### Worked database example
 
 ```sql
 SELECT p.name,c.name AS category FROM products p JOIN categories c USING(category_id) LIMIT 3;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH c(id) AS (VALUES(1),(2)),o(id,cid) AS (VALUES(10,1),(11,1)) SELECT c.id,COUNT(o.id) FROM c LEFT JOIN o ON o.cid=c.id GROUP BY c.id ORDER BY c.id
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[1,2],[2,0]]`.
+
+Customer 1 has two matches. Customer 2 remains visible with zero matched order IDs.
+
+**Common pitfalls:** A right-side WHERE filter after LEFT JOIN removes NULL-extended rows. Put the qualifying predicate in ON when the left record must survive. COUNT(*) after a left join counts the unmatched row too.
 
 **Dialect note:** RIGHT and FULL OUTER JOIN require SQLite 3.39+; this course uses portable LEFT JOIN patterns.
+
+### Assessed practice
 
 - **I1-1: Product categories.** Return product_id, product name and category name for every product.
 - **I1-2: All customer regions.** Return customer_id and region name, including customers without a region.
@@ -412,19 +508,31 @@ The line price and cost describe the transaction at purchase, while the product 
 
 To retain a customer with no completed order, use a left join and put the status condition in ON. COALESCE the aggregate to zero. Average order value is SUM(order revenue) / number of orders; do not average raw lines.
 
-### Worked example
+### Mechanics and reasoning
+
+A metric has a grain, a measure and an eligible population. For average order value, sum lines within each order first. Then average those order totals. The order containing more lines must not get more influence just because it has more rows.
+
+### Worked database example
 
 ```sql
 SELECT SUM(net_cents) FROM order_values WHERE status='Completed';
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH l(oid,amount) AS (VALUES(1,20),(1,30),(2,100)),o AS (SELECT oid,SUM(amount) total FROM l GROUP BY oid) SELECT AVG(total) FROM o
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[75]]`.
+
+Order 1 totals 50 and order 2 totals 100. Their average is 75, not the line average of 50.
+
+**Common pitfalls:** A current catalogue price is not a historical selling price. Averaging line values gives a different result from averaging order values. Completed status must be applied consistently.
 
 **Dialect note:** Integer cents are exact here. In other engines, DECIMAL is also appropriate for monetary calculations.
+
+### Assessed practice
 
 - **I2-1: Completed revenue.** Return total net cents from completed orders.
 - **I2-2: Revenue per customer.** Return customer_id and completed revenue, including zero for customers with none.
@@ -459,19 +567,31 @@ A CTE is a named query scoped to a statement. It helps separate business logic i
 
 Run the CTE body independently to inspect its grain and row counts. Only then join or filter. Compare equivalent queries on a second dataset, especially where NULL or duplicate values affect set operations.
 
-### Worked example
+### Mechanics and reasoning
+
+A CTE is a named result available to one statement. Write the inner question first, inspect its rows, and then use its output as an input to the next question. A correlated subquery uses values from the current outer row.
+
+### Worked database example
 
 ```sql
 WITH totals AS (SELECT customer_id,SUM(net_cents) AS revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT COUNT(*) FROM totals;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH l(oid,amount) AS (VALUES(1,20),(1,30),(2,100)),totals AS (SELECT oid,SUM(amount) total FROM l GROUP BY oid) SELECT oid,total FROM totals WHERE total>(SELECT AVG(total) FROM totals)
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[2,100]]`.
+
+The CTE creates two totals, 50 and 100. The scalar subquery calculates 75, so only order 2 qualifies.
+
+**Common pitfalls:** A CTE does not automatically materialise or speed up a query. A scalar subquery should return one value. NOT IN can behave unexpectedly if its subquery contains NULL.
 
 **Dialect note:** SQL Server requires a preceding statement to be terminated before WITH; SQLite accepts a standalone WITH query.
+
+### Assessed practice
 
 - **I3-1: Above-average price.** Return product_id and list_price_cents above the catalogue average.
 - **I3-2: Repeat completed buyers.** Return customer_id and count for customers with at least three completed orders.
@@ -506,19 +626,31 @@ Build on I1 cardinality. Procurement introduces bridge tables and order headers/
 
 A supplier can sell many products, and a product can have many suppliers. The linking table is the address book that connects them. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+A many-to-many relationship requires a linking relation containing each valid pair. In procurement, supplier ID plus product ID identifies an offer. Group purchase lines to an order before counting orders or calculating order-level delivery rates.
+
+### Worked database example
 
 ```sql
 SELECT sp.product_id,s.name,sp.wholesale_cents FROM supplier_products sp JOIN suppliers s USING(supplier_id) WHERE sp.product_id=1
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH b(supplier,product) AS (VALUES(1,10),(2,10),(1,11)) SELECT product,COUNT(supplier) FROM b GROUP BY product ORDER BY product
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[10,2],[11,1]]`.
+
+Product 10 has two suppliers, but remains one product. Product 11 has one. The bridge's grain is supplier/product.
+
+**Common pitfalls:** Joining supplier offers only on product_id can duplicate a purchase line for each supplier. Join both supplier and product when checking whether a particular supplier offers that product.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **I4-1: Supplier catalogue.** Return supplier_id, product_id and product name for supplier 1.
 - **I4-2: Suppliers per product.** Return product_id and count of supplier links for all products.
@@ -555,19 +687,31 @@ The order/line distinction in I2 becomes session/event here. A7 and M5 use this 
 
 A session is a visit; events are the steps taken during that visit. Counting clicks does not tell you how many people visited. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+A session is one visit. A view, cart click and checkout are individual events inside it. Repeated views may be useful for click volume but should not inflate a session count.
+
+### Worked database example
 
 ```sql
 SELECT s.session_id,s.device,e.event_type FROM web_sessions s JOIN web_events e USING(session_id) WHERE s.session_id=1 ORDER BY e.event_no
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH e(sid,kind) AS (VALUES(1,'View'),(1,'View'),(1,'Cart'),(2,'View')) SELECT COUNT(*),COUNT(DISTINCT sid) FROM e WHERE kind='View'
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[3,2]]`.
+
+There are three view events but only two sessions containing a view.
+
+**Common pitfalls:** Counting events is not the same as counting sessions or customers. An anonymous session has no known customer; never group all anonymous sessions into one person.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **I5-1: Sessions by device.** Return device and number of sessions.
 - **I5-2: Event types.** Return event_type and event count.
@@ -604,19 +748,31 @@ I3 introduced CTEs; here set operations combine equivalent grains. M1 uses the s
 
 Imagine comparing two membership lists: UNION combines them, INTERSECT keeps shared members, and EXCEPT keeps only members of the first list. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+Each set branch must return columns representing the same kind of value. UNION gives the combined distinct set, UNION ALL retains repeated records, INTERSECT gives overlap, EXCEPT gives left-only records.
+
+### Worked database example
 
 ```sql
 SELECT customer_id FROM orders WHERE status='Completed' INTERSECT SELECT customer_id FROM support_tickets
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH a(id) AS (VALUES(1),(2),(2)),b(id) AS (VALUES(2),(3)) SELECT id FROM a INTERSECT SELECT id FROM b ORDER BY id
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[2]]`.
+
+ID 2 is the only shared member. The duplicate in set A is not returned twice.
+
+**Common pitfalls:** Using UNION when duplicates represent real events can erase legitimate activity. Combining IDs from different business entities without labels produces numbers that look comparable but are not.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **I6-1: Customers with orders and tickets.** Return customer_id present in both orders and support tickets.
 - **I6-2: Order customers without tickets.** Return customer_id present in orders but absent from support tickets.
@@ -653,19 +809,31 @@ Use keys from I1, NULL handling from B6 and grouped metrics from I2. Profiling i
 
 Before calculating a metric, inspect the ingredients. A missing field, duplicate key or impossible date can change the answer. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+A profile counts records, distinct keys and missing values before business analysis. Test explicit rules, such as a child row needing a valid parent. An exception register identifies which rules fail and how often.
+
+### Worked database example
 
 ```sql
 SELECT COUNT(*) AS rows,COUNT(DISTINCT customer_id) AS distinct_keys,COUNT(region_id) AS known_regions FROM customers
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(id,rating) AS (VALUES(1,5),(1,NULL),(2,3)) SELECT COUNT(*),COUNT(DISTINCT id),COUNT(*)-COUNT(rating) FROM t
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[3,2,1]]`.
+
+There are three rows, only two distinct keys and one missing rating. These checks describe different problems.
+
+**Common pitfalls:** Zero exceptions is a meaningful result. A declared foreign key is not necessarily enforced on every SQLite connection. Verify data and constraint settings rather than inferring quality from the schema name.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **I7-1: Customer key profile.** Return customer row count and distinct customer_id count.
 - **I7-2: Ticket date exceptions.** Return count of tickets closed before they opened.
@@ -702,19 +870,31 @@ ROW_NUMBER gives each row a distinct position, RANK leaves gaps after ties, and 
 
 PARTITION BY restarts a window. ORDER BY within OVER controls its calculation, not final presentation. Specify ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW for a running row-based total, avoiding default peer-group behaviour.
 
-### Worked example
+### Mechanics and reasoning
+
+An aggregate returns one row per group; a window can use the same group without removing its individual rows. PARTITION BY starts a new group; ORDER BY determines the sequence inside it. Apply rank after aggregating to the business grain.
+
+### Worked database example
 
 ```sql
 SELECT order_id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) FROM orders LIMIT 5;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH t(id,region,amount) AS (VALUES(1,'A',10),(2,'A',20),(3,'B',5)) SELECT id,SUM(amount) OVER(PARTITION BY region) FROM t ORDER BY id
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[1,30],[2,30],[3,5]]`.
+
+Both A rows remain, with the group total 30 attached. The B row has 5. GROUP BY alone would return only two rows.
+
+**Common pitfalls:** Adding a unique ID to RANK removes ties; use the ID only when deterministic ROW_NUMBER is intended. A window's ORDER BY does not guarantee final result ordering.
 
 **Dialect note:** Window functions require SQLite 3.25+. QUALIFY is not supported; filter in an outer SELECT.
+
+### Assessed practice
 
 - **A1-1: First completed order.** Return customer_id, order_id and ordered_on for each customer's first completed order; break same-day ties by order_id.
 - **A1-2: Price ranking.** Return product_id, category_id and RANK within category by descending list price.
@@ -749,19 +929,31 @@ ISO date strings sort chronologically. strftime groups by month; julianday suppo
 
 A cohort is defined by its first qualifying event. Restrict completed purchases when identifying first purchase. A cohort near the end of the dataset has less follow-up time; avoid comparing incomplete periods as if exposure were equal.
 
-### Worked example
+### Mechanics and reasoning
+
+A row-based moving window counts rows, not elapsed days. If a quiet day is absent from the input, a three-row window might span more than three calendar days. Generate or select a calendar first, fill genuine no-activity days with zero, then calculate the moving sum.
+
+### Worked database example
 
 ```sql
 SELECT day FROM calendar WHERE day BETWEEN '2025-01-01' AND '2025-01-07';
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH c(day) AS (VALUES(1),(2),(3),(4)),s(day,n) AS (VALUES(1,2),(3,4)),d AS (SELECT c.day,COALESCE(s.n,0) n FROM c LEFT JOIN s USING(day)) SELECT day,n,SUM(n) OVER(ORDER BY day ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM d ORDER BY day
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[1,2,2],[2,0,2],[3,4,4],[4,0,4]]`.
+
+Day 2 is present as zero. On day 3 the two-day sum is 0 + 4, not 2 + 4 from the last two observed sales rows.
+
+**Common pitfalls:** A date spine does not mean every missing value should be zero. Distinguish known no-activity from missing source data. Compute the rolling window over the intended period before filtering if earlier days are needed.
 
 **Dialect note:** SQLite date modifiers differ from SQL Server DATEADD/DATEDIFF and PostgreSQL interval expressions.
+
+### Assessed practice
 
 - **A2-1: Daily revenue with zero days.** Return every January 2025 calendar day and completed revenue, including zeros.
 - **A2-2: Monthly change.** Return month, completed revenue and difference from preceding month's revenue; first difference NULL.
@@ -796,19 +988,31 @@ Return rate is returned units divided by completed units, not count of return re
 
 Compare expected revenue and settlement without assuming equality. Failed payments are not settled payments; deliberately underpaid orders are present. Report the difference and investigate, rather than interpreting it as fraud or profit.
 
-### Worked example
+### Mechanics and reasoning
+
+When one order has multiple lines and payments, a join pairs every line with every payment. This multiplies both sums. Aggregate lines and payments independently to order grain, then join one row to one row. Keep failed attempts out of settlement.
+
+### Worked database example
 
 ```sql
 SELECT order_id,SUM(amount_cents) FROM payments WHERE status='Settled' GROUP BY order_id LIMIT 5;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH l(oid,v) AS (VALUES(1,20),(1,30)),p(oid,v) AS (VALUES(1,25),(1,25)),a AS (SELECT oid,SUM(v) revenue FROM l GROUP BY oid),b AS (SELECT oid,SUM(v) paid FROM p GROUP BY oid) SELECT a.oid,revenue,paid,revenue-paid FROM a JOIN b USING(oid)
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[1,50,50,0]]`.
+
+There are two lines and two payments. Their true totals are both 50; a raw join would produce four rows and inflated sums.
+
+**Common pitfalls:** SUM(DISTINCT amount) is not a valid fan-out repair: two genuinely different lines can have the same amount. Always repair the grain, not the arithmetic symptom.
 
 **Dialect note:** GROUPING SETS, ROLLUP and CUBE are not native SQLite features. Use separate grouped queries with UNION ALL, or see the companion DuckDB OLAP repository.
+
+### Assessed practice
 
 - **A3-1: Settlement by order.** Return order_id, completed net revenue and settled payment cents for completed orders, including zero settlements.
 - **A3-2: Settlement discrepancies.** Return completed order_id and revenue minus settled payments where the difference is nonzero.
@@ -843,19 +1047,31 @@ A1 introduced windows. Here explicitly choose frames, rank methods and partition
 
 Imagine looking at a row through a moving window. The row stays on the page, but its calculation can see neighbouring rows or the whole group. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+ROW_NUMBER assigns one position per row; RANK assigns tied rows the same position and leaves gaps; DENSE_RANK shares ranks without gaps. A ROWS frame is a range of row positions, while a RANGE frame can include peer rows. LAST_VALUE uses the current frame, not automatically the entire partition.
+
+### Worked database example
 
 ```sql
 SELECT product_id,category_id,list_price_cents,DENSE_RANK() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC) FROM products
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(id,v) AS (VALUES(1,100),(2,100),(3,50)) SELECT id,RANK() OVER(ORDER BY v DESC),DENSE_RANK() OVER(ORDER BY v DESC),ROW_NUMBER() OVER(ORDER BY v DESC,id) FROM t ORDER BY id
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[1,1,1,1],[2,1,1,2],[3,3,2,3]]`.
+
+The tied 100s both rank first. The next RANK is 3; DENSE_RANK is 2. ROW_NUMBER uses the ID to choose a distinct position.
+
+**Common pitfalls:** Use an explicit frame for first/last and running calculations. A unique tie-break is appropriate for choosing one row but changes tie-sensitive RANK semantics.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **A4-1: Dense price ranks.** Return product_id,category_id and dense rank by price descending within category.
 - **A4-2: Category price difference.** Return product_id and list price minus category average, rounded to two decimals.
@@ -892,19 +1108,31 @@ B7 covers signed totals and A2 calendar windows. Inventory is a snapshot, not th
 
 A stock movement is money in or out of a wallet, except the units are products. A running balance adds signed movements in order. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+Inventory stock is a snapshot of quantity at one time. A movement is a signed change. Summing movements gives net movement over a period, not closing stock without a known opening balance. First group movements by date and store/product, then use a cumulative sum.
+
+### Worked database example
 
 ```sql
 SELECT moved_on,SUM(delta) FROM stock_movements WHERE store_id=1 AND product_id=1 GROUP BY moved_on ORDER BY moved_on
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(day,delta) AS (VALUES(1,10),(2,-3),(2,-2),(3,4)),d AS (SELECT day,SUM(delta) net FROM t GROUP BY day) SELECT day,net,SUM(net) OVER(ORDER BY day ROWS UNBOUNDED PRECEDING) FROM d ORDER BY day
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[1,10,10],[2,-5,5],[3,4,9]]`.
+
+Net movements are +10, -5 and +4, so cumulative net change is +9. Actual ending stock would require an opening quantity.
+
+**Common pitfalls:** Do not add stock snapshots from different days as though they were flows. Keep sale units positive for demand reports but signed in the movement ledger. A generated snapshot need not reconcile to an independent movement series.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **A5-1: Movement by store and month.** Return store_id,month YYYY-MM and net signed movements.
 - **A5-2: Stock movement components.** Return store_id, received units, sold units as positive values, and signed adjustments.
@@ -941,19 +1169,31 @@ B5 dates and I1 left joins support service analysis. A3 denominator discipline a
 
 A clock starts when a ticket opens and stops when it closes. Open tickets have no end yet; averaging them as zero would make service look better than it is. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+A service metric needs both a start and an end event. Open tickets have no end yet and should be counted separately. An SLA rate among closed tickets is a different measure from the percentage of all tickets currently resolved within the target.
+
+### Worked database example
 
 ```sql
 SELECT topic,COUNT(*) AS tickets,COUNT(closed_on) AS closed FROM support_tickets GROUP BY topic
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH t(id,days) AS (VALUES(1,2),(2,5),(3,NULL)) SELECT COUNT(*),COUNT(days),AVG(days),SUM(CASE WHEN days<=3 THEN 1 ELSE 0 END) FROM t
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[3,2,3.5,1]]`.
+
+Three tickets exist; two are closed with mean duration 3.5 days. One of the two closed tickets meets a three-day target.
+
+**Common pitfalls:** Do not substitute zero for an unknown duration. A delivered event missing from the dataset cannot be interpreted as a delivery delay of zero. Report the population used by each rate.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **A6-1: Closure rate.** Return topic,total tickets,closed tickets and closed percentage rounded to two decimals.
 - **A6-2: Three-day SLA.** Return priority,closed tickets and closed within three days, inclusive.
@@ -990,19 +1230,31 @@ I5 event grain and A3 independent aggregation become session flags. A7 prepares 
 
 A funnel counts visits that reach each stage, not every repeated click. Each stage should have the same population definition. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+A funnel is a sequence of eligible stages measured at a common grain. For each session, MAX(CASE...) turns repeated events into a single yes/no flag. Aggregate those flags for stage counts, then compute conversion with an explicit denominator.
+
+### Worked database example
 
 ```sql
 WITH f AS (SELECT session_id,MAX(event_type='Purchase') bought FROM web_events GROUP BY session_id) SELECT SUM(bought),COUNT(*) FROM f
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH e(sid,kind) AS (VALUES(1,'Cart'),(1,'Cart'),(1,'Purchase'),(2,'Cart'),(3,'View')),f AS (SELECT sid,MAX(kind='Cart') cart,MAX(kind='Purchase') buy FROM e GROUP BY sid) SELECT COUNT(*),SUM(cart),SUM(buy) FROM f
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[3,2,1]]`.
+
+Three sessions, two cart sessions and one purchase session. Repeated cart events in session 1 count only once.
+
+**Common pitfalls:** A stage count should not be inflated by repeated clicks. Event flags prove presence, not order; when sequential order matters, compare event positions. Synthetic web purchases are not joined retail transactions.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **A7-1: Session conversion.** Return number of sessions and sessions with a Purchase event.
 - **A7-2: Device funnel.** Return device,sessions,cart sessions and purchase sessions.
@@ -1039,19 +1291,31 @@ Median uses the middle ordered row or the two middle rows. With ties, use a stab
 
 LAG within customer gives the preceding purchase; differences between dates give gaps. A 90-day reactivation rule is an illustrative definition. It excludes first purchases and does not identify intent or causal drivers.
 
-### Worked example
+### Mechanics and reasoning
+
+First-purchase cohorts group people by the time they first became eligible. Measure later activity using distinct people, not orders. The cohort size remains the denominator; exclude cohorts without sufficient follow-up for a fixed retention horizon.
+
+### Worked database example
 
 ```sql
 WITH firsts AS (SELECT customer_id,MIN(ordered_on) first_day FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT * FROM firsts LIMIT 5;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH o(cid,m) AS (VALUES(1,'2025-01'),(1,'2025-02'),(1,'2025-02'),(2,'2025-01'),(3,'2025-02')),f AS (SELECT cid,MIN(m) first_m FROM o GROUP BY cid) SELECT first_m,COUNT(DISTINCT cid),COUNT(DISTINCT CASE WHEN first_m='2025-01' AND m='2025-02' THEN cid END) FROM o JOIN f USING(cid) WHERE first_m='2025-01' GROUP BY first_m
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[["2025-01",2,1]]`.
+
+The January cohort contains two customers; one returns in February despite making two purchases. Next-month retention is 1 / 2 = 50%.
+
+**Common pitfalls:** Do not compare the final cohort's next-month retention if the next month is outside the observed period. Repeated purchases in one month must count the customer once. A median is not necessarily an observed value for an even population.
 
 **Dialect note:** SQLite has no built-in PERCENTILE_CONT in standard builds; the median exercise uses portable window positions.
+
+### Assessed practice
 
 - **M1-1: Cohort activity matrix.** Return first completed purchase month, activity month and distinct active customers for every observed cohort/month pair.
 - **M1-2: Next-month retention.** For cohorts before December 2025 return cohort month, cohort size and number of customers with a completed order in the immediately following calendar month.
@@ -1086,19 +1350,31 @@ Returned value uses original discounted unit price. Assigning returns to origina
 
 A store share uses store revenue as denominator; concentration uses total completed revenue. Gross margin after returns reverses the returned revenue and cost under the exercise's simplified inventory assumptions. It is not an accounting standard.
 
-### Worked example
+### Mechanics and reasoning
+
+Financial facts differ in both timing and meaning. A line records a sale, a payment records settlement, and a return records reversed units. Calculate independently, choose sale-date or return-date attribution, and join only once at the common grain.
+
+### Worked database example
 
 ```sql
 SELECT SUM(net_cents),SUM(cost_total_cents) FROM line_values;
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH l(qty,price,cost,returned) AS (VALUES(3,100,60,1),(2,200,100,0)) SELECT SUM(qty*price),SUM(returned*price),SUM((qty-returned)*(price-cost)) FROM l
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[700,100,280]]`.
+
+Gross revenue is 700, returned value is 100, and remaining simplified gross margin is 2×40 + 2×100 = 280.
+
+**Common pitfalls:** Never subtract the entire line value when only one of several units is returned. Do not join raw payments to raw return lines. A simplified margin reversal assumes returned unit cost is reversed; real accounting may require different treatment.
 
 **Dialect note:** SQL Server and PostgreSQL support DECIMAL types; this SQLite dataset uses whole cents with exact discount arithmetic.
+
+### Assessed practice
 
 - **M2-1: Net revenue after returns.** Return completed revenue, returned value at original discounted price and revenue after returns, in cents.
 - **M2-2: Store settlement reconciliation.** Return store_id, completed revenue, settled payments on completed orders and revenue minus payments.
@@ -1137,19 +1413,31 @@ Deduplicate dates, number rows within each group and subtract the row number fro
 
 A correct result is only the beginning. Explain query grain, cardinality, tie rules, NULL treatment and assumptions. Use EXPLAIN QUERY PLAN to inspect access paths, then measure on representative data. Indexes have storage and write costs; one small benchmark cannot prove universal performance.
 
-### Worked example
+### Mechanics and reasoning
+
+A complex pattern is usually a composition of simple operations. For gaps and islands, order distinct dates and subtract their row number from the date ordinal. Consecutive dates have the same offset; a gap starts a new island.
+
+### Worked database example
 
 ```sql
 SELECT COUNT(*) FROM orders WHERE status='Completed';
 ```
 
-**Start with the grain:** Identify the table and one output row before writing the query. Inspect the example's FROM and any JOIN clauses.
+### Trace a tiny example
 
-**Build the example in stages:** Run the example unchanged, then remove the final filter, aggregation or ranking where applicable. Compare the row counts and explain what changed.
+```sql
+WITH d(day) AS (VALUES(1),(2),(4),(5),(6)),g AS (SELECT day,day-ROW_NUMBER() OVER(ORDER BY day) grp FROM d),runs AS (SELECT grp,COUNT(*) n FROM g GROUP BY grp) SELECT MAX(n) FROM runs
+```
 
-**Check the result:** Explain which rows should be included, how missing values behave, and whether order matters. Use the hints only after an independent attempt.
+Expected rows: `[[3]]`.
+
+Days 1–2 form a two-day island, days 4–6 a three-day island. The longest streak is three.
+
+**Common pitfalls:** Deduplicate event dates before finding consecutive-day streaks. Without a partition, one store's activity can affect another store's run. Recursive CTEs need a termination condition and real hierarchies may contain cycles.
 
 **Dialect note:** SQLite query plans and concurrency differ from PostgreSQL and SQL Server. Practice the principles here, then transfer them using the target engine's documentation.
+
+### Assessed practice
 
 - **M3-1: Year-over-year category revenue.** Return category_id, completed revenue in 2024 and 2025, and percentage change rounded to two decimals (NULL if 2024 revenue is zero). Include all categories.
 - **M3-2: Product pairs.** Return the ten most frequent unordered product pairs in completed orders: smaller product_id, larger product_id and distinct order count. Sort count descending then IDs ascending.
@@ -1184,19 +1472,31 @@ Connect I4 procurement, A5 inventory and A6 delivery timing. Separate each grain
 
 Before buying more stock, ask three separate questions: what is on the shelf, what is already on order, and how quickly do suppliers deliver? Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+Replenishment exposure combines stock snapshot and open supply at store/product grain. Procurement reliability is an order-header rate; historical cost is a quantity-weighted line metric. Compute each separately, then combine only compatible measures.
+
+### Worked database example
 
 ```sql
 WITH p AS (SELECT po_id,SUM(quantity) units FROM purchase_lines GROUP BY po_id) SELECT COUNT(*),SUM(units) FROM p
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH l(qty,cost) AS (VALUES(1,100),(9,200)) SELECT SUM(qty),SUM(qty*cost),1.0*SUM(qty*cost)/SUM(qty) FROM l
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[10,1900,190]]`.
+
+Ten units cost 1,900 cents, so weighted unit cost is 190, not the unweighted mean of 150.
+
+**Common pitfalls:** A simple mean of unit costs gives a one-unit purchase equal weight to a hundred-unit purchase. Joining open PO headers directly to stock on product only can mix stores and multiply quantities.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **M4-1: Supplier on-time delivery.** Return supplier_id,received order count,on-time received count and on-time percentage rounded to two decimals.
 - **M4-2: Weighted procurement cost.** Return product_id,received units and quantity-weighted received unit cost rounded to two decimals.
@@ -1233,19 +1533,31 @@ Connect I5 session/event grain, A7 session flags and M1 first-event cohorts. A f
 
 Following a visit through a shop is different from proving why a person bought something. Keep observed events and causal claims separate. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+Event presence and event ordering are different. First derive positions of the earliest cart and purchase events. A sequential cart-to-purchase funnel requires the purchase position to follow cart. Campaign association also requires an explicit observation window.
+
+### Worked database example
 
 ```sql
 WITH f AS (SELECT session_id,MIN(CASE WHEN event_type='Add to cart' THEN event_no END) cart FROM web_events GROUP BY session_id) SELECT COUNT(cart) FROM f
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH e(sid,pos,kind) AS (VALUES(1,1,'Cart'),(1,2,'Purchase'),(2,1,'Purchase'),(2,2,'Cart')),f AS (SELECT sid,MIN(CASE WHEN kind='Cart' THEN pos END) cart,MIN(CASE WHEN kind='Purchase' THEN pos END) buy FROM e GROUP BY sid) SELECT COUNT(*),SUM(buy>cart) FROM f
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[2,1]]`.
+
+Both sessions contain both events, but only session 1 reached cart before purchase.
+
+**Common pitfalls:** Multiple sessions from one identified customer are not independent people. An event after contact does not prove the campaign caused it. Do not count anonymous sessions as one customer cohort.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **M5-1: Ordered cart-to-purchase.** Return count of sessions whose first Purchase event occurs after their first Add to cart event.
 - **M5-2: Monthly device conversion.** Return month,device,sessions,purchasing sessions and purchase percentage rounded to two decimals.
@@ -1282,19 +1594,31 @@ B5 date boundaries, A4 LEAD and M2 historical facts all meet here. A temporal re
 
 A time machine for prices asks what price was recorded on the date of a sale, not what is listed today. An as-of join finds the latest valid record before that date. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+An as-of join matches the most recent reference record whose effective date is not later than the event date. Define intervals as [effective_on, next_effective_on). The final interval is open-ended. A reference value is not the same as the actual transaction value.
+
+### Worked database example
 
 ```sql
 SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) next_on FROM price_history WHERE product_id=1
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH h(effective,price) AS (VALUES('2025-01-01',100),('2025-02-01',120)),s(day) AS (VALUES('2025-01-31'),('2025-02-01')) SELECT day,(SELECT price FROM h WHERE effective<=day ORDER BY effective DESC LIMIT 1) FROM s ORDER BY day
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[["2025-01-31",100],["2025-02-01",120]]`.
+
+January 31 uses the January reference. February 1 is exactly the new interval start, so it uses 120.
+
+**Common pitfalls:** Joining on product alone matches every historical price and multiplies sales. Choosing MAX(price) does not choose the latest price. Test exact effective-date boundaries and missing earlier records.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **M6-1: Price validity intervals.** Return product_id,effective_on,next effective_on (NULL for latest) and price_cents.
 - **M6-2: As-of price on sample lines.** For order lines 1–100 return line_id and latest recorded reference price effective at or before the order date.
@@ -1331,19 +1655,31 @@ Use I7 profiling, A3 reconciliation, M2 money measures and M6 time boundaries. I
 
 Think of an audit as checking that separate ledgers tell a consistent story. Do not force them to agree; identify which rules pass and which need investigation. Check the unit of analysis and use the exact definitions in each exercise.
 
-### Worked example
+### Mechanics and reasoning
+
+An audit tests explicit invariants. Compute the same total from two independent grains, then compare. Report both totals and their difference. A mismatch can reveal join fan-out, partial settlement, different scope or a real data defect; investigate before assigning a cause.
+
+### Worked database example
 
 ```sql
 SELECT COUNT(*) FROM orders o WHERE NOT EXISTS(SELECT 1 FROM order_lines l WHERE l.order_id=o.order_id)
 ```
 
-**Inspect:** Read the example's FROM clause and identify the record grain. Run it to inspect the output.
+### Trace a tiny example
 
-**Change one operation:** Alter one filter, grouping, join or window at a time and predict the result before running it.
+```sql
+WITH a(id,v) AS (VALUES(1,100),(2,50)),b(id,v) AS (VALUES(1,100),(2,40)),t AS (SELECT a.id,a.v-b.v diff FROM a JOIN b USING(id)) SELECT COUNT(*),SUM(diff<>0),SUM(diff) FROM t
+```
 
-**Validate:** Compare the result to the underlying counts or records and test a different input seed.
+Expected rows: `[[2,1,10]]`.
+
+Two records are compared. One differs and the net difference is 10. The query reports the discrepancy without inventing its cause.
+
+**Common pitfalls:** Do not silently force inconsistent records to agree. A count of exceptions needs a denominator and rule definition. A passing test on two generated datasets is evidence, not proof that every future dataset is correct.
 
 **Dialect note:** The SQLite lesson uses SQLite date functions and Boolean arithmetic. PostgreSQL and SQL Server require explicit CASE for portable conditional counts and their own date functions. See the engine comparison workbook.
+
+### Assessed practice
 
 - **M7-1: Order grain reconciliation.** Return completed revenue independently summed from line_values and from order_values, and line total minus order total.
 - **M7-2: Settlement exception summary.** Return completed order count, underpaid count, overpaid count and net payment difference (revenue minus settlement).
