@@ -54,7 +54,31 @@
         "hint": "DISTINCT removes duplicates.",
         "ordered": true
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "What a table represents",
+        "body": "Start by identifying the key and what one row means. products has one row per product, not one row per sale. SELECT * is useful for inspection, but named columns make the result easier to understand and protect it from unexpected schema changes."
+      },
+      {
+        "heading": "Filter, project, sort",
+        "body": "WHERE decides which rows survive. SELECT decides which columns appear. ORDER BY controls presentation; without it the database may return rows in any order. LIMIT without a deterministic sort is not a reliable top-N calculation."
+      },
+      {
+        "heading": "Missing values",
+        "body": "NULL is an unknown value. Both NULL = NULL and NULL <> NULL evaluate to unknown; use IS NULL and IS NOT NULL. A zero stock level is a known quantity and has different meaning from missing stock."
+      }
+    ],
+    "dialect": "SQL Server uses TOP or OFFSET/FETCH instead of SQLite LIMIT.",
+    "outcomes": [
+      "List products",
+      "Active catalogue",
+      "Price range",
+      "Missing region",
+      "Top ten prices",
+      "Unique channels"
+    ],
+    "prerequisite": "No prior SQL experience"
   },
   {
     "id": "B2",
@@ -111,7 +135,31 @@
         "hint": "COALESCE returns the first non-null value.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Logical expressions",
+        "body": "AND binds more tightly than OR. Put parentheses around a group of alternatives. BETWEEN is inclusive on both sides, while a half-open date range (>= start and < next period) works reliably for dates and timestamps."
+      },
+      {
+        "heading": "Calculated columns",
+        "body": "Arithmetic acts on each selected row. Multiplication precedes addition; use parentheses where the calculation is not obvious. Integer division in SQLite truncates, so use 100.0 instead of 100 for fractional ratios."
+      },
+      {
+        "heading": "Conditional expressions",
+        "body": "CASE evaluates conditions in order and returns the first matching branch. COALESCE supplies a fallback but does not change the underlying stored data. Avoid replacing missing values with zero unless the business definition warrants it."
+      }
+    ],
+    "dialect": "SQL Server has different date functions and does not accept SQLite's date() modifiers.",
+    "outcomes": [
+      "Customer segments",
+      "January orders",
+      "Discounted lines",
+      "Gross line amount",
+      "Inventory flags",
+      "Missing shipment labels"
+    ],
+    "prerequisite": "Earlier beginner lessons"
   },
   {
     "id": "B3",
@@ -168,7 +216,31 @@
         "hint": "COUNT(region_id) ignores missing values.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "The grain of an aggregation",
+        "body": "One output row per group is a new grain. A category total has one row per category, not per product. Include every nonaggregated selected column in the grouping; SQLite sometimes accepts ambiguous bare columns that stricter engines reject."
+      },
+      {
+        "heading": "Counting correctly",
+        "body": "COUNT(*) counts result rows; COUNT(region_id) ignores NULL; COUNT(DISTINCT customer_id) counts distinct non-null IDs. SUM on an empty set returns NULL. Decide whether zero is the correct representation for a missing group."
+      },
+      {
+        "heading": "WHERE versus HAVING",
+        "body": "WHERE filters input records before grouping. HAVING filters the result of GROUP BY. To find stores with at least 300 completed orders, restrict completed orders first and filter COUNT(*) afterward."
+      }
+    ],
+    "dialect": "Do not rely on SQLite's permissive treatment of nonaggregated columns; PostgreSQL and SQL Server are stricter.",
+    "outcomes": [
+      "Customer count",
+      "Product stock total",
+      "Customers by segment",
+      "Average catalogue price",
+      "Busy stores",
+      "Null-aware count"
+    ],
+    "prerequisite": "Earlier beginner lessons"
   },
   {
     "id": "I1",
@@ -225,7 +297,31 @@
         "hint": "Join employees to a second alias of itself.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Keys and cardinality",
+        "body": "A foreign key points to another table's key. orders has many rows for one customer. order_lines has many rows for one order. Joining a customer to orders changes the grain to orders, potentially dropping customers or multiplying their attributes."
+      },
+      {
+        "heading": "Preserving unmatched records",
+        "body": "LEFT JOIN keeps the left record when no match exists, setting right columns to NULL. A filter on the right table in WHERE can accidentally turn a left join into an inner join. Move such a restriction into ON when retaining unmatched rows matters."
+      },
+      {
+        "heading": "Anti-joins and self-joins",
+        "body": "NOT EXISTS checks for absence without the NULL complications of NOT IN. Self-joins use two aliases of the same table, for example employee and manager. Name aliases so each role is clear."
+      }
+    ],
+    "dialect": "RIGHT and FULL OUTER JOIN require SQLite 3.39+; this course uses portable LEFT JOIN patterns.",
+    "outcomes": [
+      "Product categories",
+      "All customer regions",
+      "Orders and employees",
+      "Unpurchased products",
+      "Customers without orders",
+      "Manager relationships"
+    ],
+    "prerequisite": "Beginner lessons and safe data-change labs"
   },
   {
     "id": "I2",
@@ -282,7 +378,31 @@
         "hint": "Returns have their own quantity.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Define a metric before writing SQL",
+        "body": "Use completed orders unless told otherwise. net_cents is discounted line revenue before returns. Units, line count, order count and distinct customers are different denominators. A line with three units still belongs to one order."
+      },
+      {
+        "heading": "Historical values",
+        "body": "The line price and cost describe the transaction at purchase, while the product price is a current catalogue value. Calculate historical revenue and margin from line values, not the current catalogue."
+      },
+      {
+        "heading": "Zero groups and averages",
+        "body": "To retain a customer with no completed order, use a left join and put the status condition in ON. COALESCE the aggregate to zero. Average order value is SUM(order revenue) / number of orders; do not average raw lines."
+      }
+    ],
+    "dialect": "Integer cents are exact here. In other engines, DECIMAL is also appropriate for monetary calculations.",
+    "outcomes": [
+      "Completed revenue",
+      "Revenue per customer",
+      "Average order value",
+      "Category gross margin",
+      "Monthly completed orders",
+      "Return units"
+    ],
+    "prerequisite": "Beginner lessons and safe data-change labs"
   },
   {
     "id": "I3",
@@ -339,7 +459,31 @@
         "hint": "Aggregate store totals before grouping regions.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Subquery shapes",
+        "body": "A scalar subquery returns a single value, such as an average. A multirow subquery can be used with EXISTS or IN. Correlated subqueries refer to outer rows; a join or aggregation can often express the same logic."
+      },
+      {
+        "heading": "CTEs and set operators",
+        "body": "A CTE is a named query scoped to a statement. It helps separate business logic into readable steps; it is not necessarily materialised. UNION removes duplicates, UNION ALL preserves them, INTERSECT returns shared rows, EXCEPT left-only rows."
+      },
+      {
+        "heading": "Check intermediate results",
+        "body": "Run the CTE body independently to inspect its grain and row counts. Only then join or filter. Compare equivalent queries on a second dataset, especially where NULL or duplicate values affect set operations."
+      }
+    ],
+    "dialect": "SQL Server requires a preceding statement to be terminated before WITH; SQLite accepts a standalone WITH query.",
+    "outcomes": [
+      "Above-average price",
+      "Repeat completed buyers",
+      "Customers with completed orders in both years",
+      "2024 but not 2025 buyers",
+      "High value orders",
+      "Regional sales"
+    ],
+    "prerequisite": "Beginner lessons and safe data-change labs"
   },
   {
     "id": "A1",
@@ -396,7 +540,31 @@
         "hint": "NTILE divides ordered rows, not total revenue.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Aggregate versus window",
+        "body": "GROUP BY collapses rows, while window functions attach calculations to existing rows. First aggregate to the business grain (monthly totals or product revenue), then use a window on that relation."
+      },
+      {
+        "heading": "Ranks, ties and deterministic selection",
+        "body": "ROW_NUMBER gives each row a distinct position, RANK leaves gaps after ties, and DENSE_RANK does not. For top three products per category use ROW_NUMBER with a stable tie-break. Do not add a tie-break to RANK if ties should share ranks."
+      },
+      {
+        "heading": "Frames and ordering",
+        "body": "PARTITION BY restarts a window. ORDER BY within OVER controls its calculation, not final presentation. Specify ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW for a running row-based total, avoiding default peer-group behaviour."
+      }
+    ],
+    "dialect": "Window functions require SQLite 3.25+. QUALIFY is not supported; filter in an outer SELECT.",
+    "outcomes": [
+      "First completed order",
+      "Price ranking",
+      "Three leading products per category",
+      "Previous completed purchase",
+      "Running monthly revenue",
+      "Revenue quartiles"
+    ],
+    "prerequisite": "Intermediate joins and aggregation"
   },
   {
     "id": "A2",
@@ -453,7 +621,31 @@
         "hint": "Use fixed dataset dates, not the current date.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Calendar spine",
+        "body": "Observed order dates omit days without activity. Build a complete set of dates from calendar and left join the daily totals. A seven-row window means seven calendar days only when every calendar day is represented."
+      },
+      {
+        "heading": "Period arithmetic",
+        "body": "ISO date strings sort chronologically. strftime groups by month; julianday supports elapsed days. A monthly change is current revenue minus previous period revenue. The first period has no predecessor, so leave its change NULL."
+      },
+      {
+        "heading": "Observation windows",
+        "body": "A cohort is defined by its first qualifying event. Restrict completed purchases when identifying first purchase. A cohort near the end of the dataset has less follow-up time; avoid comparing incomplete periods as if exposure were equal."
+      }
+    ],
+    "dialect": "SQLite date modifiers differ from SQL Server DATEADD/DATEDIFF and PostgreSQL interval expressions.",
+    "outcomes": [
+      "Daily revenue with zero days",
+      "Monthly change",
+      "Seven-day moving order count",
+      "Shipping delays",
+      "First purchase cohorts",
+      "Customers active in final 90 days"
+    ],
+    "prerequisite": "Intermediate joins and aggregation"
   },
   {
     "id": "A3",
@@ -510,7 +702,31 @@
         "hint": "Anchor the recursive CTE at the root.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Fan-out traps",
+        "body": "An order with three lines and two settled payments yields six rows when the tables are joined directly. Adding line revenue on that join doubles it; adding payments triples them. Aggregate each side to order grain first."
+      },
+      {
+        "heading": "Denominator and numerator",
+        "body": "Return rate is returned units divided by completed units, not count of return records divided by orders. Retain sold products with no returns. Use 100.0 for percentages and guard zero denominators."
+      },
+      {
+        "heading": "Reconciliation",
+        "body": "Compare expected revenue and settlement without assuming equality. Failed payments are not settled payments; deliberately underpaid orders are present. Report the difference and investigate, rather than interpreting it as fraud or profit."
+      }
+    ],
+    "dialect": "GROUPING SETS, ROLLUP and CUBE are not native SQLite features. Use separate grouped queries with UNION ALL, or see the companion DuckDB OLAP repository.",
+    "outcomes": [
+      "Settlement by order",
+      "Settlement discrepancies",
+      "Return rate by product",
+      "Inventory shortfalls",
+      "Customer region and store region",
+      "Employee hierarchy"
+    ],
+    "prerequisite": "Intermediate joins and aggregation"
   },
   {
     "id": "M1",
@@ -567,7 +783,31 @@
         "hint": "Filter calculated gaps before counting.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Cohort eligibility",
+        "body": "Find the first completed purchase per customer. A monthly cohort activity matrix counts unique customers per cohort and activity month. Use a cohort size as denominator and exclude the final month when measuring next-month retention."
+      },
+      {
+        "heading": "Distribution rather than average alone",
+        "body": "Median uses the middle ordered row or the two middle rows. With ties, use a stable order. Percentiles and quartiles describe distribution, not necessarily business segments with equal revenue."
+      },
+      {
+        "heading": "Behaviour over time",
+        "body": "LAG within customer gives the preceding purchase; differences between dates give gaps. A 90-day reactivation rule is an illustrative definition. It excludes first purchases and does not identify intent or causal drivers."
+      }
+    ],
+    "dialect": "SQLite has no built-in PERCENTILE_CONT in standard builds; the median exercise uses portable window positions.",
+    "outcomes": [
+      "Cohort activity matrix",
+      "Next-month retention",
+      "Repeat rate by segment",
+      "Median completed order value",
+      "Purchase gaps",
+      "Reactivation"
+    ],
+    "prerequisite": "Advanced windows, CTEs and reconciliation"
   },
   {
     "id": "M2",
@@ -624,7 +864,31 @@
         "hint": "Each line has at most one return record; reverse returned units' net price and cost.",
         "ordered": false
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Separate financial facts",
+        "body": "An order may have several lines, several payments and some returned units. Line revenue is before returns and excludes tax and shipping. Payments measure settlement, not recognised revenue. Always write down which dates and status filters apply."
+      },
+      {
+        "heading": "Return attribution",
+        "body": "Returned value uses original discounted unit price. Assigning returns to original sale month differs from a return-date cash or accounting report. The exercises explicitly use sale-month attribution."
+      },
+      {
+        "heading": "Shares, cumulative sums and margin",
+        "body": "A store share uses store revenue as denominator; concentration uses total completed revenue. Gross margin after returns reverses the returned revenue and cost under the exercise's simplified inventory assumptions. It is not an accounting standard."
+      }
+    ],
+    "dialect": "SQL Server and PostgreSQL support DECIMAL types; this SQLite dataset uses whole cents with exact discount arithmetic.",
+    "outcomes": [
+      "Net revenue after returns",
+      "Store settlement reconciliation",
+      "Monthly return-adjusted revenue by sale month",
+      "Concentration by customer",
+      "Category share within store",
+      "Gross margin after returns"
+    ],
+    "prerequisite": "Advanced windows, CTEs and reconciliation"
   },
   {
     "id": "M3",
@@ -681,6 +945,34 @@
         "hint": "Reconcile payments at order grain, then aggregate by customer.",
         "ordered": true
       }
-    ]
+    ],
+    "sections": [
+      {
+        "heading": "Build reliable query stages",
+        "body": "Break a capstone into eligibility, grain, metric calculations and final ordering. Check totals at each step. For conditional aggregation, include zero-valued groups and use NULLIF for zero denominators."
+      },
+      {
+        "heading": "Advanced patterns",
+        "body": "Self-join line pairs using a strict product-ID inequality to avoid mirrored pairs. Recursive CTEs traverse a hierarchy from a defined anchor; real hierarchies may contain cycles and require cycle protection."
+      },
+      {
+        "heading": "Gaps and islands",
+        "body": "Deduplicate dates, number rows within each group and subtract the row number from the date ordinal. Consecutive dates share the same offset; aggregate each island, then select its largest run."
+      },
+      {
+        "heading": "Validate and explain",
+        "body": "A correct result is only the beginning. Explain query grain, cardinality, tie rules, NULL treatment and assumptions. Use EXPLAIN QUERY PLAN to inspect access paths, then measure on representative data. Indexes have storage and write costs; one small benchmark cannot prove universal performance."
+      }
+    ],
+    "dialect": "SQLite query plans and concurrency differ from PostgreSQL and SQL Server. Practice the principles here, then transfer them using the target engine's documentation.",
+    "outcomes": [
+      "Year-over-year category revenue",
+      "Product pairs",
+      "Manager descendants",
+      "Top store per month",
+      "Consecutive active days",
+      "Capstone: customer value and payment exposure"
+    ],
+    "prerequisite": "Advanced windows, CTEs and reconciliation"
   }
 ]
