@@ -14,6 +14,10 @@ def run():
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(BASE)
+            page.keyboard.press("Tab")
+            expect(page.locator(".skip-link")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("#main")).to_be_focused()
             expect(page.locator("#content h2")).to_have_text("Learn SQL by working with a business database.")
             assert page.locator("#path [data-module]").count()==28
             page.locator('[data-mode="overview"]').click()
@@ -186,6 +190,17 @@ def run():
             expect(page.locator("#visual-history")).to_contain_text("Attempt 2")
             expect(page.locator("#visual-best")).to_have_text("100/100")
             assert not errors,errors
+            page.close()
+        # Additional responsive checks without duplicating long grading sequences.
+        for width in (320, 768, 1024, 1920):
+            page=browser.new_page(viewport={"width":width,"height":900})
+            page.goto(BASE)
+            expect(page.locator(".course-level")).to_have_count(4)
+            for tab in ("overview","learn","practice","labs","schema","projects","engines","visual"):
+                page.locator(f'[data-mode="{tab}"]').click()
+                expect(page.locator("#main")).to_be_focused()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,tab)
+                assert page.locator('.tabs button[aria-pressed="true"]').count()==1
             page.close()
         browser.close()
 
