@@ -14,7 +14,7 @@ def run():
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(BASE)
-            expect(page.locator("#content h2")).to_have_text("Reading tables")
+            expect(page.locator("#content h2")).to_have_text("Learn SQL by working with a business database.")
             assert page.locator("#path [data-module]").count()==28
             page.locator('[data-mode="overview"]').click()
             expect(page.locator(".course-level")).to_have_count(4)
@@ -36,6 +36,9 @@ def run():
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-learn.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-exercise="B1-1"]').click()
+            page.locator(".reference-disclosure summary").click()
+            expect(page.locator("#reference-table")).not_to_be_visible()
+            page.locator(".reference-disclosure summary").click()
             page.locator("#reference-table").select_option("products")
             expect(page.locator("#reference-columns")).to_contain_text("product_id")
             expect(page.locator("#reference-columns")).to_contain_text("list_price_cents")
