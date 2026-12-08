@@ -138,6 +138,10 @@ def run():
                     page.evaluate("window.scrollTo(0,0)")
                     suffix="trend" if challenge=="V-A1" else "scatter"
                     page.screenshot(path=str(ROOT/f"{label}-{suffix}.jpg"),type="jpeg",quality=85,full_page=True)
+            # The learning rail is intentionally absent in standalone workspaces.
+            expect(page.locator(".sidebar")).not_to_be_visible()
+            page.locator('[data-mode="learn"]').click()
+            expect(page.locator(".sidebar")).to_be_visible()
             if label=="mobile":
                 page.locator("#path-toggle").click()
                 expect(page.locator("#path-body")).to_be_visible()
@@ -148,6 +152,11 @@ def run():
             expect(page.locator("#content h2")).to_contain_text("Capstone")
             for tab in ("learn","practice","labs","schema","projects","engines","visual"):
                 page.locator(f'[data-mode="{tab}"]').click()
+                expect(page.locator("body")).to_have_attribute("data-workspace",tab)
+                if tab in ("learn","practice"):
+                    expect(page.locator(".sidebar")).to_be_visible()
+                else:
+                    expect(page.locator(".sidebar")).not_to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(label,tab)
             page.reload()
             expect(page.locator("#progress-label")).to_have_text("3 / 240")
