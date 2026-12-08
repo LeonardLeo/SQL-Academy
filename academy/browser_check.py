@@ -87,6 +87,7 @@ def run():
             page.locator('[data-mode="schema"]').click()
             page.locator('[data-table="order_lines"]').click()
             expect(page.locator(".relation-focus")).to_contain_text("order_lines")
+            assert page.locator(".schema-summary .stat strong").evaluate_all("(nodes) => nodes.every(n => { const r=document.createRange();r.selectNodeContents(n);return r.getClientRects().length===1 && r.getBoundingClientRect().width <= n.clientWidth+1; })"), (label,"metric wrapping")
             page.locator('[data-related="orders"]').first.click()
             expect(page.locator(".relation-focus")).to_contain_text("orders")
             page.locator('[data-table="order_lines"]').click()
