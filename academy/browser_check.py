@@ -1,5 +1,6 @@
 """Verify the live learning interface, progress, query execution and lab behaviour."""
 from pathlib import Path
+import json
 from playwright.sync_api import sync_playwright,expect
 
 BASE="http://127.0.0.1:8000"
@@ -237,6 +238,25 @@ def run():
             page.locator("#project-tab-review").click()
             page.locator("#project-import").set_input_files(str(backup_path))
             expect(page.locator("#project-save-status")).to_contain_text("exact project")
+            if label=="desktop":
+                projects=json.loads(Path(__file__).with_name("projects.json").read_text(encoding="utf-8"))
+                project=next(p for p in projects if p["id"]=="B-P2")
+                legacy={"version":1,"id":"B-P2","updated":None,"assisted":False,"summary":"Legacy submission",
+                        "checks":[False]*len(project["checks"]),"marks":[None]*len(project["rubric"]),
+                        "tasks":[{"sql":"","scripts":"","notes":"","done":False,"results":{}} for _ in project["tasks"]]}
+                legacy["tasks"][0].update(sql="SELECT 1",scripts="SELECT 2;",notes="Preserve this legacy draft")
+                legacy["tasks"][0]["results"]["standard"]={"dataset":"standard","seed":42,"scale":1,
+                    "data_version":"legacy-version","sql":"SELECT 1","columns":["result"],"rows":[[1]],
+                    "row_count":1,"truncated":False,"recorded":"2026-12-09T00:00:00Z"}
+                page.once("dialog",lambda dialog:dialog.accept())
+                page.locator("#project-import").set_input_files({"name":"legacy.json","mimeType":"application/json",
+                    "buffer":json.dumps(legacy).encode("utf-8")})
+                expect(page.locator("#project-save-status")).to_contain_text("Saved in this browser")
+                page.locator("#project-tab-work").click()
+                expect(page.locator("#project-query-count")).to_have_text("1 of 6 query slots")
+                expect(page.locator("#project-draft-sql")).to_have_value("SELECT 1")
+                expect(page.locator("#project-draft-notes")).to_have_value("Preserve this legacy draft")
+                expect(page.locator("#project-evidence .project-stale")).to_have_count(1)
             if page.locator("#project-catalogue-disclosure").get_attribute("open") is None:
                 page.locator("#project-catalogue-disclosure > summary").click()
             page.locator('[data-project="B-P1"]').click()
@@ -480,6 +500,25 @@ def run():
                         assert page.locator(".project-pane:visible").count()==1
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,"project",pane)
             page.close()
+        # Actual same-origin tabs must not silently replace an intervening saved draft.
+        context=browser.new_context(viewport={"width":1440,"height":1000})
+        first=context.new_page()
+        second=context.new_page()
+        for page in (first,second):
+            page.goto(BASE)
+            expect(page.locator(".course-level")).to_have_count(4)
+            page.locator('[data-mode="projects"]').click()
+            page.locator("#project-tab-work").click()
+        first.locator("#project-draft-sql").fill("SELECT 111")
+        expect(first.locator("#project-save-status")).to_contain_text("Saved in this browser")
+        second.locator("#project-draft-sql").fill("SELECT 222")
+        expect(second.locator("#project-save-status")).to_contain_text("another tab")
+        expect(second.locator("#project-draft-sql")).to_have_value("SELECT 222")
+        first.reload()
+        first.locator('[data-mode="projects"]').click()
+        first.locator("#project-tab-work").click()
+        expect(first.locator("#project-draft-sql")).to_have_value("SELECT 111")
+        context.close()
         browser.close()
 
 if __name__=="__main__":
