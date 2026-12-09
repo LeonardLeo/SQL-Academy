@@ -534,9 +534,9 @@
     ],
     "sqlserver": [
       "CREATE TABLE item_reconciliation(id INTEGER PRIMARY KEY,stock INTEGER NOT NULL,purchased_qty INTEGER NOT NULL)",
-      "INSERT INTO item_reconciliation SELECT i.id,i.stock,COALESCE(SUM(p.qty),0) FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id"
+      "INSERT INTO item_reconciliation SELECT i.id,i.stock,COALESCE(SUM(p.qty),0) FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id,i.stock"
     ],
-    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+    "note": "SQL Server requires the selected stock column in GROUP BY; preserve one row per item and zero for no purchases."
   },
   {
     "id": "L39",
