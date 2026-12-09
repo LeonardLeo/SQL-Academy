@@ -1,0 +1,575 @@
+[
+  {
+    "id": "L1",
+    "level": "Beginner",
+    "title": "Insert a record",
+    "status": "reference_implemented",
+    "postgres": [
+      "INSERT INTO items VALUES(4,'Cable',20,900)"
+    ],
+    "sqlserver": [
+      "INSERT INTO items VALUES(4,'Cable',20,900)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L2",
+    "level": "Beginner",
+    "title": "Update one record",
+    "status": "reference_implemented",
+    "postgres": [
+      "UPDATE items SET stock=8 WHERE id=2"
+    ],
+    "sqlserver": [
+      "UPDATE items SET stock=8 WHERE id=2"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L3",
+    "level": "Intermediate",
+    "title": "Delete safely",
+    "status": "reference_implemented",
+    "postgres": [
+      "DELETE FROM items WHERE id=3"
+    ],
+    "sqlserver": [
+      "DELETE FROM items WHERE id=3"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L4",
+    "level": "Intermediate",
+    "title": "Add a constrained column",
+    "status": "reference_implemented",
+    "postgres": [
+      "ALTER TABLE items ADD COLUMN reorder_point INTEGER NOT NULL DEFAULT 5"
+    ],
+    "sqlserver": [
+      "ALTER TABLE items ADD reorder_point INT NOT NULL DEFAULT 5"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L5",
+    "level": "Advanced",
+    "title": "Create a reporting view",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE VIEW stock_value AS SELECT id,stock*price_cents AS value_cents FROM items"
+    ],
+    "sqlserver": [
+      "CREATE VIEW stock_value AS SELECT id,stock*price_cents AS value_cents FROM items"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L6",
+    "level": "Advanced",
+    "title": "Undo a transaction",
+    "status": "reference_implemented",
+    "postgres": [
+      "BEGIN",
+      "UPDATE items SET stock=0 WHERE id=1",
+      "ROLLBACK"
+    ],
+    "sqlserver": [
+      "BEGIN TRANSACTION",
+      "UPDATE items SET stock=0 WHERE id=1",
+      "ROLLBACK TRANSACTION"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L7",
+    "level": "Mastery",
+    "title": "Index an order lookup",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE INDEX idx_purchase_item ON purchases(item_id)",
+      "EXPLAIN SELECT * FROM purchases WHERE item_id=1"
+    ],
+    "sqlserver": [
+      "CREATE INDEX idx_purchase_item ON purchases(item_id)",
+      "SET SHOWPLAN_TEXT ON",
+      "SELECT * FROM purchases WHERE item_id=1",
+      "SET SHOWPLAN_TEXT OFF"
+    ],
+    "note": "Inspect a real execution plan; a tiny table may legitimately favour a scan. Verify index definition separately rather than forcing a specific optimizer choice."
+  },
+  {
+    "id": "L8",
+    "level": "Mastery",
+    "title": "Create an integrity trigger",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE FUNCTION guard_stock() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.qty>(SELECT stock FROM items WHERE id=NEW.item_id) THEN RAISE EXCEPTION 'insufficient stock' USING ERRCODE='23514'; END IF; RETURN NEW; END; $$",
+      "CREATE TRIGGER stock_guard BEFORE INSERT ON purchases FOR EACH ROW EXECUTE FUNCTION guard_stock()"
+    ],
+    "sqlserver": [
+      "CREATE TRIGGER stock_guard ON purchases AFTER INSERT AS BEGIN SET NOCOUNT ON; IF EXISTS (SELECT 1 FROM inserted n JOIN items i ON i.id=n.item_id WHERE n.qty>i.stock) THROW 50001,'insufficient stock',1; END"
+    ],
+    "note": "PostgreSQL row trigger and SQL Server statement trigger enforce equivalent rejection. SQL Server AFTER triggers roll back rejected writes."
+  },
+  {
+    "id": "L9",
+    "level": "Beginner",
+    "title": "Insert several products",
+    "status": "reference_implemented",
+    "postgres": [
+      "INSERT INTO items VALUES(4,'Cable',20,900),(5,'Mouse',12,1500)"
+    ],
+    "sqlserver": [
+      "INSERT INTO items VALUES(4,'Cable',20,900),(5,'Mouse',12,1500)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L10",
+    "level": "Beginner",
+    "title": "Insert with explicit columns",
+    "status": "reference_implemented",
+    "postgres": [
+      "INSERT INTO items(id,name,stock,price_cents) VALUES(4,'Pen',25,200)"
+    ],
+    "sqlserver": [
+      "INSERT INTO items(id,name,stock,price_cents) VALUES(4,'Pen',25,200)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L11",
+    "level": "Beginner",
+    "title": "Add to stock",
+    "status": "reference_implemented",
+    "postgres": [
+      "UPDATE items SET stock=stock+5 WHERE id=1"
+    ],
+    "sqlserver": [
+      "UPDATE items SET stock=stock+5 WHERE id=1"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L12",
+    "level": "Beginner",
+    "title": "Conditional price update",
+    "status": "reference_implemented",
+    "postgres": [
+      "UPDATE items SET price_cents=price_cents+100 WHERE price_cents<4000"
+    ],
+    "sqlserver": [
+      "UPDATE items SET price_cents=price_cents+100 WHERE price_cents<4000"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L13",
+    "level": "Beginner",
+    "title": "Rename a product",
+    "status": "reference_implemented",
+    "postgres": [
+      "UPDATE items SET name='Pocket notebook' WHERE id=3"
+    ],
+    "sqlserver": [
+      "UPDATE items SET name='Pocket notebook' WHERE id=3"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L14",
+    "level": "Beginner",
+    "title": "Restock empty items",
+    "status": "reference_implemented",
+    "postgres": [
+      "UPDATE items SET stock=15 WHERE stock=0"
+    ],
+    "sqlserver": [
+      "UPDATE items SET stock=15 WHERE stock=0"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L15",
+    "level": "Beginner",
+    "title": "Record a purchase",
+    "status": "reference_implemented",
+    "postgres": [
+      "INSERT INTO purchases VALUES(3,2,3)"
+    ],
+    "sqlserver": [
+      "INSERT INTO purchases VALUES(3,2,3)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L16",
+    "level": "Beginner",
+    "title": "Correct a purchase quantity",
+    "status": "reference_implemented",
+    "postgres": [
+      "UPDATE purchases SET qty=4 WHERE id=1"
+    ],
+    "sqlserver": [
+      "UPDATE purchases SET qty=4 WHERE id=1"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L17",
+    "level": "Intermediate",
+    "title": "Insert and reference",
+    "status": "reference_implemented",
+    "postgres": [
+      "INSERT INTO items VALUES(4,'Cable',20,900)",
+      "INSERT INTO purchases VALUES(3,4,2)"
+    ],
+    "sqlserver": [
+      "INSERT INTO items VALUES(4,'Cable',20,900)",
+      "INSERT INTO purchases VALUES(3,4,2)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L18",
+    "level": "Intermediate",
+    "title": "Delete child then parent",
+    "status": "reference_implemented",
+    "postgres": [
+      "DELETE FROM purchases WHERE id=1",
+      "DELETE FROM items WHERE id=1"
+    ],
+    "sqlserver": [
+      "DELETE FROM purchases WHERE id=1",
+      "DELETE FROM items WHERE id=1"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L19",
+    "level": "Intermediate",
+    "title": "Delete by subquery",
+    "status": "reference_implemented",
+    "postgres": [
+      "DELETE FROM items WHERE NOT EXISTS(SELECT 1 FROM purchases p WHERE p.item_id=items.id)"
+    ],
+    "sqlserver": [
+      "DELETE FROM items WHERE NOT EXISTS(SELECT 1 FROM purchases p WHERE p.item_id=items.id)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L20",
+    "level": "Intermediate",
+    "title": "Update via related rows",
+    "status": "reference_implemented",
+    "postgres": [
+      "UPDATE items SET stock=stock+2 WHERE EXISTS(SELECT 1 FROM purchases p WHERE p.item_id=items.id)"
+    ],
+    "sqlserver": [
+      "UPDATE items SET stock=stock+2 WHERE EXISTS(SELECT 1 FROM purchases p WHERE p.item_id=items.id)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L21",
+    "level": "Intermediate",
+    "title": "Create category lookup",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE TABLE categories(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE)",
+      "INSERT INTO categories VALUES(1,'Office'),(2,'Electronics')"
+    ],
+    "sqlserver": [
+      "CREATE TABLE categories(id INT NOT NULL PRIMARY KEY,name VARCHAR(200) NOT NULL UNIQUE)",
+      "INSERT INTO categories VALUES(1,'Office'),(2,'Electronics')"
+    ],
+    "note": "Native character types replace SQLite TEXT (SQL Server TEXT cannot be a unique key)."
+  },
+  {
+    "id": "L22",
+    "level": "Intermediate",
+    "title": "Create child table",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE TABLE deliveries(id INTEGER PRIMARY KEY,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0))",
+      "INSERT INTO deliveries VALUES(1,2,5)"
+    ],
+    "sqlserver": [
+      "CREATE TABLE deliveries(id INTEGER PRIMARY KEY,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0))",
+      "INSERT INTO deliveries VALUES(1,2,5)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L23",
+    "level": "Intermediate",
+    "title": "Add optional description",
+    "status": "reference_implemented",
+    "postgres": [
+      "ALTER TABLE items ADD COLUMN description TEXT",
+      "UPDATE items SET description='Desk lighting' WHERE id=1"
+    ],
+    "sqlserver": [
+      "ALTER TABLE items ADD description VARCHAR(200) NULL",
+      "UPDATE items SET description='Desk lighting' WHERE id=1"
+    ],
+    "note": "Use nullable VARCHAR(200) in SQL Server instead of deprecated TEXT."
+  },
+  {
+    "id": "L24",
+    "level": "Intermediate",
+    "title": "Copy a filtered snapshot",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE TABLE stock_snapshot AS SELECT id,name,stock FROM items WHERE stock>0"
+    ],
+    "sqlserver": [
+      "SELECT id,name,stock INTO stock_snapshot FROM items WHERE stock>0"
+    ],
+    "note": "SQL Server SELECT INTO replaces CREATE TABLE AS SELECT."
+  },
+  {
+    "id": "L25",
+    "level": "Advanced",
+    "title": "Create an order summary view",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE VIEW item_purchases AS SELECT i.id,COALESCE(SUM(p.qty),0) AS purchased_qty FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id"
+    ],
+    "sqlserver": [
+      "CREATE VIEW item_purchases AS SELECT i.id,COALESCE(SUM(p.qty),0) AS purchased_qty FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L26",
+    "level": "Advanced",
+    "title": "Commit a change",
+    "status": "reference_implemented",
+    "postgres": [
+      "BEGIN",
+      "UPDATE items SET stock=9 WHERE id=2",
+      "COMMIT"
+    ],
+    "sqlserver": [
+      "BEGIN TRANSACTION",
+      "UPDATE items SET stock=9 WHERE id=2",
+      "COMMIT TRANSACTION"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L27",
+    "level": "Advanced",
+    "title": "Savepoint rollback",
+    "status": "reference_implemented",
+    "postgres": [
+      "BEGIN",
+      "UPDATE items SET stock=12 WHERE id=1",
+      "SAVEPOINT step",
+      "UPDATE items SET stock=0 WHERE id=2",
+      "ROLLBACK TO step",
+      "RELEASE step",
+      "COMMIT"
+    ],
+    "sqlserver": [
+      "BEGIN TRANSACTION",
+      "UPDATE items SET stock=12 WHERE id=1",
+      "SAVE TRANSACTION step",
+      "UPDATE items SET stock=0 WHERE id=2",
+      "ROLLBACK TRANSACTION step",
+      "COMMIT TRANSACTION"
+    ],
+    "note": "SQL Server SAVE TRANSACTION has no RELEASE equivalent; commit ends the transaction."
+  },
+  {
+    "id": "L28",
+    "level": "Advanced",
+    "title": "Conditional upsert",
+    "status": "reference_implemented",
+    "postgres": [
+      "INSERT INTO items VALUES(2,'Keyboard',3,5900) ON CONFLICT(id) DO UPDATE SET stock=items.stock+excluded.stock"
+    ],
+    "sqlserver": [
+      "MERGE items WITH (HOLDLOCK) AS target USING (VALUES (2,'Keyboard',3,5900)) AS incoming(id,name,stock,price_cents) ON target.id=incoming.id WHEN MATCHED THEN UPDATE SET stock=target.stock+incoming.stock WHEN NOT MATCHED THEN INSERT (id,name,stock,price_cents) VALUES(incoming.id,incoming.name,incoming.stock,incoming.price_cents);"
+    ],
+    "note": "PostgreSQL ON CONFLICT and SQL Server MERGE preserve the same insert/update outcome in this isolated fixture; not a general concurrency recommendation."
+  },
+  {
+    "id": "L29",
+    "level": "Advanced",
+    "title": "Temporary work table",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE TEMP TABLE work_items AS SELECT id,stock FROM items WHERE stock>0",
+      "UPDATE work_items SET stock=stock+1"
+    ],
+    "sqlserver": [
+      "SELECT id,stock INTO #work_items FROM items WHERE stock>0",
+      "UPDATE #work_items SET stock=stock+1"
+    ],
+    "note": "PostgreSQL TEMP TABLE and SQL Server #work_items are session-scoped."
+  },
+  {
+    "id": "L30",
+    "level": "Advanced",
+    "title": "Create composite index",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE INDEX idx_item_stock ON items(stock,price_cents)"
+    ],
+    "sqlserver": [
+      "CREATE INDEX idx_item_stock ON items(stock,price_cents)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L31",
+    "level": "Advanced",
+    "title": "Create unique index",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE UNIQUE INDEX idx_unique_name ON items(name)"
+    ],
+    "sqlserver": [
+      "CREATE UNIQUE INDEX idx_unique_name ON items(name)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L32",
+    "level": "Advanced",
+    "title": "Create a filtered view",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE VIEW low_stock AS SELECT id,name,stock FROM items WHERE stock<=5"
+    ],
+    "sqlserver": [
+      "CREATE VIEW low_stock AS SELECT id,name,stock FROM items WHERE stock<=5"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L33",
+    "level": "Mastery",
+    "title": "Create an insert audit",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE TABLE stock_audit(item_id INTEGER NOT NULL,old_stock INTEGER NOT NULL,new_stock INTEGER NOT NULL)",
+      "CREATE FUNCTION log_stock() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO stock_audit VALUES(NEW.id,OLD.stock,NEW.stock); RETURN NEW; END; $$",
+      "CREATE TRIGGER audit_stock AFTER UPDATE OF stock ON items FOR EACH ROW WHEN (OLD.stock IS DISTINCT FROM NEW.stock) EXECUTE FUNCTION log_stock()"
+    ],
+    "sqlserver": [
+      "CREATE TABLE stock_audit(item_id INT NOT NULL,old_stock INT NOT NULL,new_stock INT NOT NULL)",
+      "CREATE TRIGGER audit_stock ON items AFTER UPDATE AS BEGIN SET NOCOUNT ON; INSERT INTO stock_audit SELECT n.id,o.stock,n.stock FROM inserted n JOIN deleted o ON n.id=o.id WHERE o.stock<>n.stock; END"
+    ],
+    "note": "SQL Server uses inserted/deleted sets; PostgreSQL uses a trigger function."
+  },
+  {
+    "id": "L34",
+    "level": "Mastery",
+    "title": "Enforce a stock boundary",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE FUNCTION guard_capacity() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.stock>100 THEN RAISE EXCEPTION 'stock exceeds capacity' USING ERRCODE='23514'; END IF; RETURN NEW; END; $$",
+      "CREATE TRIGGER prevent_large_stock BEFORE UPDATE OF stock ON items FOR EACH ROW EXECUTE FUNCTION guard_capacity()"
+    ],
+    "sqlserver": [
+      "CREATE TRIGGER prevent_large_stock ON items AFTER UPDATE AS BEGIN SET NOCOUNT ON; IF EXISTS (SELECT 1 FROM inserted WHERE stock>100) THROW 50002,'stock exceeds capacity',1; END"
+    ],
+    "note": "Native trigger timing differs; rejection and preserved state are the assessment contract."
+  },
+  {
+    "id": "L35",
+    "level": "Mastery",
+    "title": "Maintain stock on purchase",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE FUNCTION subtract_stock() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE items SET stock=stock-NEW.qty WHERE id=NEW.item_id; RETURN NEW; END; $$",
+      "CREATE TRIGGER deduct_stock AFTER INSERT ON purchases FOR EACH ROW EXECUTE FUNCTION subtract_stock()"
+    ],
+    "sqlserver": [
+      "CREATE TRIGGER deduct_stock ON purchases AFTER INSERT AS BEGIN SET NOCOUNT ON; UPDATE i SET stock=i.stock-n.qty FROM items i JOIN (SELECT item_id,SUM(qty) qty FROM inserted GROUP BY item_id) n ON n.item_id=i.id; END"
+    ],
+    "note": "SQL Server statement trigger aggregates inserted quantities per item; PostgreSQL row trigger handles each inserted row."
+  },
+  {
+    "id": "L36",
+    "level": "Mastery",
+    "title": "Create a partial index",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE INDEX idx_available ON items(price_cents) WHERE stock>0"
+    ],
+    "sqlserver": [
+      "CREATE INDEX idx_available ON items(price_cents) WHERE stock>0"
+    ],
+    "note": "SQL Server calls this a filtered index; PostgreSQL calls it a partial index."
+  },
+  {
+    "id": "L37",
+    "level": "Mastery",
+    "title": "Migrate without losing rows",
+    "status": "reference_implemented",
+    "postgres": [
+      "ALTER TABLE items ADD COLUMN reorder_point INTEGER NOT NULL DEFAULT 5 CHECK(reorder_point>=0)",
+      "UPDATE items SET reorder_point=8 WHERE id=2"
+    ],
+    "sqlserver": [
+      "ALTER TABLE items ADD reorder_point INT NOT NULL DEFAULT 5 CHECK(reorder_point>=0)",
+      "UPDATE items SET reorder_point=8 WHERE id=2"
+    ],
+    "note": "SQL Server ADD omits COLUMN; default and CHECK remain mandatory."
+  },
+  {
+    "id": "L38",
+    "level": "Mastery",
+    "title": "Create reconciliation table",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE TABLE item_reconciliation(id INTEGER PRIMARY KEY,stock INTEGER NOT NULL,purchased_qty INTEGER NOT NULL)",
+      "INSERT INTO item_reconciliation SELECT i.id,i.stock,COALESCE(SUM(p.qty),0) FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id"
+    ],
+    "sqlserver": [
+      "CREATE TABLE item_reconciliation(id INTEGER PRIMARY KEY,stock INTEGER NOT NULL,purchased_qty INTEGER NOT NULL)",
+      "INSERT INTO item_reconciliation SELECT i.id,i.stock,COALESCE(SUM(p.qty),0) FROM items i LEFT JOIN purchases p ON p.item_id=i.id GROUP BY i.id"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L39",
+    "level": "Mastery",
+    "title": "Atomic purchase and stock update",
+    "status": "reference_implemented",
+    "postgres": [
+      "BEGIN",
+      "INSERT INTO purchases VALUES(3,1,2)",
+      "UPDATE items SET stock=stock-2 WHERE id=1",
+      "COMMIT"
+    ],
+    "sqlserver": [
+      "BEGIN TRANSACTION",
+      "INSERT INTO purchases VALUES(3,1,2)",
+      "UPDATE items SET stock=stock-2 WHERE id=1",
+      "COMMIT TRANSACTION"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  },
+  {
+    "id": "L40",
+    "level": "Mastery",
+    "title": "Create referential staging table",
+    "status": "reference_implemented",
+    "postgres": [
+      "CREATE TABLE purchase_stage(batch_id INTEGER NOT NULL,row_no INTEGER NOT NULL,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0),PRIMARY KEY(batch_id,row_no))",
+      "INSERT INTO purchase_stage VALUES(1,1,2,3),(1,2,1,2)"
+    ],
+    "sqlserver": [
+      "CREATE TABLE purchase_stage(batch_id INTEGER NOT NULL,row_no INTEGER NOT NULL,item_id INTEGER NOT NULL REFERENCES items(id),qty INTEGER NOT NULL CHECK(qty>0),PRIMARY KEY(batch_id,row_no))",
+      "INSERT INTO purchase_stage VALUES(1,1,2,3),(1,2,1,2)"
+    ],
+    "note": "Equivalent fixed-fixture state and behaviour; compare against the original SQLite lab."
+  }
+]
