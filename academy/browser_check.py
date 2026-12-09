@@ -102,6 +102,11 @@ def run():
             expect(page.locator("#project-local-state")).to_have_text("Not started")
             expect(page.locator("#project-task-progress")).to_have_text("0/3")
             expect(page.locator("#project-tab-brief")).to_have_attribute("aria-selected","true")
+            if label=="mobile":
+                expect(page.locator("#project-catalogue-disclosure")).not_to_have_attribute("open","")
+                expect(page.locator("#project-level")).not_to_be_visible()
+            else:
+                expect(page.locator("#project-catalogue-disclosure")).to_have_attribute("open","")
             expect(page.locator("#project-pane-work")).not_to_be_visible()
             page.screenshot(path=str(ROOT/f"{label}-project-brief.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator("#project-tab-brief").focus()
@@ -143,6 +148,15 @@ def run():
             page.locator("#project-evidence details summary").last.click()
             page.locator("#project-add-query").click()
             expect(page.locator("#project-query-count")).to_have_text("2 of 6 query slots")
+            page.locator("#project-add-query").click()
+            expect(page.locator("#project-query-count")).to_have_text("3 of 6 query slots")
+            page.once("dialog",lambda dialog:dialog.dismiss())
+            page.locator("#project-delete-query").click()
+            expect(page.locator("#project-query-count")).to_have_text("3 of 6 query slots")
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#project-delete-query").click()
+            expect(page.locator("#project-query-count")).to_have_text("2 of 6 query slots")
+            page.select_option("#project-query-select","q2")
             expect(page.locator("#project-draft-sql")).to_have_value("")
             page.locator("#project-query-name").fill("Product inventory count")
             page.locator("#project-draft-sql").fill("SELECT COUNT(*) FROM products")
@@ -200,6 +214,10 @@ def run():
             page.once("dialog",lambda dialog:dialog.accept())
             page.locator("#project-record").click()
             expect(page.locator("#project-evidence .project-stale")).to_have_count(1)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(label,"project-work")
+            height=page.evaluate("document.documentElement.scrollHeight")
+            print(f"PROJECT WORK HEIGHT {label}: {height}px",flush=True)
+            assert height < (3400 if label=="mobile" else 2900),(label,"project-work-height",height)
             page.screenshot(path=str(ROOT/f"{label}-project-submission.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator("#project-tab-review").click()
             with page.expect_download() as submission:
@@ -210,6 +228,8 @@ def run():
                 page.locator("#project-backup").click()
             backup_path=backup.value.path()
             assert backup_path is not None
+            if page.locator("#project-catalogue-disclosure").get_attribute("open") is None:
+                page.locator("#project-catalogue-disclosure > summary").click()
             page.locator('[data-project="B-P2"]').click()
             page.locator("#project-tab-work").click()
             expect(page.locator("#project-draft-sql")).to_have_value("")
@@ -217,6 +237,8 @@ def run():
             page.locator("#project-tab-review").click()
             page.locator("#project-import").set_input_files(str(backup_path))
             expect(page.locator("#project-save-status")).to_contain_text("exact project")
+            if page.locator("#project-catalogue-disclosure").get_attribute("open") is None:
+                page.locator("#project-catalogue-disclosure > summary").click()
             page.locator('[data-project="B-P1"]').click()
             expect(page.locator("#project-task-progress")).to_have_text("1/3")
             page.locator("#project-tab-review").click()
@@ -268,6 +290,8 @@ def run():
             expect(page.locator("#project-reveal")).to_be_focused()
             page.locator("#project-reveal").click()
             expect(page.locator("#project-answer")).not_to_be_visible()
+            if page.locator("#project-catalogue-disclosure").get_attribute("open") is None:
+                page.locator("#project-catalogue-disclosure > summary").click()
             page.locator('[data-project="B-P2"]').click()
             page.locator("#project-tab-guidance").click()
             expect(page.locator("#project-answer pre")).to_have_count(0)
@@ -286,8 +310,12 @@ def run():
             expect(page.locator("#project-answer pre")).to_have_count(4)
             expect(page.locator("#project-answer")).to_contain_text("known_region")
             page.locator("#project-reveal").click()
+            if page.locator("#project-catalogue-disclosure").get_attribute("open") is None:
+                page.locator("#project-catalogue-disclosure > summary").click()
             page.locator('[data-project="B-P1"]').click()
             expect(page.locator("#project-answer")).not_to_be_visible()
+            if page.locator("#project-catalogue-disclosure").get_attribute("open") is None:
+                page.locator("#project-catalogue-disclosure > summary").click()
             page.select_option("#project-level","Mastery")
             expect(page.locator("#content")).to_contain_text("Customer lifecycle")
             page.locator("#project-tab-guidance").click()
@@ -445,6 +473,12 @@ def run():
                 expect(page.locator("#main")).to_be_focused()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,tab)
                 assert page.locator('.tabs button[aria-pressed="true"]').count()==1
+                if tab=="projects":
+                    for pane in ("work","review","guidance","brief"):
+                        page.locator(f"#project-tab-{pane}").click()
+                        expect(page.locator(f"#project-pane-{pane}")).to_be_visible()
+                        assert page.locator(".project-pane:visible").count()==1
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),(width,"project",pane)
             page.close()
         browser.close()
 
