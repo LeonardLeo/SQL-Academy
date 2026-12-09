@@ -101,3 +101,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #project-schema .reference-columns{max-height:250px;overflow:auto;margin-bottom:12px}
 #project-schema .reference-key{overflow-wrap:anywhere}
 #project-get-hint,#project-return-draft{margin:4px 6px 8px 0}
+
+.native-coverage-panel progress{width:100%;accent-color:#315ea8;height:9px}
+.native-coverage-panel select{width:100%;min-width:0}
+.native-coverage-panel .example{max-width:100%;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.native-coverage-panel #native-course-status{font-size:12px;min-height:1.4em}
+.native-coverage-panel #native-course-reveal[aria-disabled=true]{opacity:.7;cursor:default}
+.native-coverage-panel pre:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
