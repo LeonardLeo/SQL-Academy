@@ -6,6 +6,7 @@ from flask import Flask,jsonify,request,render_template
 from .data import build,DATA_VERSION
 from .engine import public_curriculum,exercises,execute,grade,preview,schema_info
 from . import visual
+from .project_answers import project_walkthrough
 from .labs import lab_list,grade_lab,LABS,FIXTURE
 
 app=Flask(__name__)
@@ -18,6 +19,15 @@ def index():
 @app.get("/api/course")
 def course():
     return jsonify({"visual":visual.catalogue(),"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text()),"engines":json.loads((Path(__file__).resolve().parent/"engine_track.json").read_text())})
+
+@app.get("/api/projects/<project_id>/walkthrough")
+def walkthrough(project_id):
+    try:
+        response=jsonify(project_walkthrough(project_id))
+    except KeyError:
+        return jsonify(error="Unknown project."),404
+    response.headers["Cache-Control"]="no-store"
+    return response
 
 @app.post("/api/practice")
 def practice():
