@@ -75,11 +75,11 @@ The scale 20 export has 2,310,232 physical records, including 120,000 orders and
 
 ## Labs and projects
 
-The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment. After attempting the assignments, compare your work with the [beginner](academy/BEGINNER-WALKTHROUGHS.md), [intermediate](academy/INTERMEDIATE-WALKTHROUGHS.md), [advanced](academy/ADVANCED-WALKTHROUGHS.md) and [mastery](academy/MASTERY-WALKTHROUGHS.md) walkthroughs. All 20 projects have worked references with SQL, reporting assumptions and reconciliation checks (78 statements). In the Projects workspace, answers are hidden until you choose to reveal the selected reference.
+The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment. After attempting the assignments, compare your work with the [beginner](academy/BEGINNER-WALKTHROUGHS.md), [intermediate](academy/INTERMEDIATE-WALKTHROUGHS.md), [advanced](academy/ADVANCED-WALKTHROUGHS.md) and [mastery](academy/MASTERY-WALKTHROUGHS.md) walkthroughs. All 20 projects have worked references with SQL, reporting assumptions and reconciliation checks (78 statements). In the Projects workspace, choose an individual task and reveal up to two progressive hints without seeing SQL. The 66 tasks have 132 hints. Worked references are hidden until requested and divided into expandable sections.
 
 ## PostgreSQL and SQL Server
 
-The [native engine guide](academy/ENGINES.md) explains how to start PostgreSQL 16 and SQL Server 2022 Developer with Docker. Both load the same training tables with typed dates and constraints. There are 20 additional cross-engine questions with a command-line answer checker and a native transaction exercise. The native verification command also checks five portable mastery project audit statements against SQLite.
+The [native engine guide](academy/ENGINES.md) explains how to start PostgreSQL 16 and SQL Server 2022 Developer with Docker. Both load the same training tables with typed dates and constraints. There are 40 additional cross-engine questions with a command-line answer checker and a native transaction exercise. The native verification command also checks five portable mastery project audit statements against SQLite.
 
 The browser editor, Chart Studio and the 40 assessed labs run on SQLite. The native track is separate. The full course has not been ported to PostgreSQL and SQL Server.
 
@@ -116,8 +116,8 @@ python -m pytest academy -q
 python -m pytest test_workbook.py -q
 ```
 
-GitHub Actions runs the application and project-reference tests, verifies the larger database exports and checks the live interface in Chromium. The browser tests cover widths from 320px to 1920px, including keyboard navigation, query grading, chart comparisons, project reference revelation and the database explorer.
+GitHub Actions runs the application and project-reference tests, verifies the larger database exports and checks the live interface in Chromium. The browser tests cover widths from 320px to 1920px, including keyboard navigation, query grading, chart comparisons, progressive task hints, project reference revelation and the database explorer.
 
-See the [validated application build](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48099626768), [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48102111565) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48102111617). The [screenshot publication run](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48099626629) records how the gallery was generated.
+See the [all workflow runs](https://github.com/LeonardLeo/SQL-Academy/actions) and the [last verified 286-test candidate](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48268750767). The [screenshot publication run](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48099626629) records how the gallery was generated.
 
 The academy is designed for local study. Do not expose the unauthenticated development server to a network.
