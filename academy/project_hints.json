@@ -1,0 +1,306 @@
+{
+  "B-P1": [
+    [
+      "What makes a product active, and what should happen if several products have the same price?",
+      "Find the minimum and maximum among active rows, then compare every active row to those boundaries rather than selecting a single row."
+    ],
+    [
+      "Which table has one row per product, and which has one row per store/product pair?",
+      "Count product identifiers within categories; separately sum stock units within stores. Do not join these two facts before counting."
+    ],
+    [
+      "Is a zero stock position different from a positive position at the reorder point?",
+      "Decide an inclusive reorder boundary and classify zero first. An absent inventory record is not a known zero."
+    ]
+  ],
+  "B-P2": [
+    [
+      "Can an unknown region be represented without discarding the customer?",
+      "Preserve the customer table on the left of the region join; use a descriptive label for missing region names before grouping."
+    ],
+    [
+      "Would grouping by month number combine registrations from different years?",
+      "Derive a year key and a year-month key from the ISO registration date. Include registrations before the sales reporting period."
+    ],
+    [
+      "What does counting a nullable column omit?",
+      "Compare the number of customer rows with the number of nonmissing region identifiers. Reconcile the two populations."
+    ]
+  ],
+  "B-P3": [
+    [
+      "Which record represents a unit of workload?",
+      "Group ticket rows by both topic and priority, then reconcile the grouped counts to the unfiltered ticket total."
+    ],
+    [
+      "What field distinguishes open from closed tickets?",
+      "Use conditional counts for open, closed and closed-but-unrated records. The last population is a subset, not a third status."
+    ],
+    [
+      "Should an unrated case contribute a zero to the satisfaction mean?",
+      "Restrict to the intended closed-case population, count recorded ratings and use only those ratings in the average."
+    ]
+  ],
+  "B-P4": [
+    [
+      "Do cancelled and open orders always have different receipt dates?",
+      "Use the purchase header status directly and list the expected receipt date for the open register."
+    ],
+    [
+      "Would purchase lines multiply the number of orders?",
+      "Work at header grain. Preserve suppliers without orders and count the three statuses separately."
+    ],
+    [
+      "Is receipt on the promised day late?",
+      "Require received status and a receipt date strictly later than the expected date. Group the resulting header population by supplier."
+    ]
+  ],
+  "B-P5": [
+    [
+      "What is the difference between a visit and an action within that visit?",
+      "Count rows of web_sessions by device and source separately; each breakdown should reconcile to the same total."
+    ],
+    [
+      "Can an anonymous visit be counted without an identified customer?",
+      "Compare all session rows against rows with a nonmissing customer identifier; do not count distinct visitors for this task."
+    ],
+    [
+      "Can a session contain multiple occurrences of the same event?",
+      "Count web_events at event grain. Explain why the event total is not expected to equal the session total."
+    ]
+  ],
+  "I-P1": [
+    [
+      "How can one order contribute multiple lines but only one buyer to a store/month group?",
+      "Start with one record per completed order containing total units and revenue; count distinct customer IDs within each reporting group."
+    ],
+    [
+      "Does a cancelled order establish that a product has been sold?",
+      "Use an anti-join or existence test against completed orders. Begin with the entire product and customer dimensions."
+    ],
+    [
+      "What denominator defines average order value?",
+      "First sum each order's discounted line values, then average those order totals by channel."
+    ]
+  ],
+  "I-P2": [
+    [
+      "Which two IDs identify a supplier's offer?",
+      "Use supplier_products as the bridge and connect each dimension by its own ID. One product may have multiple offers."
+    ],
+    [
+      "Is today's offer price necessarily the price paid on an old purchase?",
+      "Restrict purchase headers to received orders and calculate historical quantity times line unit cost before grouping by supplier and category."
+    ],
+    [
+      "What keys make an open-supply row compatible with the inventory table?",
+      "Aggregate open units by store and product together. Find minimum offer cost within each product and keep tied offers."
+    ]
+  ],
+  "I-P3": [
+    [
+      "Could the same customer have several tickets or web visits?",
+      "Deduplicate the customer identifiers separately in each population; omit unidentified visitors."
+    ],
+    [
+      "How do you express membership in both sets, in one but not another, or in either?",
+      "Apply set operators to identical ID-only projections; add labels only after membership has been determined."
+    ],
+    [
+      "Will joining a list of raw event rows to customers give unique segment counts?",
+      "Join each deduplicated set to the customer dimension, then count by segment within each labelled population."
+    ]
+  ],
+  "I-P4": [
+    [
+      "What is one contact, and what does the responded flag measure?",
+      "Aggregate contacts and positive response flags per campaign before calculating the rate; use a separate channel aggregation."
+    ],
+    [
+      "Where is a budget stored and how many times should it enter a total?",
+      "Aggregate the many contact rows to campaign grain first, then attach the single header budget."
+    ],
+    [
+      "Do campaigns with unequal contact counts have equal influence in your average?",
+      "Choose either a mean of nonempty campaign rates or a ratio of summed contacts and responses; state the choice and exclude undefined rates."
+    ]
+  ],
+  "I-P5": [
+    [
+      "What distinguishes an inventory key from a customer key?",
+      "Compare total rows to distinct full key combinations. A composite-key check must group by every component, not just the first."
+    ],
+    [
+      "Which missing values are legitimate business states and which violate a required relationship?",
+      "Define separate populations for required values, orphan links and invalid date order. Do not classify every missing closure or region as an error."
+    ],
+    [
+      "How can all checks have the same output shape?",
+      "Give each rule a name, tested population and exception count, then combine those rows without removing duplicates. Preserve zero counts."
+    ]
+  ],
+  "A-P1": [
+    [
+      "What happens when a completed order has both multiple lines and multiple settled payments?",
+      "Aggregate revenue and settled payments independently at order grain, then preserve orders without settlements in the join."
+    ],
+    [
+      "Which units are eligible to be returned in the completed-sales population?",
+      "Group completed sold units and matching returned quantities separately by product. Leave a rate undefined when sold units are zero."
+    ],
+    [
+      "How could you prove that a direct fact-to-fact join is multiplying rows?",
+      "Compare raw joined row counts and sums with independent line and payment totals. Equal legitimate payments must not be deduplicated."
+    ],
+    [
+      "How should underpayment and overpayment be displayed?",
+      "Keep the signed difference but sort exceptions by its absolute magnitude; add a stable ID tie-breaker."
+    ]
+  ],
+  "A-P2": [
+    [
+      "If there were no movements yesterday, should yesterday disappear?",
+      "Start from calendar dates and left join daily movement aggregates for the chosen store/product combination."
+    ],
+    [
+      "How are sales represented in the signed delta field?",
+      "Derive positive sales units separately from net movement, zero-fill quiet days, then use an explicit seven-row window over the daily spine."
+    ],
+    [
+      "What happens to percentage change if the previous month's sales are zero?",
+      "Aggregate the daily series to month grain before using the preceding month. Retain an undefined percentage when the denominator is zero."
+    ]
+  ],
+  "A-P3": [
+    [
+      "Are closure and on-time resolution measured on the same population?",
+      "Closure uses all tickets; SLA uses valid closed durations. Report excluded invalid durations and specify the calendar-day threshold."
+    ],
+    [
+      "Which observations occupy the middle of a sorted even-sized population?",
+      "Assign deterministic positions and a total count to valid closed durations. Average the middle one or two values; rank longest cases separately."
+    ],
+    [
+      "Can a missing delivery date be interpreted as zero transit days?",
+      "Join dispatches to deliveries on order ID and preserve unmatched dispatches. Average only valid delivered durations."
+    ]
+  ],
+  "A-P4": [
+    [
+      "Does a repeated product view create another session at the viewed stage?",
+      "Reduce events to binary presence indicators per session before joining to device and source. Retain sessions without events."
+    ],
+    [
+      "What is the correct denominator for checkout abandonment?",
+      "Count sessions that contain checkout but no purchase event. Separately count sessions with more than one product-view event."
+    ],
+    [
+      "Can the same visitor contribute multiple sessions to a monthly rate?",
+      "Calculate purchase-event session rates by month and source using session counts. Rank source rates with an explicit tie-breaker."
+    ]
+  ],
+  "A-P5": [
+    [
+      "Should a tied revenue value share the same competition rank?",
+      "Aggregate completed sales per product before ranking within category. Do not include the product ID in the tie-preserving rank expression."
+    ],
+    [
+      "Which ranking function guarantees at most three output rows per category?",
+      "Use a deterministic row position with product ID as a secondary ordering key, then filter the first three positions."
+    ],
+    [
+      "Should prices of unrelated products determine a supplier's relative offer rank?",
+      "Partition by product, order by offer cost and compare tied ranks and percentile rank; account for a singleton partition."
+    ]
+  ],
+  "M-P1": [
+    [
+      "What makes a first-purchase cohort eligible for next-month retention?",
+      "Deduplicate customer/month purchases, identify the first completed month and exclude cohorts without a complete following observation month."
+    ],
+    [
+      "Which original values should a returned item reverse?",
+      "Use the original discounted sale price and unit cost for returned units. Aggregate adjusted revenue and simplified margin before ranking products and stores."
+    ],
+    [
+      "Can a nonbuyer have a zero settlement difference?",
+      "Aggregate completed revenue and settled payments by order first, then by customer. Keep nonbuyers and rank only buyers for the top-20 list."
+    ],
+    [
+      "How do you distinguish a real analytical rule from a result specific to one generated dataset?",
+      "Repeat the same definitions on a different seed and compare independent totals; capture execution plans and measured results for the same lookup."
+    ]
+  ],
+  "M-P2": [
+    [
+      "Should a supplier with several lines in one receipt get several reliability observations?",
+      "Count received headers with known dates for on-time rate; compute weighted historical costs independently using received line quantities."
+    ],
+    [
+      "Can open supply for one store satisfy another store's stock position?",
+      "Aggregate by the store/product composite key and join both fields to inventory. Explicitly assume open units arrive."
+    ],
+    [
+      "What rank should be assigned when a supplier has no observed receipts?",
+      "Rank observed reliability within region only. Calculate positive remaining reorder shortfall separately from reliability."
+    ],
+    [
+      "Is the cheapest current offer evidence of realised savings?",
+      "Value remaining shortfalls with minimum current offer cost; retain unpriced combinations and label all costs as hypothetical."
+    ]
+  ],
+  "M-P3": [
+    [
+      "Does a purchase before checkout qualify for an ordered funnel?",
+      "Choose the earliest qualifying event at each step after its predecessor, then preserve sessions with incomplete sequences."
+    ],
+    [
+      "Is the first observed visit necessarily the first-ever visit?",
+      "Exclude anonymous IDs, group identified visits by first observed month, and distinguish repeat sessions from eligible next-month visits."
+    ],
+    [
+      "Could several purchases following one contact inflate the count of contacts with purchases?",
+      "Use an existence test within an inclusive 30-day window and restrict to contacts with complete follow-up before the observation cutoff."
+    ],
+    [
+      "What evidence would distinguish purchase association from marketing-caused uplift?",
+      "State the missing counterfactual or comparison group, overlapping contacts and nonrandom exposure. Do not interpret a descriptive purchase rate as incremental sales."
+    ]
+  ],
+  "M-P4": [
+    [
+      "Which interval owns the date when a new price takes effect?",
+      "Construct half-open validity intervals within each product using the next effective date; match by product and order date."
+    ],
+    [
+      "Should a missing historical reference be replaced with today's catalogue price?",
+      "Preserve original transaction unit price and retain unmatched lines. Calculate a difference only when a historical reference exists."
+    ],
+    [
+      "When is a ticket open at the end of a reporting day?",
+      "Use month-end calendar dates and a closure date strictly after the cutoff or missing. Join delivery events only to directly linked order tickets."
+    ],
+    [
+      "Which dates and missing states could expose an interval-boundary bug?",
+      "Test the day before the first price, the exact start and end of adjacent intervals, no delivery, and a ticket opened on the delivery date."
+    ]
+  ],
+  "M-P5": [
+    [
+      "How would you reconcile derived facts without simply copying a view's output?",
+      "Aggregate raw line facts independently, preaggregate settled payments, and join supplier offers on the full supplier/product key."
+    ],
+    [
+      "Which expressions can be shared across dialects and which require a dialect-specific implementation?",
+      "Start with portable joins, grouping and integer arithmetic. Use the same seed and complete ordered outputs across all three engines."
+    ],
+    [
+      "Can an index change be considered successful solely because the query appears faster once?",
+      "Use an isolated copy, record plans and repeated timings before and after indexing, and confirm result equality."
+    ],
+    [
+      "What evidence would make this audit reproducible for another learner?",
+      "Record engine versions, seed, scale, SQL, constraints, result comparisons and measured plans; exercise rollback in the disposable environment."
+    ]
+  ]
+}
