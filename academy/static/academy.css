@@ -157,3 +157,11 @@ body[data-workspace="engines"] .project-workspace .panel{min-width:0;max-width:1
 .project-catalogue-active{float:right;color:#315ea8;font-size:12px;font-variant-numeric:tabular-nums}
 @media(max-width:1000px){.project-redesign .project-catalogue{padding:12px 16px}.project-redesign .project-submission-head h2{font-size:23px}}
 @media(max-width:480px){.project-redesign .project-submission-head h2{font-size:21px}.project-stage-tabs{margin-bottom:14px}}
+
+.native-lab-panel #native-lab-disclosure>summary{font-weight:650;cursor:pointer;line-height:1.5}
+.native-lab-panel #native-lab-disclosure>summary:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+.native-lab-steps{list-style:none;padding:0;margin:12px 0;counter-reset:step;display:grid;gap:12px}
+.native-lab-steps>li{min-width:0}
+.native-lab-steps>li>span{display:block;font-size:11px;font-weight:650;color:#536377;margin-bottom:4px}
+.native-lab-steps .example{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#native-lab-status{font-size:12px;min-height:1.4em}
