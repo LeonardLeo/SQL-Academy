@@ -940,9 +940,9 @@
     "module": "A1",
     "level": "Advanced",
     "status": "implemented",
-    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month,revenue,SUM(revenue) OVER(ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM t ORDER BY month",
+    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') AS month_key,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month_key,revenue,SUM(revenue) OVER(ORDER BY month_key ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM t ORDER BY month_key",
     "sqlserver": "WITH t AS (SELECT CONVERT(VARCHAR(7),ordered_on,120) month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY CONVERT(VARCHAR(7),ordered_on,120)) SELECT month,revenue,SUM(revenue) OVER(ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM t ORDER BY month",
-    "note": "Use typed date formatting for the month key."
+    "note": "Use typed date formatting for the month key. Use an explicit month_key alias to avoid PostgreSQL's month keyword."
   },
   {
     "id": "A1-6",
@@ -967,9 +967,9 @@
     "module": "A2",
     "level": "Advanced",
     "status": "implemented",
-    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month,revenue,revenue-LAG(revenue) OVER(ORDER BY month) FROM t",
+    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') AS month_key,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month_key,revenue,revenue-LAG(revenue) OVER(ORDER BY month_key) FROM t",
     "sqlserver": "WITH t AS (SELECT CONVERT(VARCHAR(7),ordered_on,120) month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY CONVERT(VARCHAR(7),ordered_on,120)) SELECT month,revenue,revenue-LAG(revenue) OVER(ORDER BY month) FROM t",
-    "note": "Use typed date formatting for the month key."
+    "note": "Use typed date formatting for the month key. Use an explicit month_key alias to avoid PostgreSQL's month keyword."
   },
   {
     "id": "A2-3",
@@ -1489,9 +1489,9 @@
     "module": "M3",
     "level": "Mastery",
     "status": "implemented",
-    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') month,store_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1,2),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY month ORDER BY revenue DESC,store_id) rn FROM t) SELECT month,store_id,revenue FROM r WHERE rn=1",
+    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') AS month_key,store_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1,2),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY month_key ORDER BY revenue DESC,store_id) rn FROM t) SELECT month_key,store_id,revenue FROM r WHERE rn=1",
     "sqlserver": "WITH t AS (SELECT CONVERT(VARCHAR(7),ordered_on,120) month,store_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY CONVERT(VARCHAR(7),ordered_on,120),store_id),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY month ORDER BY revenue DESC,store_id) rn FROM t) SELECT month,store_id,revenue FROM r WHERE rn=1",
-    "note": "Use typed date formatting for the month key."
+    "note": "Use typed date formatting for the month key. Use an explicit month_key alias to avoid PostgreSQL's month keyword."
   },
   {
     "id": "M3-5",
