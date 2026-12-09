@@ -127,7 +127,7 @@ def grade(engine,lab_id,sql,admin_secret,student_secret):
 
 def main():
     # Request is transmitted over stdin, not command-line arguments or logs.
-    raw=sys.stdin.buffer.read(MAX_REQUEST_BYTES+1)
+    raw=sys.stdin.buffer.readline(MAX_REQUEST_BYTES+1)
     try:
         if len(raw)>MAX_REQUEST_BYTES:
             raise ValueError("Oversized request.")
