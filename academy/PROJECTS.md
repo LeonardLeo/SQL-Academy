@@ -2,14 +2,14 @@
 
 Use the training database to answer the questions in each brief. Submit your SQL, results and the explanation requested. The marks below help you review your own work. These assignments are not graded automatically.
 
-Attempt each project before consulting the corresponding worked answers. The walkthroughs include the SQL, reporting assumptions and reconciliation checks; they do not automatically grade written submissions.
+Attempt each project before consulting the corresponding worked answers. In the browser Projects workspace, choose Reveal worked answer to load only the selected assignment reference. Hide it or change project to return to independent work. The walkthroughs include the SQL, reporting assumptions and reconciliation checks; they do not automatically grade written submissions.
 
 | Level | Worked answers |
 | --- | --- |
 | Beginner | [Five project walkthroughs](BEGINNER-WALKTHROUGHS.md) |
 | Intermediate | [Five project walkthroughs](INTERMEDIATE-WALKTHROUGHS.md) |
 | Advanced | [Five project walkthroughs](ADVANCED-WALKTHROUGHS.md) |
-| Mastery | Briefs and rubrics below; worked answers not yet available |
+| Mastery | [Five project walkthroughs](MASTERY-WALKTHROUGHS.md) |
 
 The reference SQL is covered by tests that compare results with independently computed expectations on two training datasets.
 
