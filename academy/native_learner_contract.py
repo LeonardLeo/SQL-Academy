@@ -7,7 +7,10 @@ from contextlib import closing
 
 from .labs import LABS, fixture, snapshot, statements
 
-SUPPORTED=tuple(f"L{i}" for i in (1,2,3,*range(9,21)))
+from .native_transaction_contract import TRANSACTIONS
+
+DML=tuple(f"L{i}" for i in (1,2,3,*range(9,21)))
+SUPPORTED=DML+TRANSACTIONS
 ENGINES=("postgres","sqlserver")
 MAX_SQL_BYTES=12000
 MAX_REQUEST_BYTES=16384
@@ -17,7 +20,7 @@ VERSION=1
 
 def task(lab_id):
     if lab_id not in SUPPORTED:
-        raise ValueError("This lab is not in the native DML learner pilot.")
+        raise ValueError("This lab is not in the native learner pilot.")
     return next(l for l in LABS if l["id"]==lab_id)
 
 
