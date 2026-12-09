@@ -161,10 +161,17 @@ def run():
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(ROOT/f"{label}-engines.jpg"),type="jpeg",quality=80,full_page=True)
             page.select_option("#native-level","Mastery")
-            assert page.locator("[data-native]").count()==5
+            assert page.locator("[data-native]").count()==10
             page.select_option("#native-engine","postgres")
             page.locator("#native-solution").click()
             expect(page.locator("#content")).to_contain_text("WITH RECURSIVE")
+            page.locator('[data-native="M-X10"]').click()
+            expect(page.locator("#content")).to_contain_text("Campaign association with complete follow-up")
+            page.locator("#native-solution").click()
+            expect(page.locator("#content")).to_contain_text("DATE '2025-12-31'")
+            page.select_option("#native-engine","sqlserver")
+            page.locator("#native-solution").click()
+            expect(page.locator("#content")).to_contain_text("DATEADD(day,30")
             page.locator('[data-mode="visual"]').click()
             expect(page.locator("#content h2")).to_have_text("Chart Studio")
             expect(page.locator("#visual-target svg")).to_be_visible(timeout=15000)
