@@ -70,7 +70,7 @@ def run(engine,lab_id,sql):
     token=secrets.token_hex(16)
     admin_secret,student_secret=password(),password()
     payload=json.dumps({**request,"admin_secret":admin_secret,"student_secret":student_secret},
-                       ensure_ascii=False,separators=(",",":")).encode("utf-8")
+                       ensure_ascii=False,separators=(",",":")).encode("utf-8")+b"\n"
     if len(payload)>MAX_REQUEST_BYTES:
         raise ValueError("Encoded submission exceeds the pilot request budget.")
     label=f"{LABEL}={token}"
