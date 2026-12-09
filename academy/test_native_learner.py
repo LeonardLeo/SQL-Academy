@@ -11,8 +11,9 @@ from academy.labs import fixture, snapshot
 
 
 def test_pilot_exact_scope():
-    assert c.SUPPORTED==("L1","L2","L3",*(f"L{i}" for i in range(9,21)))
-    assert len(c.SUPPORTED)==15
+    assert c.DML==("L1","L2","L3",*(f"L{i}" for i in range(9,21)))
+    assert c.TRANSACTIONS==("L6","L26","L27","L39")
+    assert len(c.SUPPORTED)==len(set(c.SUPPORTED))==19
 
 
 @pytest.mark.parametrize("lab_id",c.SUPPORTED)
@@ -22,7 +23,7 @@ def test_original_expected_state_and_unrelated_records(lab_id):
     assert not c.verdict(lab_id,{**expected,"unexpected":[]})
     assert not c.verdict(lab_id,{**expected,"purchases":[*expected["purchases"],(90,1,1)]})
     with closing(fixture()) as db:
-        assert not c.verdict(lab_id,snapshot(db))
+        assert c.verdict(lab_id,snapshot(db))==(lab_id=="L6")
 
 
 @pytest.mark.parametrize("engine,lab,sql",[
@@ -140,3 +141,34 @@ def test_worker_uses_only_learner_connection_for_submitted_sql(monkeypatch):
     monkeypatch.setattr(worker,"rows",lambda db,sql:c.expected("L2")[sql.split("FROM ")[1].split()[0]])
     result=worker.grade("postgres","L2",marker,"admin","learner")
     assert result["passed"] and (False,marker) in commands and (True,marker) not in commands
+
+
+@pytest.mark.parametrize("engine",c.ENGINES)
+@pytest.mark.parametrize("lab_id",c.TRANSACTIONS)
+def test_transaction_reference_trace_matches_real_sqlite_state(engine,lab_id):
+    from academy.native_transaction_contract import expected_trace,matches
+    trace=expected_trace(lab_id,engine)
+    assert trace[0]["kind"]=="begin" and trace[0]["in_transaction"]
+    assert not trace[-1]["in_transaction"]
+    assert trace[-1]["state"]==c.expected(lab_id)
+    assert matches(lab_id,engine,trace)
+    assert not matches(lab_id,engine,trace[-1:])
+    assert not matches(lab_id,engine,[{**record,"in_transaction":False} for record in trace])
+    assert not matches(lab_id,engine,[{**record,"state":trace[-1]["state"]} for record in trace])
+    if lab_id=="L27":
+        assert ("release" in [record["kind"] for record in trace])==(engine=="postgres")
+
+
+@pytest.mark.parametrize("engine,sql,expected",[
+    ("postgres","BEGIN;","begin"),("sqlserver","BEGIN TRANSACTION;","begin"),
+    ("postgres","ROLLBACK TO SAVEPOINT step;","rollback_step"),
+    ("sqlserver","ROLLBACK TRANSACTION step;","rollback_step"),
+    ("postgres","RELEASE SAVEPOINT step;","release"),
+    ("sqlserver","SAVE TRANSACTION step;","save"),
+    ("sqlserver","ROLLBACK TRANSACTION;","rollback"),
+    ("postgres","COMMIT WORK;","commit"),("postgres","UPDATE items SET stock=0;","update"),
+    ("postgres","SELECT 'BEGIN';","other"),("sqlserver","SAVE TRANSACTION wrong;","other")
+])
+def test_dialect_transaction_step_classifier(engine,sql,expected):
+    from academy.native_transaction_contract import kind
+    assert kind(sql,engine)==expected
