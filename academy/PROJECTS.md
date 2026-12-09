@@ -2,7 +2,16 @@
 
 Use the training database to answer the questions in each brief. Submit your SQL, results and the explanation requested. The marks below help you review your own work. These assignments are not graded automatically.
 
-After completing the five beginner projects, compare your work with the [beginner walkthroughs](BEGINNER-WALKTHROUGHS.md). The published SQL examples are checked against the training data at two seeds and scales. Intermediate, advanced and mastery projects currently have briefs and rubrics only.
+Attempt each project before consulting the corresponding worked answers. The walkthroughs include the SQL, reporting assumptions and reconciliation checks; they do not automatically grade written submissions.
+
+| Level | Worked answers |
+| --- | --- |
+| Beginner | [Five project walkthroughs](BEGINNER-WALKTHROUGHS.md) |
+| Intermediate | [Five project walkthroughs](INTERMEDIATE-WALKTHROUGHS.md) |
+| Advanced | [Five project walkthroughs](ADVANCED-WALKTHROUGHS.md) |
+| Mastery | Briefs and rubrics below; worked answers not yet available |
+
+The reference SQL is covered by tests that compare results with independently computed expectations on two training datasets.
 
 ## B-P1: Catalogue and inventory briefing
 
