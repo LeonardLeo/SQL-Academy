@@ -6,7 +6,7 @@ from flask import Flask,jsonify,request,render_template
 from .data import build,DATA_VERSION
 from .engine import public_curriculum,exercises,execute,grade,preview,schema_info
 from . import visual
-from .project_answers import project_walkthrough,project_hint
+from .project_answers import project_walkthrough,project_hint,run_project_query
 from .labs import lab_list,grade_lab,LABS,FIXTURE
 
 app=Flask(__name__)
@@ -51,6 +51,7 @@ def practice():
         action=payload.get("action")
         sql=payload.get("sql")
         exercise_id=payload.get("id")
+        if action=="project_run":return jsonify(run_project_query(exercise_id,payload.get("task"),payload.get("dataset"),sql))
         if action=="visual_target":return jsonify(visual.target(exercise_id))
         if action=="visual_run":return jsonify(visual.run(exercise_id,sql))
         if action=="visual_grade":return jsonify(visual.grade(exercise_id,sql))
