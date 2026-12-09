@@ -132,6 +132,21 @@ def provision(engine,seed=42,scale=1):
 def track():
     return json.loads((ROOT/"engine_track.json").read_text(encoding="utf-8"))
 
+def course_coverage():
+    """Inventory the original course, independent of supplementary native exercises."""
+    from .engine import exercises
+    entries=json.loads((ROOT/"native_curriculum.json").read_text(encoding="utf-8"))
+    originals=exercises()
+    if len(entries)!=len(originals) or {e["id"] for e in entries}!=set(originals):
+        raise ValueError("Native coverage inventory does not match the original curriculum.")
+    return entries
+
+def course_track():
+    from .engine import exercises
+    originals=exercises()
+    return [{**item,"sqlite":originals[item["id"]]["solution"],"ordered":originals[item["id"]]["ordered"]}
+            for item in course_coverage() if item["status"]=="implemented"]
+
 def scalar(v):
     if isinstance(v,(datetime.date,datetime.datetime)):return v.isoformat()
     if isinstance(v,decimal.Decimal):return float(v)
@@ -153,7 +168,7 @@ def verify(engine,seed=42,scale=1):
     from .engine import execute,GRADE_ROWS
     records=[]
     with closing(build(seed,scale)) as source,closing(connect(engine)) as db:
-        for item in track():
+        for item in track()+course_track():
             actual=result(db,item[engine],engine)
             reference=execute(source,item["sqlite"],GRADE_ROWS)
             passed,message=compare(actual,reference,item["ordered"])
@@ -186,8 +201,8 @@ def practice(engine,file,exercise=None,seed=42,scale=1):
     with closing(connect(engine)) as db:
         actual=result(db,sql,engine)
     if exercise:
-        item=next((x for x in track() if x["id"]==exercise),None)
-        if not item:raise ValueError("Unknown cross-engine exercise.")
+        item=next((x for x in track()+course_track() if x["id"]==exercise),None)
+        if not item:raise ValueError("Unknown or not-yet-ported native exercise.")
         from .engine import execute,GRADE_ROWS
         with closing(build(seed,scale)) as source:
             expected=execute(source,item["sqlite"],GRADE_ROWS)
