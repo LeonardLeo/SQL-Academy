@@ -179,3 +179,30 @@ Evidence:
 | Overall mean | 14.2 | Not release-ready; no mandatory gate waived |
 
 Next: verify L38 fix and the before/after retail fingerprint on both engines, exact final app/browser CI, and retrieve/inspect the latest native lab screenshots. Fix any defects before further scoring. Then design a least-privilege, separately isolated learner execution service and assessment protocol using NATIVE-LABS.md; do not expose administrator execution to the browser. Preserve the earlier DML smoke runner until a deliberate consolidation review. Native browser read-only practice, writable learner submissions, Chart Studio/project parity, educational/assessment audits and release validation remain outstanding.
+
+
+### Phase 9 continuation: verified references and experimental learner execution
+
+Exact prior final candidate 84eb875: native workflow 48329865097 passed both engines, 980 read-only comparisons and all 80 fixed writable reference executions. L38 correction is confirmed. Independently downloaded the two writable ledgers (artifacts 16298064615 and 16297819936): each contains 40 unique passing cases and identical before/after retail fingerprints covering 26 visible objects. The application workflow 48329864779 passed 993 Python + 46 Node tests but failed Chromium because the course coverage selector matched the new lab panel as well. Corrected selector in 285eed5; application 48333691569 passed 993 Python + 46 Node and live Chromium; native 48333691490 and workbook 48333691545 passed. Downloaded and inspected actual screenshots (artifact 16300668477), including 1440x2563 desktop and 390x4452 mobile lab scenario. No horizontal overflow in this browser scenario, but expanded native workspace remains excessively long and dense.
+
+Experimental native learner CLI implemented for exactly 15 DML labs L1–L3 and L9–L20: native_learner_contract.py, native_learner_worker.py, native_learner.py, Dockerfile.native-learner, test_native_learner.py, native_learner_check.py, native-learner.yml. Separate fresh native database and trusted helper containers per attempt; no published ports, host mounts, retail connection or Docker socket inside containers. Database network none, helper shares only that namespace. Random distinct per-attempt credentials; learner DML via restricted role, fixed privileged setup and final-state reads only. Limits on SQL bytes/statements, request/reply size, process time, CPU, memory and PIDs; cleanup scoped to random attempt label. Original SQLite reference provides expected state for both fixture tables. No HTTP execution route or automatic progress integration. The trusted helper receives both secrets; this is not the stronger separation required for a future request service. No hard disk quota, independent security review, comprehensive adversarial tests, image digest pinning or forced-termination recovery. The candidate must not be used for untrusted remote submissions.
+
+Actual learner integration validation pending; 21 cases per engine are configured, not verified results. Offline tests are added, not credited without passing logs. Earlier fixed-reference coverage is distinct from learner grading: verified 40/40 fixed references on each engine; verified native learner grading remains 0/40 until real pilot runs pass. The previous 15-lab DML reference smoke tests remain additional checks, not duplicate coverage. Native read-only browser execution, native writable browser grading, remaining 25 learner labs, Chart Studio/project parity and educational/accessibility/release work remain incomplete.
+
+### End-of-turn critical reassessment
+
+| Category | /20 | Reason |
+| --- | ---: | --- |
+| Curriculum breadth and depth | 16 | Unchanged: no comprehensive instructional review |
+| Teaching methodology | 15 | Unchanged: no learner observations |
+| Assessment quality | 16 | Unchanged: experimental native DML learner contract still needs real validation |
+| Native SQL environments | 16 | Fixed references now verified 40/40 on each engine; actual native learner grading not accepted, browser execution and parity outstanding |
+| SQL editor and developer experience | 14 | Unchanged: local experimental CLI does not complete native browser editor |
+| Business projects and portfolio work | 15 | Unchanged: native project parity incomplete |
+| Design, usability and accessibility | 13 | Unchanged: confirmed native reference panel readable, but 4452px mobile page and independent accessibility review outstanding |
+| Engineering, reliability and security | 15 | Unchanged: verified reference cleanup/fingerprints, experimental execution security and recovery not accepted |
+| Documentation and release preparation | 13 | Unchanged: pilot guide updated, release and clean-install evidence incomplete |
+| Independent validation and learner outcomes | 9 | Unchanged: independent learner/accessibility evaluation absent |
+| Overall mean | 14.2 | Not release-ready |
+
+Next acceptance work: inspect exact-head offline and real native learner workflow results, correct defects, independently inspect machine-readable case ledgers, validate cleanup and privilege boundaries and document actual pilot support. Do not expose the CLI through Flask. Then address stronger isolation/storage quotas and remaining learner lab assessment contracts, and native workspace navigation redesign. Continue all prior mandatory release requirements. Preserve original curriculum, workbook and QueryPracticum separation.
