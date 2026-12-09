@@ -2,7 +2,7 @@
 
 Use the training database to answer the questions in each brief. Submit your SQL, results and the explanation requested. The marks below help you review your own work. These assignments are not graded automatically.
 
-Attempt each project before consulting the corresponding worked answers. In the browser Projects workspace, choose Reveal worked answer to load only the selected assignment reference. Hide it or change project to return to independent work. The walkthroughs include the SQL, reporting assumptions and reconciliation checks; they do not automatically grade written submissions.
+Attempt each project before consulting the corresponding worked answers. In the browser Projects workspace, choose a task and request its first hint, a question to consider. If you need more help, reveal the second hint, a technical approach without the complete SQL. All 66 tasks have two hints. Choose Reveal worked answer only when ready to compare your work, then expand individual sections as needed. Hide the reference or change project to return to independent work. Hint progress is retained while switching tasks within the current project, and reset when leaving it. The walkthroughs include the SQL, reporting assumptions and reconciliation checks; they do not automatically grade written submissions.
 
 | Level | Worked answers |
 | --- | --- |
