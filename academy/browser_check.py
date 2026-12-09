@@ -357,7 +357,7 @@ def run():
             page.screenshot(path=str(ROOT/f"{label}-projects.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-mode="engines"]').click()
             expect(page.locator("#content h2").first).to_have_text("Native SQL environments")
-            expect(page.locator(".native-coverage-panel")).to_contain_text("200 of 200")
+            expect(page.locator(".native-coverage-panel").filter(has=page.locator("#native-course-exercise"))).to_contain_text("200 of 200")
             expect(page.locator("#native-course-exercise option")).to_have_count(50)
             page.select_option("#native-course-exercise","B1-5")
             expect(page.locator("#native-course-reference")).not_to_be_visible()
