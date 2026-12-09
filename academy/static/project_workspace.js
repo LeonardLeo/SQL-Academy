@@ -89,6 +89,43 @@ const ProjectWorkspace=(()=>{
         state.updated=typeof raw.updated==='string'?raw.updated.slice(0,40):null;
         return state;
     }
+    // Restore is intentionally stricter than loading old local storage. A malformed
+    // file must not replace working drafts with a partly normalized submission.
+    function validateBackup(project,raw){
+        const fail=()=>{throw Error('Backup contains invalid project data. Your current work has not been changed.')};
+        if(!raw||![1,2].includes(raw.version)||raw.id!==project.id||!Array.isArray(raw.tasks)||raw.tasks.length!==project.tasks.length||
+           !Array.isArray(raw.checks)||raw.checks.length!==project.checks.length||!Array.isArray(raw.marks)||raw.marks.length!==project.rubric.length)
+            throw Error('Choose a backup for this exact project and version.');
+        const isText=(v,max)=>typeof v==='string'&&v.length<=max;
+        const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+        if(!raw.checks.every(v=>typeof v==='boolean')||
+           !raw.marks.every((v,i)=>v===null||Number.isInteger(v)&&v>=0&&v<=project.rubric[i].marks)||
+           !isText(raw.summary,limit.summary)||typeof raw.assisted!=='boolean'||
+           !(raw.updated===null||isText(raw.updated,40)))fail();
+        if(raw.version===2&&(!Number.isInteger(raw.activeTask)||raw.activeTask<0||raw.activeTask>=raw.tasks.length))fail();
+        for(const task of raw.tasks){
+            if(!object(task)||!isText(task.notes,limit.notes)||typeof task.done!=='boolean'||
+               !(raw.version===1&&task.scripts===undefined)&&!isText(task.scripts,24000))fail();
+            const queries=raw.version===1?[{id:'q1',name:'Query 1',sql:task.sql,results:task.results}]:task.queries;
+            if(!Array.isArray(queries)||queries.length<1||queries.length>MAX_QUERIES)fail();
+            const ids=new Set();
+            for(const q of queries){
+                if(!object(q)||typeof q.id!=='string'||!/^q[1-6]$/.test(q.id)||ids.has(q.id)||
+                   !isText(q.name,80)||!isText(q.sql,limit.sql)||!object(q.results))fail();
+                ids.add(q.id);
+                for(const [name,record] of Object.entries(q.results)){
+                    if(!datasets.includes(name)||!object(record)||record.dataset!==name||
+                       !isText(record.data_version,80)||!isText(record.recorded,40)||typeof record.truncated!=='boolean'||
+                       !Array.isArray(record.rows)||record.rows.length>10||
+                       !Array.isArray(record.columns)||!record.columns.every(c=>isText(c,120))||
+                       !record.rows.every(row=>Array.isArray(row)&&row.every(cell=>typeof cell!=='string'||cell.length<=200))||
+                       !evidence(record))fail();
+                }
+            }
+            if(raw.version===2&&!ids.has(task.selected))fail();
+        }
+        return normalize(project,raw);
+    }
     function load(project){
         if(cache.has(project.id))return cache.get(project.id);
         let raw=null,warning='';
@@ -357,11 +394,9 @@ const ProjectWorkspace=(()=>{
                 if(file.size>8000000)throw Error('Backup exceeds 8 MB.');
                 const raw=JSON.parse(await file.text());
                 if(!active())return;
-                if(!raw||![1,2].includes(raw.version)||raw.id!==project.id||!Array.isArray(raw.tasks)||raw.tasks.length!==project.tasks.length||
-                   !Array.isArray(raw.checks)||raw.checks.length!==project.checks.length||!Array.isArray(raw.marks)||raw.marks.length!==project.rubric.length)
-                    throw Error('Choose a backup for this exact project and version.');
+                const restored=validateBackup(project,raw);
                 if(!confirm('Replace the saved work for '+project.id+' with this backup?'))return;
-                entry.state=normalize(project,raw);taskSelect.value=String(entry.state.activeTask);drawTask();drawReview();save();
+                entry.state=restored;taskSelect.value=String(entry.state.activeTask);drawTask();drawReview();save();
             }catch(error){if(active())saveStatus.textContent=error.message||'Unable to restore this backup.'}
         };
         $('project-reset').onclick=()=>{
@@ -372,5 +407,5 @@ const ProjectWorkspace=(()=>{
         // A reference can be opened after the editor is mounted.
         root.addEventListener('project-assistance-change',updateSummary);
     }
-    return {markup,bind,load,markAssisted,progress,normalize,fresh,evidence,report,stale,currentQuery,addQuery,removeQuery,queryLabel};
+    return {markup,bind,load,markAssisted,progress,normalize,fresh,evidence,report,stale,currentQuery,addQuery,removeQuery,queryLabel,validateBackup};
 })();
