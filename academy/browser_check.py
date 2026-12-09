@@ -103,6 +103,8 @@ def run():
             expect(page.locator("#project-task-progress")).to_have_text("0/3")
             page.locator("#project-draft-sql").fill("SELECT COUNT(*) AS orders FROM orders")
             page.locator("#project-draft-notes").fill("Count all order headers. The sample is synthetic.")
+            page.locator("details:has(#project-draft-scripts) summary").click()
+            page.locator("#project-draft-scripts").fill("SELECT COUNT(*) FROM order_lines;\nSELECT COUNT(*) FROM customers;")
             page.locator("#project-run").click()
             expect(page.locator("#project-run-status")).to_contain_text("1 rows returned",timeout=15000)
             expect(page.locator("#project-run-output")).to_contain_text("6000")
@@ -113,12 +115,15 @@ def run():
             expect(page.locator("#project-run-output")).to_contain_text("12000",timeout=15000)
             page.locator("#project-record").click()
             expect(page.locator("#project-evidence")).to_contain_text("Alternate: 1 rows recorded")
+            page.locator("#project-evidence details summary").last.click()
+            expect(page.locator("#project-evidence details[open] table")).to_contain_text("12000")
+            page.locator("#project-evidence details summary").last.click()
             page.locator("#project-task-done").check()
             expect(page.locator("#project-task-progress")).to_have_text("1/3")
-            page.locator(".project-submission-section summary").first.click()
+            page.locator("details:has(#project-checks) summary").click()
             page.locator("#project-checks input").first.check()
             expect(page.locator("#project-check-progress")).to_contain_text("1/")
-            page.locator(".project-submission-section summary").nth(1).click()
+            page.locator("details:has(#project-rubric) summary").click()
             page.locator("#project-rubric select").first.select_option("0")
             expect(page.locator("#project-mark-progress")).to_contain_text("0/")
             page.locator("#project-summary").fill("Reconcile orders independently before claiming results.")
@@ -140,7 +145,7 @@ def run():
             with page.expect_download() as submission:
                 page.locator("#project-export").click()
             report=Path(submission.value.path()).read_text(encoding="utf-8")
-            assert "B-P1" in report and "STALE:" in report and "not automatically graded" in report
+            assert "B-P1" in report and "STALE:" in report and "not automatically graded" in report and "SELECT COUNT(*) FROM order_lines;" in report
             with page.expect_download() as backup:
                 page.locator("#project-backup").click()
             backup_path=backup.value.path()
@@ -338,6 +343,7 @@ def run():
             expect(page.locator("#project-draft-sql")).to_have_value("SELECT COUNT(*) AS orders FROM orders WHERE status='Completed'")
             expect(page.locator("#project-task-progress")).to_have_text("1/3")
             expect(page.locator("#project-assistance")).to_contain_text("Worked reference opened")
+            expect(page.locator("#project-draft-scripts")).to_have_value("SELECT COUNT(*) FROM order_lines;\nSELECT COUNT(*) FROM customers;")
             expect(page.locator("#project-evidence")).to_contain_text("Alternate")
             page.locator('[data-mode="visual"]').click()
             expect(page.locator("#visual-history")).to_contain_text("Attempt 2")
