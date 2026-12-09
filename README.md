@@ -75,7 +75,7 @@ The scale 20 export has 2,310,232 physical records, including 120,000 orders and
 
 ## Labs and projects
 
-The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment.
+The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment. After attempting the assignments, compare your work with the [beginner](academy/BEGINNER-WALKTHROUGHS.md), [intermediate](academy/INTERMEDIATE-WALKTHROUGHS.md) and [advanced](academy/ADVANCED-WALKTHROUGHS.md) walkthroughs. They explain the SQL, assumptions and independent checks for 15 projects. Mastery projects currently have assignment briefs and rubrics.
 
 ## PostgreSQL and SQL Server
 
