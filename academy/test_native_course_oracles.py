@@ -8,7 +8,6 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
-from itertools import groupby
 from statistics import median
 
 import pytest
@@ -118,7 +117,7 @@ def expectations(db):
         "M1-2":[(month,*row) for month,row in cohorts.items()],
         "M1-4":[(median(order_net.values()),)],
         "M3-5":streaks,
-        "M4-1":[(sid,n,on_time,ratio(100*on_time,valid) if valid else None) for sid,(n,on_time,valid) in supplier.items()],
+        "M4-1":[(sid,n,on_time if valid else None,ratio(100*on_time,valid) if valid else None) for sid,(n,on_time,valid) in supplier.items()],
         "M5-7":[(cid,*row) for cid,row in campaigns.items()],
         "M6-2":prices,
         "M7-1":[(revenue,revenue,0)],
@@ -139,3 +138,23 @@ def test_independent_course_expectation(dataset,exercise_id):
     actual=execute(db,exercise["solution"],GRADE_ROWS)
     passed,message=compare(actual,{"columns":actual["columns"],"rows":expected[exercise_id]},exercise["ordered"])
     assert passed,exercise_id+": "+message
+
+
+@pytest.mark.parametrize("exercise_id",["M4-1","M4-7"])
+def test_missing_receipt_dates_do_not_become_late_deliveries(exercise_id):
+    """Exercise the portable CASE expressions on deliberately incomplete data."""
+    from academy.engines import course_track
+    port=next(item for item in course_track() if item["id"]==exercise_id)
+    with closing(build(42,1)) as db:
+        supplier=db.execute("SELECT supplier_id FROM purchase_orders WHERE status='Received' ORDER BY supplier_id LIMIT 1").fetchone()[0]
+        db.execute("UPDATE purchase_orders SET received_on=NULL WHERE supplier_id=? AND status='Received'",(supplier,))
+        expected=execute(db,port["sqlite"],GRADE_ROWS)
+        if exercise_id=="M4-1":
+            row=next(row for row in expected["rows"] if row[0]==supplier)
+            assert row[2:] == [None,None]
+        for dialect in ("postgres","sqlserver"):
+            # These two translated queries use a portable SQL subset, including
+            # CASE, explicit JOINs and SQLite-supported NULLS LAST. Native
+            # execution itself is independently checked in the engine matrix.
+            actual=execute(db,port[dialect],GRADE_ROWS)
+            assert compare(actual,expected,port["ordered"])[0],dialect
