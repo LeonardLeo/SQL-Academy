@@ -82,3 +82,25 @@ def project_hint(project_id, task, step):
     if not 1 <= task <= len(hints):
         raise KeyError(task)
     return {"id": project_id, "task": task, "step": step, "text": hints[task - 1][step - 1]}
+
+
+def run_project_query(project_id, task, dataset, sql):
+    """Run a single read-only project query. Results are practice evidence, not grades."""
+    from contextlib import closing
+    from .data import build, DATA_VERSION
+    from .engine import execute, preview, validate_sql, SEEDS, SCALES
+    if not isinstance(project_id, str) or not PROJECT_ID.fullmatch(project_id):
+        raise ValueError("Unknown project.")
+    projects = json.loads((ROOT / "projects.json").read_text(encoding="utf-8"))
+    project = next((p for p in projects if p["id"] == project_id), None)
+    if project is None or type(task) is not int or not 1 <= task <= len(project["tasks"]):
+        raise ValueError("Unknown project task.")
+    if not isinstance(dataset, str) or dataset not in ("standard", "alternate"):
+        raise ValueError("Choose the standard or alternate dataset.")
+    sql = validate_sql(sql)
+    seed = SEEDS[0 if dataset == "standard" else 1]
+    scale = SCALES[seed]
+    with closing(build(seed, scale)) as db:
+        result = preview(execute(db, sql))
+    return {**result, "id": project_id, "task": task, "dataset": dataset,
+            "seed": seed, "scale": scale, "data_version": DATA_VERSION}
