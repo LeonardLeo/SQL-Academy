@@ -156,8 +156,8 @@ const ProjectWorkspace=(()=>{
     }
     function markup(project){
         return '<div class="project-submission-head"><div><h3>Your project workspace</h3><p>Write, run and record your own analysis. This is a local portfolio draft, not an automatically graded assignment.</p></div><span id="project-local-state" class="project-local-state"></span></div>'+
-            '<div class="project-progress-grid"><div><strong id="project-task-progress"></strong><span>Tasks complete</span></div><div><strong id="project-check-progress"></strong><span>Checks complete</span></div><div><strong id="project-mark-progress"></strong><span>Self-assessed marks</span></div></div>'+
-            '<label class="filter-label" for="project-draft-task">Work on task<select id="project-draft-task">'+project.tasks.map((_,i)=>'<option value="'+i+'">Task '+(i+1)+'</option>').join('')+'</select></label>'+
+            '<p id="project-save-status" role="status" aria-live="polite"></p><div class="project-progress-grid"><div><strong id="project-task-progress"></strong><span>Tasks complete</span></div><div><strong id="project-check-progress"></strong><span>Checks complete</span></div><div><strong id="project-mark-progress"></strong><span>Self-assessed marks</span></div></div>'+
+            '<div class="project-pane" id="project-pane-work" role="tabpanel" aria-labelledby="project-tab-work" hidden><label class="filter-label" for="project-draft-task">Work on task<select id="project-draft-task">'+project.tasks.map((_,i)=>'<option value="'+i+'">Task '+(i+1)+'</option>').join('')+'</select></label>'+
             '<p id="project-draft-prompt" class="project-task-prompt"></p><button type="button" id="project-get-hint">Get a hint for this task</button>'+
             '<div class="project-query-bank"><div class="project-query-bank-head"><strong>Query notebook</strong><span id="project-query-count"></span></div><div class="project-query-controls"><label class="filter-label" for="project-query-select">Saved query<select id="project-query-select"></select></label><button type="button" id="project-add-query">Add query</button><button type="button" id="project-delete-query">Delete query</button></div><label class="project-field-label" for="project-query-name">Query name<input id="project-query-name" maxlength="80" placeholder="e.g. Revenue reconciliation"></label></div><label class="project-field-label" for="project-draft-sql">SQL draft</label><textarea id="project-draft-sql" class="editor project-draft-sql" rows="9" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Write one read-only SQL statement to test"></textarea>'+
             '<details class="project-submission-section" id="project-schema"><summary>Database reference</summary><label class="filter-label" for="project-schema-table">Table or view<select id="project-schema-table"></select></label><div id="project-schema-columns"></div></details><div class="project-run-controls"><label class="filter-label" for="project-dataset">Training dataset<select id="project-dataset"><option value="standard">Standard · seed 42 / scale 1</option><option value="alternate">Alternate · seed 117 / scale 2</option></select></label><button type="button" class="primary" id="project-run">Run SQL</button><button type="button" id="project-record" disabled>Record result</button></div>'+
@@ -165,12 +165,12 @@ const ProjectWorkspace=(()=>{
             '<details class="project-submission-section"><summary>Supporting SQL scripts</summary><p>Save additional queries required for this task. These are included in your submission but not executed as a batch. Copy an individual statement into the SQL draft to run it.</p><label class="project-field-label" for="project-draft-scripts">Additional SQL</label><textarea id="project-draft-scripts" class="project-draft-sql" rows="6" maxlength="24000" spellcheck="false" autocomplete="off" placeholder="Save supporting queries, checks and alternate approaches"></textarea></details>'+
             '<label class="project-field-label" for="project-draft-notes">Analysis, evidence and limitations</label><textarea id="project-draft-notes" rows="4" maxlength="8000" placeholder="Explain your results, grain, assumptions and checks"></textarea>'+
             '<label class="project-check-line"><input type="checkbox" id="project-task-done"> I have completed this task</label>'+
-            '<details class="project-submission-section"><summary>Reconciliation checklist</summary><div id="project-checks"></div></details>'+
+            '<div class="project-pane-next"><button type="button" class="primary" data-project-jump="review">Review your project</button></div></div><div class="project-pane" id="project-pane-review" role="tabpanel" aria-labelledby="project-tab-review" hidden><h3>Submission evidence</h3><p class="keynote">Review all named queries and their recorded results. Stale results remain historical evidence.</p><div id="project-review-evidence"></div><details class="project-submission-section" open><summary>Reconciliation checklist</summary><div id="project-checks"></div></details>'+
             '<details class="project-submission-section"><summary>Self-assessment rubric</summary><p>Choose your own mark for each original criterion. Unscored criteria are not zero marks and nothing here counts toward verified course progress.</p><div id="project-rubric"></div></details>'+
             '<label class="project-field-label" for="project-summary">Final findings and recommendations</label><textarea id="project-summary" rows="5" maxlength="12000" placeholder="Summarise the business findings and limitations"></textarea>'+
-            '<p id="project-assistance"></p><p id="project-save-status" role="status" aria-live="polite"></p>'+
+            '<p id="project-assistance"></p>'+
             '<div class="project-export-controls"><button type="button" id="project-export" class="primary">Export submission</button><button type="button" id="project-backup">Export backup JSON</button><button type="button" id="project-restore">Restore backup</button><input id="project-import" type="file" accept=".json,application/json" hidden><button type="button" id="project-reset">Clear this project</button></div>'+
-            '<p class="keynote">Saved in this browser only. Export a backup before clearing site data or moving to another device.</p>';
+            '<p class="keynote">Saved in this browser only. Export a backup before clearing site data or moving to another device.</p></div>';
     }
     function bindSchemaReference(schema){
         const select=document.getElementById('project-schema-table'),target=document.getElementById('project-schema-columns');
@@ -221,7 +221,31 @@ const ProjectWorkspace=(()=>{
             saveStatus.textContent=entry.warning|| (entry.state.updated?'Saved in this browser.':'No local changes yet.');
         }
         function save(){
-            persist(project,entry);updateSummary();
+            persist(project,entry);updateSummary();renderReviewEvidence();
+        }
+        function renderReviewEvidence(){
+            const target=$('project-review-evidence');target.replaceChildren();
+            entry.state.tasks.forEach((task,index)=>{
+                const group=document.createElement('details'),heading=document.createElement('summary');
+                group.className='project-submission-section project-review-group';
+                const count=task.queries.reduce((n,q)=>n+Object.keys(q.results).length,0);
+                heading.textContent='Task '+(index+1)+' · '+task.queries.length+' queries · '+count+' recorded results';
+                group.appendChild(heading);
+                for(const q of task.queries){
+                    const item=document.createElement('div');item.className='project-review-item';
+                    const name=document.createElement('strong');name.textContent=queryLabel(q);item.appendChild(name);
+                    const info=document.createElement('p');info.textContent=datasets.map(d=>{
+                        const e=q.results[d];return d+': '+(!e?'not recorded':e.row_count+' rows'+(stale(q,e,dataVersion)?' · stale':' · current'));
+                    }).join(' | ');item.appendChild(info);
+                    const open=document.createElement('button');open.type='button';open.textContent='Open query';
+                    open.onclick=()=>{
+                        taskSelect.value=String(index);task.selected=q.id;drawTask();save();
+                        root.dispatchEvent(new CustomEvent('project-open-work',{bubbles:true}));
+                    };
+                    item.appendChild(open);group.appendChild(item);
+                }
+                target.appendChild(group);
+            });
         }
         function renderEvidence(){
             const target=$('project-evidence');target.replaceChildren();
@@ -278,7 +302,7 @@ const ProjectWorkspace=(()=>{
                 select.value=entry.state.marks[i]===null?'':String(entry.state.marks[i]);
                 select.onchange=()=>{entry.state.marks[i]=select.value===''?null:Number(select.value);save()};label.appendChild(select);rubric.appendChild(label);
             });
-            summary.value=entry.state.summary;updateSummary();
+            summary.value=entry.state.summary;updateSummary();renderReviewEvidence();
         }
         sql.oninput=()=>{query().sql=sql.value;invalidate();renderEvidence();save()};
         queryName.oninput=()=>{query().name=queryName.value;querySelect.selectedOptions[0].textContent=queryLabel(query());save()};
