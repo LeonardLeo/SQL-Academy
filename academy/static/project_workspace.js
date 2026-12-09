@@ -20,7 +20,7 @@ const ProjectWorkspace=(()=>{
         const columns=raw.columns.map(c=>string(c,120));
         const rows=[];
         let truncated=raw.rows.length>10||raw.row_count>raw.rows.length;
-        if(raw.rows.length>100||raw.rows.length>raw.row_count)return null;
+        if(raw.rows.length>100||raw.rows.length>raw.row_count||raw.seed!==(raw.dataset==='standard'?42:117)||raw.scale!==(raw.dataset==='standard'?1:2))return null;
         for(const row of raw.rows.slice(0,10)){
             if(!Array.isArray(row)||row.length!==columns.length)return null;
             const clean=[];
@@ -90,8 +90,8 @@ const ProjectWorkspace=(()=>{
         const max=project.rubric.reduce((n,r)=>n+r.marks,0);
         return {completed,checks,marked,score,max,ready:completed===project.tasks.length&&checks===project.checks.length&&marked===project.rubric.length};
     }
-    const stale=(task,record)=>task.sql!==record.sql;
-    function report(project,state){
+    const stale=(task,record,dataVersion)=>task.sql!==record.sql||(dataVersion!==undefined&&record.data_version!==String(dataVersion));
+    function report(project,state,dataVersion){
         const p=progress(project,state);
         const lines=[project.id+' — '+project.title,'Local learner submission (not automatically graded)',
             'Exported: '+new Date().toISOString(),'Reference opened: '+(state.assisted?'Yes':'No'),
@@ -105,7 +105,7 @@ const ProjectWorkspace=(()=>{
                 const record=task.results[name];if(!record)continue;
                 lines.push('Recorded '+name+' result: seed '+record.seed+', scale '+record.scale+
                     ', data version '+record.data_version+', '+record.row_count+' rows.',
-                    stale(task,record)?'STALE: SQL has changed since this result was recorded.':'Matches saved SQL draft.',
+                    stale(task,record,dataVersion)?'STALE: SQL or training data version has changed since this result was recorded.':'Matches saved SQL draft and training data version.',
                     'Captured preview ('+record.rows.length+' rows; cells may be shortened):',
                     JSON.stringify({columns:record.columns,rows:record.rows},null,2));
             }
@@ -139,7 +139,7 @@ const ProjectWorkspace=(()=>{
             '<div class="project-export-controls"><button type="button" id="project-export" class="primary">Export submission</button><button type="button" id="project-backup">Export backup JSON</button><button type="button" id="project-restore">Restore backup</button><input id="project-import" type="file" accept=".json,application/json" hidden><button type="button" id="project-reset">Clear this project</button></div>'+
             '<p class="keynote">Saved in this browser only. Export a backup before clearing site data or moving to another device.</p>';
     }
-    function bind(project){
+    function bind(project,dataVersion){
         const $=id=>document.getElementById(id);
         const root=$('project-draft-sql'),entry=load(project);
         if(!root)return;
@@ -153,8 +153,8 @@ const ProjectWorkspace=(()=>{
             const p=progress(project,entry.state);
             $('project-task-progress').textContent=p.completed+'/'+project.tasks.length;
             $('project-check-progress').textContent=p.checks+'/'+project.checks.length;
-            $('project-mark-progress').textContent=p.marked?p.score+'/'+p.max:'—/'+p.max;
-            $('project-local-state').textContent=p.ready?'Self-review complete':entry.state.updated?'In progress':'Not started';
+            $('project-mark-progress').textContent=p.marked?p.score+'/'+p.max+' ('+p.marked+'/'+project.rubric.length+')':'—/'+p.max;
+            $('project-local-state').textContent=p.ready?'Self-review complete':(p.completed||p.checks||p.marked||entry.state.summary||entry.state.assisted||entry.state.tasks.some(t=>t.sql||t.notes||Object.keys(t.results).length))?'In progress':'Not started';
             $('project-assistance').textContent=entry.state.assisted?'Worked reference opened for this project. Self-assessment remains separate.':'Worked reference not opened for this project.';
             const row=document.querySelector('[data-project="'+project.id+'"] .project-catalogue-progress');
             if(row)row.textContent=p.completed+'/'+project.tasks.length+' tasks';
@@ -168,9 +168,9 @@ const ProjectWorkspace=(()=>{
             for(const name of datasets){
                 const e=task().results[name];if(!e)continue;
                 const p=document.createElement('p');
-                p.className='project-evidence-row'+(stale(task(),e)?' project-stale':'');
+                p.className='project-evidence-row'+(stale(task(),e,dataVersion)?' project-stale':'');
                 p.textContent=name[0].toUpperCase()+name.slice(1)+': '+e.row_count.toLocaleString('en-GB')+
-                    ' rows recorded; '+e.rows.length+' preview rows saved.'+(stale(task(),e)?' Stale — SQL changed since recording.':' Matches current SQL.');
+                    ' rows recorded; '+e.rows.length+' preview rows saved.'+(stale(task(),e,dataVersion)?' Stale — SQL or training data version changed since recording.':' Matches current SQL and data version.');
                 target.appendChild(p);
             }
         }
@@ -237,7 +237,7 @@ const ProjectWorkspace=(()=>{
             if(!captured){status.textContent='Could not record this result. Narrow the query and try again.';return}
             task().results[captured.dataset]=captured;renderEvidence();save();status.textContent='Result recorded locally. A bounded preview is included in your submission.';
         };
-        $('project-export').onclick=()=>download(project.id+'-submission.txt',report(project,entry.state),'text/plain;charset=utf-8');
+        $('project-export').onclick=()=>download(project.id+'-submission.txt',report(project,entry.state,dataVersion),'text/plain;charset=utf-8');
         $('project-backup').onclick=()=>download(project.id+'-backup.json',JSON.stringify(entry.state,null,2),'application/json');
         $('project-restore').onclick=()=>$('project-import').click();
         $('project-import').onchange=async e=>{
@@ -261,5 +261,5 @@ const ProjectWorkspace=(()=>{
         // A reference can be opened after the editor is mounted.
         root.addEventListener('project-assistance-change',updateSummary);
     }
-    return {markup,bind,load,markAssisted,progress};
+    return {markup,bind,load,markAssisted,progress,normalize,fresh,evidence,report,stale};
 })();
