@@ -134,9 +134,8 @@ const ProjectWorkspace=(()=>{
             snapshot=localStorage.getItem(prefix+project.id);
             if(snapshot!==null){
                 raw=JSON.parse(snapshot);
-                if(!raw||![1,2].includes(raw.version)||raw.id!==project.id||!Array.isArray(raw.tasks)){
-                    blocked=true;warning='Existing saved data uses an unknown or invalid format. It has not been overwritten. Export your session or explicitly restore/reset the project.';
-                }
+                try{validateBackup(project,raw)}
+                catch(_){blocked=true;warning='Existing saved data uses an unknown or invalid format. It has not been overwritten. Export your session or explicitly restore/reset the project.'}
             }
         }catch(_){
             blocked=snapshot!==undefined;
@@ -150,7 +149,10 @@ const ProjectWorkspace=(()=>{
         entry.state.updated=new Date().toISOString();
         try{
             const key=prefix+project.id,current=localStorage.getItem(key);
-            // Never silently overwrite another tab's newer work.
+            // Detect intervening writes since this session loaded. The check is best-effort, not an atomic cross-tab lock.
+            if(entry.snapshot===undefined){
+                entry.warning='Browser storage could not be read when this project opened. Export your session before reloading.';return false;
+            }
             if(current!==entry.snapshot){
                 entry.warning='This project changed in another tab. Your current edits are kept in this session only; export a backup before reloading.';return false;
             }
