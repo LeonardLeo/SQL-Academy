@@ -2,6 +2,8 @@
 
 Use the training database to answer the questions in each brief. Submit your SQL, results and the explanation requested. The marks below help you review your own work. These assignments are not graded automatically.
 
+After completing the five beginner projects, compare your work with the [beginner walkthroughs](BEGINNER-WALKTHROUGHS.md). The published SQL examples are checked against the training data at two seeds and scales. Intermediate, advanced and mastery projects currently have briefs and rubrics only.
+
 ## B-P1: Catalogue and inventory briefing
 
 **Level:** Beginner
