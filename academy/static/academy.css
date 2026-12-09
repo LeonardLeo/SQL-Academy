@@ -49,3 +49,40 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:480px){.project-reference-section{padding:0 9px}.project-hints li{padding:10px}.project-guidance button,#project-reveal{max-width:100%;white-space:normal}}
 
 @media(max-width:700px){.project-reference-section .example{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}}
+
+/* Independent project workspace: a submission ledger, distinct from the scored editor. */
+.project-catalogue-progress{display:block;font-size:11px;color:#51637a;font-weight:500;margin-top:4px}
+.project-submission{min-width:0;border-top:3px solid #315ea8}
+.project-submission-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.project-submission-head h3{font-size:21px;letter-spacing:-.35px}
+.project-local-state{font-size:11px;line-height:1.3;border:1px solid #cbd9eb;border-radius:5px;padding:5px 8px;color:#214c91;background:#eef4ff;font-weight:650;max-width:100%}
+.project-progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.project-progress-grid>div{border:1px solid #dce1e7;padding:12px 10px;border-radius:8px;background:#f8fafc;min-width:0}
+.project-progress-grid strong{display:block;font-size:23px;font-weight:650;color:#243b5b;letter-spacing:-.5px}
+.project-progress-grid span{display:block;font-size:11px;color:#536377;overflow-wrap:anywhere}
+.project-field-label{font-weight:650;font-size:13px;display:block;margin:16px 0 6px;color:#223044}
+.project-task-prompt{font-size:14px;font-weight:600;line-height:1.5;background:#f1f5fa;padding:10px 12px;border-left:3px solid #315ea8}
+.project-submission textarea{width:100%;min-width:0;display:block;border:1px solid #c7d0db;border-radius:6px;background:white;padding:11px;resize:vertical;line-height:1.55}
+.project-submission textarea.project-draft-sql{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#1d2d40;color:#f3f5f8;caret-color:white;tab-size:2;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-draft-sql::placeholder{color:#b8c8db}
+.project-run-controls,.project-export-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:12px 0}
+.project-run-controls .filter-label{margin:0;flex:1 1 220px;min-width:0}
+.project-run-controls select{width:100%;min-width:0}
+.project-run-controls button,.project-export-controls button{max-width:100%;white-space:normal}
+#project-run[aria-disabled=true]{opacity:.7;cursor:default}
+#project-run-status,#project-save-status{min-height:1.4em;font-size:12px;overflow-wrap:anywhere}
+#project-run-output{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#project-run-output .scroll{max-height:320px;overflow:auto}
+.project-evidence-row{border-left:3px solid #315ea8;background:#eef4ff;padding:8px 10px;font-size:12px;overflow-wrap:anywhere}
+.project-evidence-row.project-stale{border-color:#9b502b;background:#fff5ed;color:#743b24}
+.project-check-line{display:flex;align-items:flex-start;gap:9px;padding:9px 0;font-size:13px;line-height:1.5;cursor:pointer}
+.project-check-line input{flex:0 0 auto;margin:3px 0 0;accent-color:#315ea8}
+.project-submission-section{border:1px solid #dce1e7;border-radius:8px;padding:0 12px;margin:10px 0;min-width:0}
+.project-submission-section summary{font-size:14px;font-weight:650;padding:12px 0;cursor:pointer}
+.project-submission-section[open] summary{border-bottom:1px solid #dce1e7}
+.project-submission-section summary:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+.project-rubric-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,auto);align-items:center;gap:8px;border-bottom:1px solid #e7ebf0;padding:9px 0;font-size:13px}
+.project-rubric-row:last-child{border:0}
+.project-rubric-row select{min-width:0;width:100%;padding:6px;border:1px solid #c7d0db;border-radius:5px;background:white}
+#project-assistance{font-size:12px;color:#536377}
+@media(max-width:480px){.project-progress-grid{gap:5px}.project-progress-grid>div{padding:8px 6px}.project-progress-grid strong{font-size:19px}.project-progress-grid span{font-size:10px}.project-run-controls button{flex:1 1 110px}.project-export-controls button{flex:1 1 130px}.project-rubric-row{grid-template-columns:minmax(0,1fr) 92px}.project-submission textarea{font-size:16px}.project-submission textarea.project-draft-sql{font-size:13px}}
