@@ -164,35 +164,68 @@ def result(db,sql,engine):
     if len(rows)>15000:raise ValueError("Result too large; narrow the query.")
     return {"columns":cols,"rows":[[scalar(v) for v in row] for row in rows]}
 
-def verify(engine,seed=42,scale=1):
+def verify(engine,seed=42,scale=1,report=None):
+    """Compare every reference independently; retain a machine-readable result ledger."""
     from .engine import execute,GRADE_ROWS
+    from .data import DATA_VERSION
     records=[]
-    with closing(build(seed,scale)) as source,closing(connect(engine)) as db:
-        for item in track()+course_track():
-            actual=result(db,item[engine],engine)
-            reference=execute(source,item["sqlite"],GRADE_ROWS)
-            passed,message=compare(actual,reference,item["ordered"])
-            records.append({"id":item["id"],"passed":passed,"rows":len(actual["rows"])})
-            if not passed:raise AssertionError(item["id"]+": "+message)
-            print("PASS",engine,item["id"],len(actual["rows"]),flush=True)
-        # Execute the identical five portable mastery audit queries on each native engine.
-        audits=native_queries()
-        if len(audits)!=5:
-            raise AssertionError("Expected five portable mastery audit queries.")
-        for query_id,sql in audits:
-            actual=result(db,sql,engine)
-            reference=execute(source,sql,GRADE_ROWS)
-            passed,message=compare(actual,reference,True)
-            records.append({"id":query_id,"passed":passed,"rows":len(actual["rows"])})
-            if not passed:raise AssertionError(query_id+": "+message)
-            print("PASS",engine,query_id,len(actual["rows"]),flush=True)
-        # Test read-only permissions without writing data.
-        try:
-            db.cursor().execute("UPDATE products SET active=0 WHERE 1=0")
-        except Exception:
-            print("PASS read-only permission",flush=True)
-        else:
-            raise AssertionError("Student role unexpectedly has UPDATE permission")
+    checks=[]
+    original=course_track()
+    supplemental=track()
+    audits=native_queries()
+    if len(audits)!=5:
+        raise AssertionError("Expected five portable mastery audit queries.")
+    items=[("supplemental",item["id"],item[engine],item["sqlite"],item["ordered"]) for item in supplemental]
+    items.extend(("course",item["id"],item[engine],item["sqlite"],item["ordered"]) for item in original)
+    items.extend(("audit",query_id,sql,sql,True) for query_id,sql in audits)
+    if len({item[1] for item in items})!=len(items):
+        raise ValueError("Duplicate native verification IDs.")
+    server_version=None
+    try:
+        with closing(build(seed,scale)) as source,closing(connect(engine)) as db:
+            cur=db.cursor()
+            cur.execute("SELECT version()" if engine=="postgres" else "SELECT @@VERSION")
+            server_version=str(cur.fetchone()[0])
+            for group,query_id,sql,reference_sql,ordered in items:
+                entry={"id":query_id,"group":group,"ordered":ordered,"passed":False,
+                       "rows":None,"expected_rows":None,"message":None}
+                try:
+                    reference=execute(source,reference_sql,GRADE_ROWS)
+                    entry["expected_rows"]=len(reference["rows"])
+                    actual=result(db,sql,engine)
+                    entry["rows"]=len(actual["rows"])
+                    entry["passed"],entry["message"]=compare(actual,reference,ordered)
+                except Exception as exc:
+                    # The references are checked-in SQL against synthetic training data.
+                    # Include the offending ID/type; do not log credentials or connection strings.
+                    entry["message"]=type(exc).__name__
+                records.append(entry)
+                if entry["passed"]:
+                    print("PASS",engine,query_id,entry["rows"],flush=True)
+                else:
+                    print("FAIL",engine,query_id,entry["message"],flush=True)
+            # DML permission must be denied specifically, not merely fail for any reason.
+            try:
+                db.cursor().execute("UPDATE products SET active=0 WHERE 1=0")
+            except Exception as exc:
+                denied=(getattr(exc,"sqlstate",None)=="42501" or getattr(exc,"sqlstate",None)=="25006"
+                        if engine=="postgres" else bool(exc.args and exc.args[0]==229))
+                checks.append({"id":"read_only_update","passed":denied,"message":type(exc).__name__})
+                print("PASS read-only permission" if denied else "FAIL read-only permission",flush=True)
+            else:
+                checks.append({"id":"read_only_update","passed":False,"message":"UPDATE was allowed"})
+    finally:
+        if report is not None:
+            payload={"format_version":1,"engine":engine,"server_version":server_version,
+                     "seed":seed,"scale":scale,"data_version":DATA_VERSION,
+                     "planned":len(items),"completed":len(records),
+                     "passed":sum(r["passed"] for r in records),
+                     "records":records,"checks":checks}
+            path=Path(report)
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text(json.dumps(payload,indent=2)+"\n",encoding="utf-8")
+    if len(records)!=len(items) or any(not r["passed"] for r in records) or not checks or any(not c["passed"] for c in checks):
+        raise AssertionError("Native verification failed: "+", ".join(r["id"] for r in records if not r["passed"]))
     return records
 
 def practice(engine,file,exercise=None,seed=42,scale=1):
@@ -238,10 +271,11 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int,default=42)
     parser.add_argument("--scale",type=int,choices=range(1,21),default=1)
     parser.add_argument("--file",type=Path)
+    parser.add_argument("--report",type=Path,help="Write a JSON ledger for native verification")
     parser.add_argument("--exercise")
     args=parser.parse_args()
     if args.action=="provision":provision(args.engine,args.seed,args.scale)
-    elif args.action=="verify":verify(args.engine,args.seed,args.scale)
+    elif args.action=="verify":verify(args.engine,args.seed,args.scale,args.report)
     elif args.action=="lab":native_lab(args.engine)
     elif args.file:practice(args.engine,args.file,args.exercise,args.seed,args.scale)
     else:parser.error("--file is required for practice")
