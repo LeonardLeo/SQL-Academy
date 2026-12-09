@@ -6,7 +6,7 @@ const ProjectWorkspace=(()=>{
     const limit={sql:12000,notes:8000,summary:12000};
     const datasets=['standard','alternate'];
     const string=(v,max)=>typeof v==='string'?v.slice(0,max):'';
-    const emptyTask=()=>({sql:'',notes:'',done:false,results:{}});
+    const emptyTask=()=>({sql:'',scripts:'',notes:'',done:false,results:{}});
     function fresh(project){
         return {version:1,id:project.id,tasks:project.tasks.map(emptyTask),
             checks:project.checks.map(()=>false),marks:project.rubric.map(()=>null),summary:'',assisted:false,updated:null};
@@ -45,7 +45,7 @@ const ProjectWorkspace=(()=>{
         state.tasks.forEach((task,i)=>{
             const from=Array.isArray(raw.tasks)?raw.tasks[i]:null;
             if(!from||typeof from!=='object')return;
-            task.sql=string(from.sql,limit.sql);task.notes=string(from.notes,limit.notes);task.done=from.done===true;
+            task.sql=string(from.sql,limit.sql);task.scripts=string(from.scripts,24000);task.notes=string(from.notes,limit.notes);task.done=from.done===true;
             for(const name of datasets){
                 const record=evidence(from.results?.[name]);
                 if(record&&record.dataset===name)task.results[name]=record;
@@ -100,7 +100,7 @@ const ProjectWorkspace=(()=>{
             'Self-assessed marks: '+p.score+'/'+p.max+' ('+p.marked+'/'+project.rubric.length+' criteria scored)',''];
         state.tasks.forEach((task,i)=>{
             lines.push('TASK '+(i+1)+': '+project.tasks[i], 'Marked complete: '+(task.done?'Yes':'No'),
-                'SQL draft:',task.sql||'(Not recorded)','Analysis and interpretation:',task.notes||'(Not recorded)');
+                'SQL draft:',task.sql||'(Not recorded)','Supporting SQL scripts (not executed as a batch):',task.scripts||'(Not recorded)','Analysis and interpretation:',task.notes||'(Not recorded)');
             for(const name of datasets){
                 const record=task.results[name];if(!record)continue;
                 lines.push('Recorded '+name+' result: seed '+record.seed+', scale '+record.scale+
@@ -130,6 +130,7 @@ const ProjectWorkspace=(()=>{
             '<label class="project-field-label" for="project-draft-sql">SQL draft</label><textarea id="project-draft-sql" class="project-draft-sql" rows="9" maxlength="12000" spellcheck="false" autocomplete="off" placeholder="Write one read-only SQL statement to test"></textarea>'+
             '<div class="project-run-controls"><label class="filter-label" for="project-dataset">Training dataset<select id="project-dataset"><option value="standard">Standard · seed 42 / scale 1</option><option value="alternate">Alternate · seed 117 / scale 2</option></select></label><button type="button" class="primary" id="project-run">Run SQL</button><button type="button" id="project-record" disabled>Record result</button></div>'+
             '<p id="project-run-status" role="status" aria-live="polite"></p><div id="project-run-output"></div><div id="project-evidence"></div>'+
+            '<details class="project-submission-section"><summary>Supporting SQL scripts</summary><p>Save additional queries required for this task. These are included in your submission but not executed as a batch. Copy an individual statement into the SQL draft to run it.</p><label class="project-field-label" for="project-draft-scripts">Additional SQL</label><textarea id="project-draft-scripts" class="project-draft-sql" rows="6" maxlength="24000" spellcheck="false" autocomplete="off" placeholder="Save supporting queries, checks and alternate approaches"></textarea></details>'+
             '<label class="project-field-label" for="project-draft-notes">Analysis, evidence and limitations</label><textarea id="project-draft-notes" rows="4" maxlength="8000" placeholder="Explain your results, grain, assumptions and checks"></textarea>'+
             '<label class="project-check-line"><input type="checkbox" id="project-task-done"> I have completed this task</label>'+
             '<details class="project-submission-section"><summary>Reconciliation checklist</summary><div id="project-checks"></div></details>'+
@@ -145,7 +146,7 @@ const ProjectWorkspace=(()=>{
         if(!root)return;
         const active=()=>root.isConnected;
         const taskSelect=$('project-draft-task'),dataset=$('project-dataset'),sql=root,notes=$('project-draft-notes');
-        const done=$('project-task-done'),run=$('project-run'),record=$('project-record'),output=$('project-run-output');
+        const scripts=$('project-draft-scripts'),done=$('project-task-done'),run=$('project-run'),record=$('project-record'),output=$('project-run-output');
         const status=$('project-run-status'),saveStatus=$('project-save-status'),summary=$('project-summary');
         let current=0,last=null,pending=false,revision=0;
         const task=()=>entry.state.tasks[current];
@@ -154,7 +155,7 @@ const ProjectWorkspace=(()=>{
             $('project-task-progress').textContent=p.completed+'/'+project.tasks.length;
             $('project-check-progress').textContent=p.checks+'/'+project.checks.length;
             $('project-mark-progress').textContent=p.marked?p.score+'/'+p.max+' ('+p.marked+'/'+project.rubric.length+')':'—/'+p.max;
-            $('project-local-state').textContent=p.ready?'Self-review complete':(p.completed||p.checks||p.marked||entry.state.summary||entry.state.assisted||entry.state.tasks.some(t=>t.sql||t.notes||Object.keys(t.results).length))?'In progress':'Not started';
+            $('project-local-state').textContent=p.ready?'Self-review complete':(p.completed||p.checks||p.marked||entry.state.summary||entry.state.assisted||entry.state.tasks.some(t=>t.sql||t.scripts||t.notes||Object.keys(t.results).length))?'In progress':'Not started';
             $('project-assistance').textContent=entry.state.assisted?'Worked reference opened for this project. Self-assessment remains separate.':'Worked reference not opened for this project.';
             const row=document.querySelector('[data-project="'+project.id+'"] .project-catalogue-progress');
             if(row)row.textContent=p.completed+'/'+project.tasks.length+' tasks';
@@ -167,11 +168,19 @@ const ProjectWorkspace=(()=>{
             const target=$('project-evidence');target.replaceChildren();
             for(const name of datasets){
                 const e=task().results[name];if(!e)continue;
-                const p=document.createElement('p');
-                p.className='project-evidence-row'+(stale(task(),e,dataVersion)?' project-stale':'');
-                p.textContent=name[0].toUpperCase()+name.slice(1)+': '+e.row_count.toLocaleString('en-GB')+
+                const details=document.createElement('details'),heading=document.createElement('summary');
+                details.className='project-evidence-row'+(stale(task(),e,dataVersion)?' project-stale':'');
+                heading.textContent=name[0].toUpperCase()+name.slice(1)+': '+e.row_count.toLocaleString('en-GB')+
                     ' rows recorded; '+e.rows.length+' preview rows saved.'+(stale(task(),e,dataVersion)?' Stale — SQL or training data version changed since recording.':' Matches current SQL and data version.');
-                target.appendChild(p);
+                const caption=document.createElement('p');caption.textContent='Seed '+e.seed+' · Scale '+e.scale+' · Recorded '+(e.recorded||'date unavailable')+(e.truncated?' · Bounded preview':'');
+                const pre=document.createElement('pre');pre.className='example';pre.textContent=e.sql;pre.tabIndex=0;pre.setAttribute('aria-label','Recorded SQL statement');
+                const wrap=document.createElement('div');wrap.className='scroll';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Recorded '+name+' results');
+                const table=document.createElement('table'),head=table.createTHead().insertRow();
+                e.columns.forEach(c=>{const th=document.createElement('th');th.scope='col';th.textContent=c;head.appendChild(th)});
+                const body=table.createTBody();
+                e.rows.forEach(row=>{const tr=body.insertRow();row.forEach(v=>{tr.insertCell().textContent=v===null?'NULL':String(v)})});
+                wrap.appendChild(table);
+                details.append(heading,caption,pre,wrap);target.appendChild(details);
             }
         }
         function invalidate(){
@@ -179,7 +188,7 @@ const ProjectWorkspace=(()=>{
         }
         function drawTask(){
             current=Number(taskSelect.value);invalidate();
-            $('project-draft-prompt').textContent=project.tasks[current];sql.value=task().sql;notes.value=task().notes;
+            $('project-draft-prompt').textContent=project.tasks[current];sql.value=task().sql;scripts.value=task().scripts;notes.value=task().notes;
             done.checked=task().done;renderEvidence();
         }
         function drawReview(){
@@ -201,6 +210,7 @@ const ProjectWorkspace=(()=>{
             summary.value=entry.state.summary;updateSummary();
         }
         sql.oninput=()=>{task().sql=sql.value;invalidate();renderEvidence();save()};
+        scripts.oninput=()=>{task().scripts=scripts.value;save()};
         notes.oninput=()=>{task().notes=notes.value;save()};
         done.onchange=()=>{task().done=done.checked;save()};
         summary.oninput=()=>{entry.state.summary=summary.value;save()};
