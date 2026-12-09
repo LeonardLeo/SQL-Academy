@@ -13,6 +13,17 @@ Attempt each project before consulting the corresponding worked answers. In the 
 
 The reference SQL is covered by tests that compare results with independently computed expectations on two training datasets.
 
+## Complete and export a project
+
+Each assignment has its own workspace. Choose a task, write one read-only SQL statement and run it against the standard dataset (seed 42, scale 1) or the alternative dataset (seed 117, scale 2). Record a result only after reviewing it. Additional SQL statements can be saved in the supporting scripts field and copied individually into the runnable draft. The browser displays up to 100 result rows; a run must remain within the 10,000-row and existing SQL resource limits. Each task can retain one recorded result per dataset, including the original statement, dataset metadata, count and a small preview (at most ten rows, with bounded cell lengths).
+
+Use the notes to explain the grain, denominator, limitations and reconciliation. Recorded evidence is flagged when its SQL or data version differs from the current draft. A stale record is not a new result. It can remain in the submission as historical evidence.
+
+Mark tasks and reconciliation checks yourself, then award marks against the original rubric. An unscored criterion is different from a mark of zero. Self-review is not an automatic assessment and does not affect the course's verified exercise progress. Opening a worked reference is recorded separately.
+
+Export submission produces a text report with your drafts, supporting scripts, recorded evidence, checks, marks and findings. Export backup JSON produces a project-specific local backup; Restore backup accepts the corresponding project and format version after confirmation. This is a local learning application, not an examination system. Drafts are kept in the current browser, not a server or shared account. Export backups before clearing site data, changing devices or working across multiple tabs; simultaneous edits in multiple tabs are not synchronized. A browser storage failure leaves the current session available for export. Clear this project only removes that project's work; the existing course reset preserves project submissions. Do not use the local workspace for real confidential records.
+
+
 ## B-P1: Catalogue and inventory briefing
 
 **Level:** Beginner
