@@ -248,3 +248,36 @@ test('wrong-project restore has no effect on cached state',()=>{
     assert.throws(()=>w.validateBackup(p,w.fresh(projects[1])),/exact project/);
     assert.equal(w.currentQuery(w.load(p).state.tasks[0]).sql,'SELECT 10');
 });
+
+test('intervening tab changes are detected instead of overwriting newer saved work',()=>{
+    const storage=new Map(),p=projects[0],first=environment(storage),second=environment(storage);
+    const a=first.load(p),b=second.load(p);
+    first.currentQuery(a.state.tasks[0]).sql='SELECT 100';
+    second.currentQuery(b.state.tasks[0]).sql='SELECT 200';
+    first.markAssisted(p);
+    const key='ocean-blue-project-v1:'+p.id,original=storage.get(key);
+    second.markAssisted(p);
+    assert.equal(storage.get(key),original);
+    assert.match(b.warning,/another tab/);
+    assert.equal(second.currentQuery(b.state.tasks[0]).sql,'SELECT 200');
+    const reopened=environment(storage);
+    assert.equal(reopened.currentQuery(reopened.load(p).state.tasks[0]).sql,'SELECT 100');
+});
+test('invalid persisted data is preserved until an explicit restore or reset',()=>{
+    const p=projects[0],storage=new Map(),key='ocean-blue-project-v1:'+p.id;
+    const invalid='{"version":99,"future_data":"do not overwrite"}';
+    storage.set(key,invalid);
+    const w=environment(storage),entry=w.load(p);
+    assert.equal(entry.blocked,true);
+    w.currentQuery(entry.state.tasks[0]).sql='SELECT 1';
+    w.markAssisted(p);
+    assert.equal(storage.get(key),invalid);
+    assert.match(entry.warning,/not been overwritten/);
+});
+test('a fresh version 2 project can be loaded without a recovery warning',()=>{
+    const p=projects[0],storage=new Map(),w=environment(storage);
+    w.currentQuery(w.load(p).state.tasks[0]).sql='SELECT 1';
+    w.markAssisted(p);
+    const reopened=environment(storage).load(p);
+    assert.equal(reopened.blocked,false);assert.equal(reopened.warning,'');
+});
