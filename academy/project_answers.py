@@ -1,4 +1,5 @@
 """Read the checked-in project references without exposing them in the course catalogue."""
+import json
 import re
 from pathlib import Path
 
@@ -68,3 +69,16 @@ def prose_blocks(text):
         part = re.sub(r"\x60([^\x60]+)\x60", r"\1", part)
         blocks.append({"kind": kind, "text": part})
     return blocks
+
+
+def project_hint(project_id, task, step):
+    """Return exactly one requested hint (one-based task and step)."""
+    if not isinstance(project_id, str) or not PROJECT_ID.fullmatch(project_id):
+        raise KeyError(project_id)
+    if type(task) is not int or type(step) is not int or step not in (1, 2):
+        raise KeyError((task, step))
+    catalogue = json.loads((ROOT / "project_hints.json").read_text(encoding="utf-8"))
+    hints = catalogue[project_id]
+    if not 1 <= task <= len(hints):
+        raise KeyError(task)
+    return {"id": project_id, "task": task, "step": step, "text": hints[task - 1][step - 1]}
