@@ -23,7 +23,7 @@ def test_exact_course_inventory():
             assert item["module"] == module["id"]
             assert item["level"] == module["level"]
     assert {r["id"] for r in inventory if r["status"] == "implemented"} == {
-        e["id"] for m in curriculum() if m["level"] in ("Beginner", "Intermediate")
+        e["id"] for m in curriculum() if m["level"] in ("Beginner", "Intermediate", "Advanced", "Mastery")
         for e in m["exercises"]
     }
     assert all(r["status"] in ("implemented", "not_ported") for r in inventory)
@@ -58,7 +58,7 @@ def test_native_reference_api():
     with app.test_client() as client:
         coverage=client.get("/api/course").get_json()["native_coverage"]
         assert len(coverage)==200
-        assert sum(r["status"]=="implemented" for r in coverage)==100
+        assert sum(r["status"]=="implemented" for r in coverage)==200
         assert all(set(r)=={"id","module","level","status"} for r in coverage)
         for port in PORTS:
             for dialect in ("postgres","sqlserver"):
@@ -66,6 +66,18 @@ def test_native_reference_api():
                 assert response.status_code==200
                 assert response.headers["Cache-Control"]=="no-store"
                 assert response.get_json()=={"id":port["id"],"dialect":dialect,"sql":port[dialect],"note":port["note"]}
-        for url in ("/api/native/course/A1-1/postgres","/api/native/course/B1-1/sqlite",
+        for url in ("/api/native/course/A1-99/postgres","/api/native/course/B1-1/sqlite",
                     "/api/native/course/B-X1/postgres","/api/native/course/unknown/sqlserver"):
             assert client.get(url).status_code==404
+
+
+def test_full_native_catalogue_is_distinct_from_supplemental():
+    assert len(PORTS)==200
+    assert all(r["status"]=="implemented" for r in course_coverage())
+    assert len({p["id"] for p in PORTS})==200
+    assert not ({p["id"] for p in PORTS} & {p["id"] for p in track()})
+    for port in PORTS:
+        assert "USING(" not in port["sqlserver"].upper()
+        assert "WITH RECURSIVE" not in port["sqlserver"].upper()
+        assert "JULIANDAY(" not in port["postgres"].upper()
+        assert "JULIANDAY(" not in port["sqlserver"].upper()
