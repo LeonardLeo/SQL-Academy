@@ -75,7 +75,7 @@ The scale 20 export has 2,310,232 physical records, including 120,000 orders and
 
 ## Labs and projects
 
-The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment. After attempting the assignments, compare your work with the [beginner](academy/BEGINNER-WALKTHROUGHS.md), [intermediate](academy/INTERMEDIATE-WALKTHROUGHS.md) [advanced](academy/ADVANCED-WALKTHROUGHS.md) and [mastery](academy/MASTERY-WALKTHROUGHS.md) walkthroughs. All 20 projects have worked references with SQL, reporting assumptions and reconciliation checks (78 statements). In the Projects workspace, answers are hidden until you choose to reveal the selected reference.
+The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment. After attempting the assignments, compare your work with the [beginner](academy/BEGINNER-WALKTHROUGHS.md), [intermediate](academy/INTERMEDIATE-WALKTHROUGHS.md), [advanced](academy/ADVANCED-WALKTHROUGHS.md) and [mastery](academy/MASTERY-WALKTHROUGHS.md) walkthroughs. All 20 projects have worked references with SQL, reporting assumptions and reconciliation checks (78 statements). In the Projects workspace, answers are hidden until you choose to reveal the selected reference.
 
 ## PostgreSQL and SQL Server
 
@@ -116,7 +116,7 @@ python -m pytest academy -q
 python -m pytest test_workbook.py -q
 ```
 
-GitHub Actions runs 81 application tests, verifies the larger database exports and checks the live interface in Chromium. The browser tests cover widths from 320px to 1920px, including keyboard navigation, query grading, chart comparisons and the database explorer.
+GitHub Actions runs the application and project-reference tests, verifies the larger database exports and checks the live interface in Chromium. The browser tests cover widths from 320px to 1920px, including keyboard navigation, query grading, chart comparisons, project reference revelation and the database explorer.
 
 See the [validated application build](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48099626768), [native engine checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48102111565) and [original workbook checks](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48102111617). The [screenshot publication run](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48099626629) records how the gallery was generated.
 
