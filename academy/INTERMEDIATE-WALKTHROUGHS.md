@@ -295,7 +295,7 @@ UNION ALL SELECT 'returns.duplicate_key',COUNT(*),COUNT(*)-COUNT(DISTINCT return
 UNION ALL SELECT 'inventory.duplicate_key',COUNT(*),COUNT(*)-(SELECT COUNT(*) FROM
        (SELECT store_id,product_id FROM inventory GROUP BY store_id,product_id)) FROM inventory
 UNION ALL SELECT 'contacts.duplicate_key',COUNT(*),COUNT(*)-(SELECT COUNT(*) FROM
-       (SELECT campaign_id,customer_id FROM campaign_contacts GROUP BY campaign_id)) FROM campaign_contacts
+       (SELECT campaign_id,customer_id FROM campaign_contacts GROUP BY campaign_id,customer_id)) FROM campaign_contacts
 UNION ALL SELECT 'customers.missing_required',COUNT(*),
        COUNT(CASE WHEN customer_id IS NULL OR joined_on IS NULL OR name IS NULL THEN 1 END) FROM customers
 UNION ALL SELECT 'orders.orphan_customer',COUNT(*),
