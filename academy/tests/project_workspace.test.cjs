@@ -54,17 +54,17 @@ test('review completion is a learner assertion, not automated course grading',()
 });
 test('wrong-project and wrong-version backups never populate another project',()=>{
     const w=environment(),p=projects[0],other=projects[1],s=w.fresh(other);
-    s.tasks[0].sql='SELECT 123';
-    assert.equal(w.normalize(p,s).tasks[0].sql,'');
-    s.id=p.id;s.version=2;
-    assert.equal(w.normalize(p,s).tasks[0].sql,'');
+    s.tasks[0].queries[0].sql='SELECT 123';
+    assert.equal(w.normalize(p,s).tasks[0].queries[0].sql,'');
+    s.id=p.id;s.version=3;
+    assert.equal(w.normalize(p,s).tasks[0].queries[0].sql,'');
 });
 test('normalization bounds text and rejects invalid marks and completion types',()=>{
     const w=environment(),p=projects[0],s=w.fresh(p);
-    s.tasks[0].sql='x'.repeat(13000);s.tasks[0].notes='a'.repeat(9000);s.tasks[0].done='true';
+    s.tasks[0].queries[0].sql='x'.repeat(13000);s.tasks[0].notes='a'.repeat(9000);s.tasks[0].done='true';
     s.marks[0]=p.rubric[0].marks+1;s.marks[1]='1';s.marks[2]=0;s.checks[0]='true';s.summary='b'.repeat(13000);
     const n=w.normalize(p,s);
-    assert.equal(n.tasks[0].sql.length,12000);
+    assert.equal(n.tasks[0].queries[0].sql.length,12000);
     assert.equal(n.tasks[0].notes.length,8000);
     assert.equal(n.summary.length,12000);
     assert.equal(n.tasks[0].done,false);
@@ -92,8 +92,8 @@ test('empty results retain their columns and zero count',()=>{
 });
 test('evidence cannot be restored under a different dataset key',()=>{
     const w=environment(),p=projects[0],s=w.fresh(p);
-    s.tasks[0].results.alternate=sample();
-    assert.equal(w.normalize(p,s).tasks[0].results.alternate,undefined);
+    s.tasks[0].queries[0].results.alternate=sample();
+    assert.equal(w.normalize(p,s).tasks[0].queries[0].results.alternate,undefined);
 });
 test('SQL and data-version changes mark recorded evidence stale',()=>{
     const w=environment(),record=w.evidence(sample()),task={sql:'SELECT 1'};
@@ -103,7 +103,7 @@ test('SQL and data-version changes mark recorded evidence stale',()=>{
 });
 test('report contains assumptions, draft, recorded evidence, stale warning and self-assessment labels',()=>{
     const w=environment(),p=projects[0],s=w.fresh(p);
-    s.tasks[0].sql='SELECT 2';s.tasks[0].notes='Check grain';s.tasks[0].results.standard=w.evidence(sample());
+    s.tasks[0].queries[0].sql='SELECT 2';s.tasks[0].notes='Check grain';s.tasks[0].queries[0].results.standard=w.evidence(sample());
     s.assisted=true;s.marks[0]=0;s.summary='Synthetic data only';
     const report=w.report(p,s,'v1');
     for(const phrase of ['not automatically graded','Reference opened: Yes','SELECT 2','Check grain','STALE:','Not scored','Synthetic data only'])
@@ -123,4 +123,90 @@ test('storage errors are visible and current session work is retained',()=>{
     w.markAssisted(p);
     assert.equal(w.load(p).state.assisted,true);
     assert.match(w.load(p).warning,/session only/);
+});
+
+test('v1 backup migration retains task notes, scripts, old SQL and stale evidence',()=>{
+    const w=environment(),p=projects[0],legacy={
+        version:1,id:p.id,assisted:true,summary:'Final notes',checks:p.checks.map(()=>true),
+        marks:p.rubric.map(r=>r.marks),tasks:p.tasks.map(()=>({
+            sql:'SELECT 2',scripts:'SELECT 3;',notes:'Reconcile totals',done:true,
+            results:{standard:sample('SELECT 1'),alternate:sample('SELECT 2',{dataset:'alternate',seed:117,scale:2})}
+        }))
+    };
+    const next=w.normalize(p,legacy);
+    assert.equal(next.version,2);assert.equal(next.activeTask,0);
+    assert.equal(next.tasks.length,legacy.tasks.length);
+    assert.equal(next.assisted,true);assert.equal(next.summary,legacy.summary);
+    assert.equal(next.tasks[0].selected,'q1');
+    assert.equal(next.tasks[0].notes,'Reconcile totals');assert.equal(next.tasks[0].scripts,'SELECT 3;');
+    assert.equal(next.tasks[0].done,true);
+    const query=w.currentQuery(next.tasks[0]);
+    assert.equal(query.sql,'SELECT 2');assert.equal(query.results.standard.sql,'SELECT 1');
+    assert.equal(query.results.alternate.sql,'SELECT 2');
+    assert.equal(w.stale(query,query.results.standard,'v1'),true);
+    assert.equal(w.stale(query,query.results.alternate,'v1'),false);
+    assert.equal(w.progress(p,next).ready,true);
+});
+test('v1 local storage is loaded without overwriting its original contents',()=>{
+    const p=projects[0],storage=new Map(),key='ocean-blue-project-v1:'+p.id;
+    const raw=JSON.stringify({version:1,id:p.id,tasks:[{sql:'SELECT 4'}]});
+    storage.set(key,raw);
+    const w=environment(storage);
+    assert.equal(w.currentQuery(w.load(p).state.tasks[0]).sql,'SELECT 4');
+    assert.equal(storage.get(key),raw);
+});
+test('named query slots isolate drafts and both datasets',()=>{
+    const w=environment(),p=projects[0],s=w.fresh(p),t=s.tasks[0];
+    const first=w.currentQuery(t);first.sql='SELECT 1';first.results.standard=sample();
+    const second=w.addQuery(t);second.name='Reconciliation';second.sql='SELECT 2';
+    second.results.standard=sample('SELECT 2');second.results.alternate=sample('SELECT 2',{dataset:'alternate',seed:117,scale:2});
+    assert.equal(t.selected,second.id);assert.equal(first.sql,'SELECT 1');
+    assert.equal(first.results.standard.sql,'SELECT 1');assert.equal(first.results.alternate,undefined);
+    const restored=w.normalize(p,clone(s));assert.equal(restored.tasks[0].queries.length,2);
+    assert.equal(w.currentQuery(restored.tasks[0]).name,'Reconciliation');
+    assert.equal(w.currentQuery(restored.tasks[0]).results.alternate.sql,'SELECT 2');
+});
+test('maximum six slots per task, unique IDs and last-slot deletion guard',()=>{
+    const w=environment(),p=projects[0],t=w.fresh(p).tasks[0];
+    assert.equal(w.removeQuery(t,'q1'),false);
+    for(let i=0;i<5;i++)assert.ok(w.addQuery(t));
+    assert.equal(w.addQuery(t),null);
+    assert.equal(new Set(t.queries.map(q=>q.id)).size,6);
+    assert.equal(w.removeQuery(t,'q3'),true);
+    assert.equal(w.addQuery(t).id,'q3');
+    assert.equal(t.queries.length,6);
+    assert.equal(w.removeQuery(t,'unknown'),false);
+});
+test('malformed slots, invalid selections and names are normalized',()=>{
+    const w=environment(),p=projects[0],s=w.fresh(p);
+    s.activeTask=500;
+    s.tasks[0].selected='q9';
+    s.tasks[0].queries=[{id:'q2',name:'x'.repeat(100),sql:'SELECT 2',results:{}},
+        {id:'q2',sql:'SELECT 3'},{id:'q9',sql:'SELECT 9'},null];
+    const restored=w.normalize(p,s);
+    assert.equal(restored.activeTask,0);
+    assert.equal(restored.tasks[0].queries.length,1);
+    assert.equal(restored.tasks[0].selected,'q2');
+    assert.equal(w.currentQuery(restored.tasks[0]).name.length,80);
+});
+test('submission contains all named statements and exact recorded SQL even after edits',()=>{
+    const w=environment(),p=projects[0],s=w.fresh(p),t=s.tasks[0];
+    const first=w.currentQuery(t);first.name='Count orders';first.sql='SELECT 7';first.results.standard=sample('SELECT 6');
+    const second=w.addQuery(t);second.name='Check stock';second.sql='SELECT 8';second.results.standard=sample('SELECT 8');
+    const report=w.report(p,s,'v1');
+    for(const term of ['Count orders','Check stock','SELECT 7','Executed SQL:\nSELECT 6','STALE:','SELECT 8','Matches saved SQL draft'])assert.ok(report.includes(term),term);
+});
+test('data-version staleness is independent for every named query',()=>{
+    const w=environment(),p=projects[0],t=w.fresh(p).tasks[0],first=w.currentQuery(t);
+    first.sql='SELECT 1';first.results.standard=sample();
+    const second=w.addQuery(t);second.sql='SELECT 2';second.results.standard=sample('SELECT 2',{data_version:'v2'});
+    assert.equal(w.stale(first,first.results.standard,'v2'),true);
+    assert.equal(w.stale(second,second.results.standard,'v2'),false);
+});
+test('active task and query selection persist without affecting another task',()=>{
+    const w=environment(),p=projects[0],s=w.fresh(p);s.activeTask=1;
+    w.addQuery(s.tasks[1]).name='Extra evidence';
+    const n=w.normalize(p,clone(s));
+    assert.equal(n.activeTask,1);assert.equal(n.tasks[1].selected,'q2');
+    assert.equal(n.tasks[0].selected,'q1');
 });
