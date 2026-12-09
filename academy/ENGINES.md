@@ -24,7 +24,7 @@ python -m academy.engines verify sqlserver
 python -m academy.engines lab sqlserver
 ```
 
-Provisioning refuses a populated target. Choose a fresh, dedicated container. The verification command compares results with the original SQLite dataset, checks read-only permissions, and reports each passed exercise. The native lab verifies transactional DDL, a data update, an index and rollback on the local instance.
+Provisioning refuses a populated target. Choose a fresh, dedicated container. The verification command compares results with the original SQLite dataset, checks read-only permissions, and reports each passed exercise. It also executes the five portable audit statements in [mastery project M-P5](MASTERY-WALKTHROUGHS.md) on the same native instance and checks the complete ordered results against SQLite. The native lab verifies transactional DDL, a data update, an index and rollback on the local instance.
 
 ## Connect with an SQL client
 
