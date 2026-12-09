@@ -9,6 +9,7 @@ from . import visual
 from .project_answers import project_walkthrough,project_hint,run_project_query
 from .labs import lab_list,grade_lab,LABS,FIXTURE
 from .engines import course_coverage,course_track
+from .native_lab_verify import inventory as native_lab_inventory
 
 app=Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"]=20000
@@ -19,7 +20,7 @@ def index():
 
 @app.get("/api/course")
 def course():
-    return jsonify({"visual":visual.catalogue(),"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text()),"engines":json.loads((Path(__file__).resolve().parent/"engine_track.json").read_text()), "native_coverage":[{k:v for k,v in item.items() if k in ("id","module","level","status")} for item in course_coverage()]})
+    return jsonify({"visual":visual.catalogue(),"modules":public_curriculum(),"schema":schema_info(),"labs":lab_list(),"lab_fixture":FIXTURE,"version":DATA_VERSION,"projects":json.loads((Path(__file__).resolve().parent/"projects.json").read_text()),"engines":json.loads((Path(__file__).resolve().parent/"engine_track.json").read_text()), "native_coverage":[{k:v for k,v in item.items() if k in ("id","module","level","status")} for item in course_coverage()], "native_labs":[{k:v for k,v in item.items() if k in ("id","level","title","status")} for item in native_lab_inventory()]})
 
 @app.get("/api/native/course/<exercise_id>/<dialect>")
 def native_course_reference(exercise_id,dialect):
@@ -29,6 +30,17 @@ def native_course_reference(exercise_id,dialect):
     if item is None:
         return jsonify(error="Unknown or not-yet-ported exercise."),404
     response=jsonify(id=exercise_id,dialect=dialect,sql=item[dialect],note=item["note"])
+    response.headers["Cache-Control"]="no-store"
+    return response
+
+@app.get("/api/native/labs/<lab_id>/<dialect>")
+def native_lab_reference(lab_id,dialect):
+    if dialect not in ("postgres","sqlserver"):
+        return jsonify(error="Unknown native engine."),404
+    item=next((r for r in native_lab_inventory() if r["id"]==lab_id),None)
+    if item is None:
+        return jsonify(error="Unknown native lab."),404
+    response=jsonify(id=lab_id,dialect=dialect,statements=item[dialect],note=item["note"],mode="fixed_reference_only")
     response.headers["Cache-Control"]="no-store"
     return response
 
