@@ -24,7 +24,7 @@ python -m academy.engines verify sqlserver
 python -m academy.engines lab sqlserver
 ```
 
-Provisioning refuses a populated target. Choose a fresh, dedicated container. The verification command compares results with the original SQLite dataset, checks read-only permissions, and reports each passed exercise. It also executes the five portable audit statements in [mastery project M-P5](MASTERY-WALKTHROUGHS.md) on the same native instance and checks the complete ordered results against SQLite. The native lab verifies transactional DDL, a data update, an index and rollback on the local instance.
+Provisioning refuses a populated target. Choose a fresh, dedicated container. The verification command compares all 40 exercise results with the original SQLite dataset, checks read-only permissions, and reports each passed exercise. It also executes the five portable audit statements in [mastery project M-P5](MASTERY-WALKTHROUGHS.md) on the same native instance and checks the complete ordered results against SQLite. The native lab verifies transactional DDL, a data update, an index and rollback on the local instance.
 
 ## Connect with an SQL client
 
@@ -48,7 +48,7 @@ The CLI compares the supplied query with the SQLite reference on the matching se
 
 For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back. The function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. The 40 assessed SQLite labs have not been ported in full to either native engine.
 
-## Twenty native cross-engine challenges
+## First twenty native cross-engine challenges
 
 ### B-X1: Top five expensive products
 
@@ -487,6 +487,450 @@ SELECT cc.campaign_id,SUM(CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.custom
 
 ```sql
 WITH t AS (SELECT cc.campaign_id,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND DATEADD(day,30,cc.contacted_on)) THEN 1 ELSE 0 END AS bought FROM campaign_contacts cc) SELECT campaign_id,SUM(bought) FROM t GROUP BY campaign_id
+```
+</details>
+
+## Twenty further cross-engine challenges
+
+These extend the original track to 40 questions, ten per level. Work from the prompt before opening either reference. The catalogue and command-line checker use the same exercise IDs. The added SQLite reference results are also checked against independent Python calculations on two datasets.
+
+### B-X6: Affordable active catalogue
+
+**Level:** Beginner
+
+Return the ten least expensive active product IDs and prices, sorted by price then product ID.
+
+**What to notice:** LIMIT and TOP restrict the final ordered result. The secondary key makes the selection reproducible.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT product_id,list_price_cents FROM products WHERE active=1 ORDER BY list_price_cents,product_id LIMIT 10
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT TOP (10) product_id,list_price_cents FROM products WHERE active=1 ORDER BY list_price_cents,product_id
+```
+</details>
+
+### B-X7: Explicit missing-region order
+
+**Level:** Beginner
+
+Return customer IDs 1 to 30 plus customer 37 and their region IDs. Place unknown regions last, then sort by region and customer ID.
+
+**What to notice:** Default NULL placement differs across engines. A CASE sort key makes the requirement explicit.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT customer_id,region_id FROM customers WHERE customer_id<=30 OR customer_id=37 ORDER BY CASE WHEN region_id IS NULL THEN 1 ELSE 0 END,region_id,customer_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT customer_id,region_id FROM customers WHERE customer_id<=30 OR customer_id=37 ORDER BY CASE WHEN region_id IS NULL THEN 1 ELSE 0 END,region_id,customer_id
+```
+</details>
+
+### B-X8: Registration year counts
+
+**Level:** Beginner
+
+Return registration year as an integer and customer count, sorted by year.
+
+**What to notice:** SQLite stores ISO text dates; PostgreSQL EXTRACT and SQL Server YEAR work with typed dates. Cast the year to an integer for consistent results.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT CAST(EXTRACT(YEAR FROM joined_on) AS INTEGER) AS yr,COUNT(*) FROM customers GROUP BY CAST(EXTRACT(YEAR FROM joined_on) AS INTEGER) ORDER BY yr
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT YEAR(joined_on) AS yr,COUNT(*) FROM customers GROUP BY YEAR(joined_on) ORDER BY yr
+```
+</details>
+
+### B-X9: Product label prefixes
+
+**Level:** Beginner
+
+Return product IDs 1 to 20 and the first seven characters of each product name, ordered by ID.
+
+**What to notice:** The substring operation is portable in intent, not identical in syntax. Positions are one-based in these examples.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT product_id,substring(name from 1 for 7) FROM products WHERE product_id<=20 ORDER BY product_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT product_id,SUBSTRING(name,1,7) FROM products WHERE product_id<=20 ORDER BY product_id
+```
+</details>
+
+### B-X10: Late procurement receipts
+
+**Level:** Beginner
+
+Return supplier ID, received order count and late receipt count for suppliers with received orders. Sort by supplier ID. Receipt on the promised date is on time.
+
+**What to notice:** Compare typed dates or ISO date text directly; conditional COUNT ignores NULL.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT supplier_id,COUNT(*),COUNT(CASE WHEN received_on>expected_on THEN 1 END) FROM purchase_orders WHERE status='Received' GROUP BY supplier_id ORDER BY supplier_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT supplier_id,COUNT(*),COUNT(CASE WHEN received_on>expected_on THEN 1 END) FROM purchase_orders WHERE status='Received' GROUP BY supplier_id ORDER BY supplier_id
+```
+</details>
+
+### I-X6: Cheapest supplier offers
+
+**Level:** Intermediate
+
+Return product ID, supplier ID and wholesale cents for the cheapest offer per product. Preserve ties and sort by product then supplier.
+
+**What to notice:** A grouped minimum can be joined back on product and cost to retain ties in all three engines.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH best AS (SELECT product_id,MIN(wholesale_cents) AS cost FROM supplier_products GROUP BY product_id) SELECT s.product_id,s.supplier_id,s.wholesale_cents FROM supplier_products s JOIN best b ON s.product_id=b.product_id AND s.wholesale_cents=b.cost ORDER BY s.product_id,s.supplier_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH best AS (SELECT product_id,MIN(wholesale_cents) AS cost FROM supplier_products GROUP BY product_id) SELECT s.product_id,s.supplier_id,s.wholesale_cents FROM supplier_products s JOIN best b ON s.product_id=b.product_id AND s.wholesale_cents=b.cost ORDER BY s.product_id,s.supplier_id
+```
+</details>
+
+### I-X7: Completed sales coverage
+
+**Level:** Intermediate
+
+Return category ID, all product count and products with at least one completed sale. Preserve every category; sort by category ID.
+
+**What to notice:** Precompute distinct sold products before the left joins. Counting the joined identifier excludes missing matches.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH sold AS (SELECT DISTINCT l.product_id FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE o.status='Completed') SELECT c.category_id,COUNT(p.product_id),COUNT(s.product_id) FROM categories c LEFT JOIN products p ON p.category_id=c.category_id LEFT JOIN sold s ON s.product_id=p.product_id GROUP BY c.category_id ORDER BY c.category_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH sold AS (SELECT DISTINCT l.product_id FROM order_lines l JOIN orders o ON o.order_id=l.order_id WHERE o.status='Completed') SELECT c.category_id,COUNT(p.product_id),COUNT(s.product_id) FROM categories c LEFT JOIN products p ON p.category_id=c.category_id LEFT JOIN sold s ON s.product_id=p.product_id GROUP BY c.category_id ORDER BY c.category_id
+```
+</details>
+
+### I-X8: Campaign response rates
+
+**Level:** Intermediate
+
+Return campaign ID, contacts, responses and response percentage rounded to two decimals. Include every campaign; zero-contact rates are undefined. Sort by ID.
+
+**What to notice:** Use a noninteger numerator and NULLIF to avoid integer division and zero denominators. Group contacts before joining campaign headers.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH a AS (SELECT campaign_id,COUNT(*) AS n,SUM(responded) AS r FROM campaign_contacts GROUP BY campaign_id) SELECT c.campaign_id,COALESCE(a.n,0),COALESCE(a.r,0),ROUND(100.0*a.r/NULLIF(a.n,0),2) FROM campaigns c LEFT JOIN a ON a.campaign_id=c.campaign_id ORDER BY c.campaign_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH a AS (SELECT campaign_id,COUNT(*) AS n,SUM(responded) AS r FROM campaign_contacts GROUP BY campaign_id) SELECT c.campaign_id,COALESCE(a.n,0),COALESCE(a.r,0),ROUND(100.0*a.r/NULLIF(a.n,0),2) FROM campaigns c LEFT JOIN a ON a.campaign_id=c.campaign_id ORDER BY c.campaign_id
+```
+</details>
+
+### I-X9: Average completed order value
+
+**Level:** Intermediate
+
+Return channel, completed order count, revenue cents and mean order cents rounded to two decimals. Sort by channel.
+
+**What to notice:** SQL Server AVG of integers truncates; cast to a suitable decimal before averaging. SQLite AVG uses real arithmetic.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT channel,COUNT(*),SUM(net_cents),ROUND(AVG(net_cents),2) FROM order_values WHERE status='Completed' GROUP BY channel ORDER BY channel
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT channel,COUNT(*),SUM(net_cents),ROUND(AVG(CAST(net_cents AS DECIMAL(28,6))),2) FROM order_values WHERE status='Completed' GROUP BY channel ORDER BY channel
+```
+</details>
+
+### I-X10: Open supply for inventory
+
+**Level:** Intermediate
+
+Return store and product IDs, snapshot stock and open purchase units for all inventory positions. Sort by store then product.
+
+**What to notice:** The left join uses both store and product keys. Aggregate open supply before joining; it is not confirmed stock.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH supply AS (SELECT p.store_id,l.product_id,SUM(l.quantity) AS units FROM purchase_orders p JOIN purchase_lines l ON l.po_id=p.po_id WHERE p.status='Open' GROUP BY p.store_id,l.product_id) SELECT i.store_id,i.product_id,i.stock,COALESCE(s.units,0) FROM inventory i LEFT JOIN supply s ON s.store_id=i.store_id AND s.product_id=i.product_id ORDER BY i.store_id,i.product_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH supply AS (SELECT p.store_id,l.product_id,SUM(l.quantity) AS units FROM purchase_orders p JOIN purchase_lines l ON l.po_id=p.po_id WHERE p.status='Open' GROUP BY p.store_id,l.product_id) SELECT i.store_id,i.product_id,i.stock,COALESCE(s.units,0) FROM inventory i LEFT JOIN supply s ON s.store_id=i.store_id AND s.product_id=i.product_id ORDER BY i.store_id,i.product_id
+```
+</details>
+
+### A-X6: Three-day support SLA
+
+**Level:** Advanced
+
+Return priority, valid closed ticket count and count resolved within three calendar days. Sort by priority. Exclude open and negative-duration cases.
+
+**What to notice:** SQLite julianday differences, PostgreSQL date subtraction and SQL Server DATEDIFF produce elapsed calendar days.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT priority,COUNT(*),COUNT(CASE WHEN closed_on-opened_on<=3 THEN 1 END) FROM support_tickets WHERE closed_on>=opened_on GROUP BY priority ORDER BY priority
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT priority,COUNT(*),COUNT(CASE WHEN DATEDIFF(day,opened_on,closed_on)<=3 THEN 1 END) FROM support_tickets WHERE closed_on>=opened_on GROUP BY priority ORDER BY priority
+```
+</details>
+
+### A-X7: Monthly running completed revenue
+
+**Level:** Advanced
+
+Return each calendar month, completed revenue cents and cumulative completed revenue cents in chronological order. Keep zero-sales months.
+
+**What to notice:** Join dates to the common calendar, then aggregate to month grain before the explicit ROWS window.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH totals AS (SELECT c.month,SUM(CASE WHEN o.status='Completed' THEN o.net_cents ELSE 0 END) AS revenue FROM calendar c LEFT JOIN order_values o ON o.ordered_on=c.day GROUP BY c.month) SELECT month,revenue,SUM(revenue) OVER (ORDER BY month ROWS UNBOUNDED PRECEDING) FROM totals ORDER BY month
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH totals AS (SELECT c.month,SUM(CASE WHEN o.status='Completed' THEN o.net_cents ELSE 0 END) AS revenue FROM calendar c LEFT JOIN order_values o ON o.ordered_on=c.day GROUP BY c.month) SELECT month,revenue,SUM(revenue) OVER (ORDER BY month ROWS UNBOUNDED PRECEDING) FROM totals ORDER BY month
+```
+</details>
+
+### A-X8: Competition and dense supplier ranks
+
+**Level:** Advanced
+
+Return product ID, supplier ID, wholesale cents, competition rank and dense rank within product from cheapest to most expensive. Sort by product, cost, supplier ID.
+
+**What to notice:** RANK leaves gaps after ties; DENSE_RANK does not. Do not include the supplier ID in the ranking expression.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+SELECT product_id,supplier_id,wholesale_cents,RANK() OVER (PARTITION BY product_id ORDER BY wholesale_cents),DENSE_RANK() OVER (PARTITION BY product_id ORDER BY wholesale_cents) FROM supplier_products ORDER BY product_id,wholesale_cents,supplier_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+SELECT product_id,supplier_id,wholesale_cents,RANK() OVER (PARTITION BY product_id ORDER BY wholesale_cents),DENSE_RANK() OVER (PARTITION BY product_id ORDER BY wholesale_cents) FROM supplier_products ORDER BY product_id,wholesale_cents,supplier_id
+```
+</details>
+
+### A-X9: Seven-day stock movement window
+
+**Level:** Advanced
+
+For store 1 and product 1, return every calendar day, signed net movement and trailing seven-day net movement. Sort by day.
+
+**What to notice:** Use the date spine to include quiet days. A ROWS frame over daily aggregates is portable and differs from a frame over sparse events.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH daily AS (SELECT c.day,COALESCE(SUM(m.delta),0) AS net FROM calendar c LEFT JOIN stock_movements m ON m.moved_on=c.day AND m.store_id=1 AND m.product_id=1 GROUP BY c.day) SELECT day,net,SUM(net) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) FROM daily ORDER BY day
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH daily AS (SELECT c.day,COALESCE(SUM(m.delta),0) AS net FROM calendar c LEFT JOIN stock_movements m ON m.moved_on=c.day AND m.store_id=1 AND m.product_id=1 GROUP BY c.day) SELECT day,net,SUM(net) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) FROM daily ORDER BY day
+```
+</details>
+
+### A-X10: Repeated digital views
+
+**Level:** Advanced
+
+Return source, total sessions and number of sessions with at least two product-view events. Preserve sessions with no events; sort by source.
+
+**What to notice:** Preaggregate event counts per session, not per visitor. A repeated event never creates a second session.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH views AS (SELECT session_id,COUNT(*) AS n FROM web_events WHERE event_type='Product view' GROUP BY session_id) SELECT s.source,COUNT(*),COUNT(CASE WHEN v.n>=2 THEN 1 END) FROM web_sessions s LEFT JOIN views v ON v.session_id=s.session_id GROUP BY s.source ORDER BY s.source
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH views AS (SELECT session_id,COUNT(*) AS n FROM web_events WHERE event_type='Product view' GROUP BY session_id) SELECT s.source,COUNT(*),COUNT(CASE WHEN v.n>=2 THEN 1 END) FROM web_sessions s LEFT JOIN views v ON v.session_id=s.session_id GROUP BY s.source ORDER BY s.source
+```
+</details>
+
+### M-X6: Eligible next-month purchase cohorts
+
+**Level:** Mastery
+
+Return first completed-purchase cohort year and month as integers, cohort members and next-month retained members. Exclude December 2025 and later cohorts; sort chronologically.
+
+**What to notice:** Use a zero-based month index (year times 12 plus month minus one) so December rolls into January. SQLite, EXTRACT and YEAR/MONTH derive it differently.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH purchases AS (SELECT DISTINCT customer_id,CAST(EXTRACT(YEAR FROM ordered_on) AS INTEGER)*12+CAST(EXTRACT(MONTH FROM ordered_on) AS INTEGER)-1 AS mi FROM orders WHERE status='Completed'), firsts AS (SELECT customer_id,MIN(mi) AS cohort FROM purchases GROUP BY customer_id) SELECT f.cohort/12 AS cohort_year,f.cohort%12+1 AS cohort_month,COUNT(*) AS members,COUNT(p.customer_id) AS retained FROM firsts f LEFT JOIN purchases p ON p.customer_id=f.customer_id AND p.mi=f.cohort+1 WHERE f.cohort<2025*12+11 GROUP BY f.cohort ORDER BY f.cohort
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH purchases AS (SELECT DISTINCT customer_id,YEAR(ordered_on)*12+MONTH(ordered_on)-1 AS mi FROM orders WHERE status='Completed'), firsts AS (SELECT customer_id,MIN(mi) AS cohort FROM purchases GROUP BY customer_id) SELECT f.cohort/12 AS cohort_year,f.cohort%12+1 AS cohort_month,COUNT(*) AS members,COUNT(p.customer_id) AS retained FROM firsts f LEFT JOIN purchases p ON p.customer_id=f.customer_id AND p.mi=f.cohort+1 WHERE f.cohort<2025*12+11 GROUP BY f.cohort ORDER BY f.cohort
+```
+</details>
+
+### M-X7: Ordered session conversion
+
+**Level:** Mastery
+
+Return source, session count and counts with a qualifying view, cart after view, checkout after cart and purchase after checkout. Sort by source.
+
+**What to notice:** Earliest qualifying stage positions enforce sequence; a purchase before checkout does not qualify. The stages describe events, not retail orders.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH v AS (SELECT session_id,MIN(event_no) AS n FROM web_events WHERE event_type='Product view' GROUP BY session_id), c AS (SELECT e.session_id,MIN(e.event_no) AS n FROM web_events e JOIN v ON v.session_id=e.session_id AND e.event_no>v.n WHERE e.event_type='Add to cart' GROUP BY e.session_id), k AS (SELECT e.session_id,MIN(e.event_no) AS n FROM web_events e JOIN c ON c.session_id=e.session_id AND e.event_no>c.n WHERE e.event_type='Checkout' GROUP BY e.session_id), p AS (SELECT e.session_id,MIN(e.event_no) AS n FROM web_events e JOIN k ON k.session_id=e.session_id AND e.event_no>k.n WHERE e.event_type='Purchase' GROUP BY e.session_id) SELECT s.source,COUNT(*),COUNT(v.n),COUNT(c.n),COUNT(k.n),COUNT(p.n) FROM web_sessions s LEFT JOIN v ON v.session_id=s.session_id LEFT JOIN c ON c.session_id=s.session_id LEFT JOIN k ON k.session_id=s.session_id LEFT JOIN p ON p.session_id=s.session_id GROUP BY s.source ORDER BY s.source
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH v AS (SELECT session_id,MIN(event_no) AS n FROM web_events WHERE event_type='Product view' GROUP BY session_id), c AS (SELECT e.session_id,MIN(e.event_no) AS n FROM web_events e JOIN v ON v.session_id=e.session_id AND e.event_no>v.n WHERE e.event_type='Add to cart' GROUP BY e.session_id), k AS (SELECT e.session_id,MIN(e.event_no) AS n FROM web_events e JOIN c ON c.session_id=e.session_id AND e.event_no>c.n WHERE e.event_type='Checkout' GROUP BY e.session_id), p AS (SELECT e.session_id,MIN(e.event_no) AS n FROM web_events e JOIN k ON k.session_id=e.session_id AND e.event_no>k.n WHERE e.event_type='Purchase' GROUP BY e.session_id) SELECT s.source,COUNT(*),COUNT(v.n),COUNT(c.n),COUNT(k.n),COUNT(p.n) FROM web_sessions s LEFT JOIN v ON v.session_id=s.session_id LEFT JOIN c ON c.session_id=s.session_id LEFT JOIN k ON k.session_id=s.session_id LEFT JOIN p ON p.session_id=s.session_id GROUP BY s.source ORDER BY s.source
+```
+</details>
+
+### M-X8: Month-end support backlog
+
+**Level:** Mastery
+
+Return every calendar month and the number of tickets open at its end. Tickets closed on the final day are excluded; sort by month.
+
+**What to notice:** A range join to month-end dates preserves months with no backlog. The end date is inclusive for opening and exclusive for closure.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH ends AS (SELECT month,MAX(day) AS last_day FROM calendar GROUP BY month) SELECT e.month,COUNT(t.ticket_id) FROM ends e LEFT JOIN support_tickets t ON t.opened_on<=e.last_day AND (t.closed_on IS NULL OR t.closed_on>e.last_day) GROUP BY e.month ORDER BY e.month
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH ends AS (SELECT month,MAX(day) AS last_day FROM calendar GROUP BY month) SELECT e.month,COUNT(t.ticket_id) FROM ends e LEFT JOIN support_tickets t ON t.opened_on<=e.last_day AND (t.closed_on IS NULL OR t.closed_on>e.last_day) GROUP BY e.month ORDER BY e.month
+```
+</details>
+
+### M-X9: Return-adjusted store margin
+
+**Level:** Mastery
+
+Return store ID, return-adjusted completed revenue cents and simplified margin cents. Preserve every store; sort by ID. Returned quantities reverse original discounted price and cost.
+
+**What to notice:** The return key is unique per line; aggregate financial facts before the store join. Quote the returns identifier consistently.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH f AS (SELECT o.store_id,l.net_cents-COALESCE(r.quantity,0)*l.unit_price_cents*(100-l.discount_pct)/100 AS revenue,l.cost_total_cents-COALESCE(r.quantity,0)*l.unit_cost_cents AS cost FROM line_values l JOIN orders o ON o.order_id=l.order_id LEFT JOIN "returns" r ON r.line_id=l.line_id WHERE o.status='Completed') SELECT s.store_id,COALESCE(SUM(f.revenue),0),COALESCE(SUM(f.revenue-f.cost),0) FROM stores s LEFT JOIN f ON f.store_id=s.store_id GROUP BY s.store_id ORDER BY s.store_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH f AS (SELECT o.store_id,l.net_cents-COALESCE(r.quantity,0)*l.unit_price_cents*(100-l.discount_pct)/100 AS revenue,l.cost_total_cents-COALESCE(r.quantity,0)*l.unit_cost_cents AS cost FROM line_values l JOIN orders o ON o.order_id=l.order_id LEFT JOIN "returns" r ON r.line_id=l.line_id WHERE o.status='Completed') SELECT s.store_id,COALESCE(SUM(f.revenue),0),COALESCE(SUM(f.revenue-f.cost),0) FROM stores s LEFT JOIN f ON f.store_id=s.store_id GROUP BY s.store_id ORDER BY s.store_id
+```
+</details>
+
+### M-X10: Campaign association with complete follow-up
+
+**Level:** Mastery
+
+Return campaign ID, eligible contact count, response count and contacts with a completed purchase from contact date through day 30 inclusive. Require complete follow-up through 2025-12-31. Keep every campaign and sort by ID.
+
+**What to notice:** Date modifiers, typed date plus integer and DATEADD implement the same cutoff. Aggregate the EXISTS flag in a separate stage for SQL Server. Association is not causation.
+
+<details><summary>PostgreSQL reference</summary>
+
+```sql
+WITH eligible AS (SELECT campaign_id,customer_id,contacted_on,responded FROM campaign_contacts WHERE contacted_on+30<=DATE '2025-12-31'), flags AS (SELECT e.campaign_id,e.responded,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=e.customer_id AND o.status='Completed' AND o.ordered_on>=e.contacted_on AND o.ordered_on<=e.contacted_on+30) THEN 1 ELSE 0 END AS bought FROM eligible e) SELECT c.campaign_id,COUNT(f.campaign_id),COALESCE(SUM(f.responded),0),COALESCE(SUM(f.bought),0) FROM campaigns c LEFT JOIN flags f ON f.campaign_id=c.campaign_id GROUP BY c.campaign_id ORDER BY c.campaign_id
+```
+</details>
+
+<details><summary>SQL Server reference</summary>
+
+```sql
+WITH eligible AS (SELECT campaign_id,customer_id,contacted_on,responded FROM campaign_contacts WHERE DATEADD(day,30,contacted_on)<=CAST('2025-12-31' AS DATE)), flags AS (SELECT e.campaign_id,e.responded,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=e.customer_id AND o.status='Completed' AND o.ordered_on>=e.contacted_on AND o.ordered_on<=DATEADD(day,30,e.contacted_on)) THEN 1 ELSE 0 END AS bought FROM eligible e) SELECT c.campaign_id,COUNT(f.campaign_id),COALESCE(SUM(f.responded),0),COALESCE(SUM(f.bought),0) FROM campaigns c LEFT JOIN flags f ON f.campaign_id=c.campaign_id GROUP BY c.campaign_id ORDER BY c.campaign_id
 ```
 </details>
 
