@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .data import build, describe
 from .engine import compare
+from .project_answers import native_queries
 
 ROOT=Path(__file__).resolve().parent
 PORTS={"postgres":15432,"sqlserver":14333}
@@ -159,6 +160,17 @@ def verify(engine,seed=42,scale=1):
             records.append({"id":item["id"],"passed":passed,"rows":len(actual["rows"])})
             if not passed:raise AssertionError(item["id"]+": "+message)
             print("PASS",engine,item["id"],len(actual["rows"]),flush=True)
+        # Execute the identical five portable mastery audit queries on each native engine.
+        audits=native_queries()
+        if len(audits)!=5:
+            raise AssertionError("Expected five portable mastery audit queries.")
+        for query_id,sql in audits:
+            actual=result(db,sql,engine)
+            reference=execute(source,sql,GRADE_ROWS)
+            passed,message=compare(actual,reference,True)
+            records.append({"id":query_id,"passed":passed,"rows":len(actual["rows"])})
+            if not passed:raise AssertionError(query_id+": "+message)
+            print("PASS",engine,query_id,len(actual["rows"]),flush=True)
         # Test read-only permissions without writing data.
         try:
             db.cursor().execute("UPDATE products SET active=0 WHERE 1=0")
