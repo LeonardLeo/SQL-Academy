@@ -146,6 +146,30 @@ def native_columns(db,engine,name):
     return query(db,f"SELECT column_name,data_type,is_nullable,column_default FROM information_schema.columns WHERE table_schema='{schema}' AND table_name='{ident(name)}' ORDER BY ordinal_position")
 
 
+def native_keys(db,engine,name):
+    schema="public" if engine=="postgres" else "dbo"
+    pk=query(db,"SELECT k.column_name FROM information_schema.table_constraints c "
+        "JOIN information_schema.key_column_usage k ON c.constraint_name=k.constraint_name "
+        "AND c.constraint_schema=k.constraint_schema AND c.table_name=k.table_name "
+        f"WHERE c.table_schema='{schema}' AND c.table_name='{ident(name)}' AND c.constraint_type='PRIMARY KEY' "
+        "ORDER BY k.ordinal_position")
+    if engine=="postgres":
+        fk=query(db,"SELECT a.attname,rt.relname,ra.attname FROM pg_constraint c "
+            "JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace "
+            "JOIN pg_class rt ON rt.oid=c.confrelid CROSS JOIN LATERAL unnest(c.conkey,c.confkey) k(aid,rid) "
+            "JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.aid "
+            "JOIN pg_attribute ra ON ra.attrelid=rt.oid AND ra.attnum=k.rid "
+            f"WHERE n.nspname='public' AND t.relname='{ident(name)}' AND c.contype='f'")
+    else:
+        fk=query(db,"SELECT c.name,rt.name,rc.name FROM sys.foreign_key_columns f "
+            "JOIN sys.tables t ON t.object_id=f.parent_object_id "
+            "JOIN sys.columns c ON c.object_id=t.object_id AND c.column_id=f.parent_column_id "
+            "JOIN sys.tables rt ON rt.object_id=f.referenced_object_id "
+            "JOIN sys.columns rc ON rc.object_id=rt.object_id AND rc.column_id=f.referenced_column_id "
+            f"WHERE SCHEMA_NAME(t.schema_id)='dbo' AND t.name='{ident(name)}'")
+    return [r[0] for r in pk],sorted(fk)
+
+
 def same_rows(actual,expected):
     return Counter(key(row) for row in actual)==Counter(key(row) for row in expected)
 
@@ -171,8 +195,24 @@ def compare_state(native,reference,engine,lab_id):
                     raise AssertionError("Text type required: "+name+"."+colname)
                 if (notnull or pk) and ncol[2]!="NO":
                     raise AssertionError("NOT NULL required: "+name+"."+colname)
-                if default is not None and str(default).strip("() '") not in str(ncol[3]):
-                    raise AssertionError("Default differs: "+name+"."+colname)
+                if default is not None:
+                    # All explicit fixture defaults are integer 5. Do not let 15
+                    # pass a substring check; unwrap the native parentheses/cast.
+                    normalized=re.sub(r"::[a-z ]+$","",str(ncol[3])).strip("() '")
+                    if normalized!=str(default).strip("() '"):
+                        raise AssertionError("Default differs: "+name+"."+colname)
+                elif ncol[3] is not None:
+                    raise AssertionError("Unexpected default: "+name+"."+colname)
+                if not (notnull or pk) and ncol[2]!="YES":
+                    raise AssertionError("Nullable column required: "+name+"."+colname)
+            expected_pk=[c[1] for c in sorted((c for c in columns if c[5]),key=lambda c:c[5])]
+            expected_fk=[]
+            for f in reference.execute(f"PRAGMA foreign_key_list({ident(name)})"):
+                target=f[4] or next(c[1] for c in sqlite_columns(reference,f[2]) if c[5]==f[1]+1)
+                expected_fk.append((f[3],f[2],target))
+            actual_pk,actual_fk=native_keys(native,engine,name)
+            if actual_pk!=expected_pk or actual_fk!=sorted(expected_fk):
+                raise AssertionError("Primary/foreign keys differ: "+name)
         if not same_rows(query(native,"SELECT * FROM "+ident(name)),reference.execute("SELECT * FROM "+ident(name)).fetchall()):
             raise AssertionError("Rows differ: "+name)
     if lab_id=="L29":
@@ -281,6 +321,20 @@ def verify_one(engine,row):
             reject(db,engine,"INSERT INTO purchases VALUES(99,2,99)","insufficient stock")
             execute(db,"INSERT INTO purchases VALUES(98,2,1)")
             reference.execute("INSERT INTO purchases VALUES(98,2,1)")
+        # Trigger tests also exercise multi-row statements, not only the
+        # singleton examples in the original labs. A rejected statement must
+        # leave all rows unchanged, including valid rows earlier in its batch.
+        if lab_id=="L8":
+            reject(db,engine,"INSERT INTO purchases VALUES(91,1,1),(92,2,99)","insufficient stock")
+        elif lab_id=="L33":
+            sql="UPDATE items SET stock=stock+1 WHERE id IN (1,2)"
+            execute(db,sql);reference.execute(sql)
+        elif lab_id=="L34":
+            reject(db,engine,"UPDATE items SET stock=CASE WHEN id=1 THEN 99 ELSE 101 END WHERE id IN (1,2)","stock exceeds capacity")
+        elif lab_id=="L35":
+            sql="INSERT INTO purchases VALUES(91,1,1),(92,1,2),(93,2,1)"
+            execute(db,sql);reference.execute(sql)
+            reject(db,engine,"INSERT INTO purchases VALUES(94,1,1),(95,2,99)")
         for sql in lab.get("invalid",[]):
             message="stock exceeds capacity" if lab_id=="L34" else None
             reject(db,engine,sql,message)
