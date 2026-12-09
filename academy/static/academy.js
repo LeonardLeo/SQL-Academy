@@ -72,14 +72,15 @@ function renderProjects(){const projects=course.projects.filter(p=>p.level===pro
 function bindProjectAnswer(id){
     const button=el('project-reveal'),answer=el('project-answer'),status=el('project-answer-status');
     const active=()=>mode==='projects' && projectId===id && button.isConnected;
-    let loaded=false;
+    let loaded=false,loading=false;
     button.onclick=async()=>{
+        if(loading)return;
         if(button.getAttribute('aria-expanded')==='true'){
             answer.hidden=true;button.setAttribute('aria-expanded','false');
             button.textContent='Reveal worked answer';status.textContent='Reference hidden.';return;
         }
         if(!loaded){
-            button.disabled=true;status.textContent='Loading reference…';
+            loading=true;button.setAttribute('aria-disabled','true');status.textContent='Loading reference…';
             try{
                 const response=await fetch('/api/projects/'+encodeURIComponent(id)+'/walkthrough',{cache:'no-store'});
                 if(!response.ok)throw Error('Reference unavailable');
@@ -96,7 +97,7 @@ function bindProjectAnswer(id){
             }catch(error){
                 if(active())status.textContent='Unable to load the reference. Try again.';
                 return;
-            }finally{if(active())button.disabled=false}
+            }finally{loading=false;if(active())button.removeAttribute('aria-disabled')}
         }
         if(!active())return;
         answer.hidden=false;button.setAttribute('aria-expanded','true');
