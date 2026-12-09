@@ -119,6 +119,7 @@ const ProjectWorkspace=(()=>{
                        !Array.isArray(record.rows)||record.rows.length>10||
                        !Array.isArray(record.columns)||!record.columns.every(c=>isText(c,120))||
                        !record.rows.every(row=>Array.isArray(row)&&row.every(cell=>typeof cell!=='string'||cell.length<=200))||
+                       JSON.stringify({columns:record.columns,rows:record.rows}).length>24000||
                        !evidence(record))fail();
                 }
             }
@@ -128,20 +129,41 @@ const ProjectWorkspace=(()=>{
     }
     function load(project){
         if(cache.has(project.id))return cache.get(project.id);
-        let raw=null,warning='';
-        try{raw=JSON.parse(localStorage.getItem(prefix+project.id)||'null')}
-        catch(_){warning='Saved data could not be read. Work will be kept in this session; export a backup.'}
-        const entry={state:normalize(project,raw),warning};
+        let raw=null,warning='',snapshot=undefined,blocked=false;
+        try{
+            snapshot=localStorage.getItem(prefix+project.id);
+            if(snapshot!==null){
+                raw=JSON.parse(snapshot);
+                if(!raw||![1,2].includes(raw.version)||raw.id!==project.id||!Array.isArray(raw.tasks)){
+                    blocked=true;warning='Existing saved data uses an unknown or invalid format. It has not been overwritten. Export your session or explicitly restore/reset the project.';
+                }
+            }
+        }catch(_){
+            blocked=snapshot!==undefined;
+            warning='Saved data could not be read. Work will be kept in this session; export a backup.';
+        }
+        const entry={state:normalize(project,raw),warning,snapshot,blocked};
         cache.set(project.id,entry);
         return entry;
     }
-    function persist(project,entry){
+    function persist(project,entry,replaceInvalid=false){
         entry.state.updated=new Date().toISOString();
-        try{localStorage.setItem(prefix+project.id,JSON.stringify(entry.state));entry.warning='';return true}
-        catch(_){entry.warning='Browser storage is unavailable or full. Changes are kept in this session only; export your work before leaving.';return false}
+        try{
+            const key=prefix+project.id,current=localStorage.getItem(key);
+            // Never silently overwrite another tab's newer work.
+            if(current!==entry.snapshot){
+                entry.warning='This project changed in another tab. Your current edits are kept in this session only; export a backup before reloading.';return false;
+            }
+            if(entry.blocked&&!replaceInvalid){
+                entry.warning='Existing saved data could not be read. It has not been overwritten; export this session or explicitly restore/reset the project.';return false;
+            }
+            const serialized=JSON.stringify(entry.state);
+            localStorage.setItem(key,serialized);
+            entry.snapshot=serialized;entry.blocked=false;entry.warning='';return true;
+        }catch(_){entry.warning='Browser storage is unavailable or full. Changes are kept in this session only; export your work before leaving.';return false}
     }
     function reset(project){
-        const entry=load(project);entry.state=fresh(project);persist(project,entry);return entry;
+        const entry=load(project);entry.state=fresh(project);persist(project,entry,true);return entry;
     }
     function markAssisted(project){
         const entry=load(project);
@@ -257,8 +279,8 @@ const ProjectWorkspace=(()=>{
             if(row)row.textContent=p.completed+'/'+project.tasks.length+' tasks';
             saveStatus.textContent=entry.warning|| (entry.state.updated?'Saved in this browser.':'No local changes yet.');
         }
-        function save(){
-            persist(project,entry);updateSummary();renderReviewEvidence();
+        function save(replaceInvalid=false){
+            persist(project,entry,replaceInvalid);updateSummary();renderReviewEvidence();
         }
         function renderReviewEvidence(){
             const target=$('project-review-evidence');
@@ -396,7 +418,7 @@ const ProjectWorkspace=(()=>{
                 if(!active())return;
                 const restored=validateBackup(project,raw);
                 if(!confirm('Replace the saved work for '+project.id+' with this backup?'))return;
-                entry.state=restored;taskSelect.value=String(entry.state.activeTask);drawTask();drawReview();save();
+                entry.state=restored;taskSelect.value=String(entry.state.activeTask);drawTask();drawReview();save(true);
             }catch(error){if(active())saveStatus.textContent=error.message||'Unable to restore this backup.'}
         };
         $('project-reset').onclick=()=>{
