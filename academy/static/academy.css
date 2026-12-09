@@ -86,3 +86,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .project-rubric-row select{min-width:0;width:100%;padding:6px;border:1px solid #c7d0db;border-radius:5px;background:white}
 #project-assistance{font-size:12px;color:#536377}
 @media(max-width:480px){.project-progress-grid{gap:5px}.project-progress-grid>div{padding:8px 6px}.project-progress-grid strong{font-size:19px}.project-progress-grid span{font-size:10px}.project-run-controls button{flex:1 1 110px}.project-export-controls button{flex:1 1 130px}.project-rubric-row{grid-template-columns:minmax(0,1fr) 92px}.project-submission textarea{font-size:16px}.project-submission textarea.project-draft-sql{font-size:13px}}
+
+.project-evidence-row{margin:8px 0;border-radius:0 6px 6px 0}
+.project-evidence-row summary{cursor:pointer;font-weight:650;padding:4px 0}
+.project-evidence-row summary:focus-visible,.project-evidence-row pre:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+.project-evidence-row .example{max-width:100%;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-evidence-row .scroll{max-height:260px;overflow:auto;background:white}
+.project-progress-grid #project-mark-progress{font-size:18px;overflow-wrap:anywhere}
