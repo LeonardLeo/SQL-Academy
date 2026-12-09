@@ -1,0 +1,49 @@
+name: Native learner pilot validation
+on:
+  pull_request:
+    paths:
+      - 'academy/native_learner*.py'
+      - 'academy/test_native_learner.py'
+      - 'academy/Dockerfile.native-learner'
+      - 'academy/requirements-engines.txt'
+      - 'academy/labs.py'
+      - 'academy/extended_labs.py'
+      - 'academy/extra_labs.json'
+      - '.github/workflows/native-learner.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-learner-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [postgres, sqlserver]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r academy/requirements.txt
+      - run: python -m pytest academy/test_native_learner.py -q
+      - name: Prepare fixed database images
+        run: |
+          if [ "${{ matrix.engine }}" = postgres ]; then
+            docker pull postgres:16
+          else
+            docker pull mcr.microsoft.com/mssql/server:2022-latest
+          fi
+          docker build -f academy/Dockerfile.native-learner -t academy-native-learner:local .
+      - name: Verify isolated learner attempts
+        run: python -m academy.native_learner_check ${{ matrix.engine }} --report native-learner.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-learner-${{ matrix.engine }}
+          path: native-learner.json
+          if-no-files-found: warn
