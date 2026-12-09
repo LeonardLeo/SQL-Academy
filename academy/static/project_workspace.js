@@ -127,8 +127,8 @@ const ProjectWorkspace=(()=>{
             '<div class="project-progress-grid"><div><strong id="project-task-progress"></strong><span>Tasks complete</span></div><div><strong id="project-check-progress"></strong><span>Checks complete</span></div><div><strong id="project-mark-progress"></strong><span>Self-assessed marks</span></div></div>'+
             '<label class="filter-label" for="project-draft-task">Work on task<select id="project-draft-task">'+project.tasks.map((_,i)=>'<option value="'+i+'">Task '+(i+1)+'</option>').join('')+'</select></label>'+
             '<p id="project-draft-prompt" class="project-task-prompt"></p><button type="button" id="project-get-hint">Get a hint for this task</button>'+
-            '<label class="project-field-label" for="project-draft-sql">SQL draft</label><textarea id="project-draft-sql" class="project-draft-sql" rows="9" maxlength="12000" spellcheck="false" autocomplete="off" placeholder="Write one read-only SQL statement to test"></textarea>'+
-            '<div class="project-run-controls"><label class="filter-label" for="project-dataset">Training dataset<select id="project-dataset"><option value="standard">Standard · seed 42 / scale 1</option><option value="alternate">Alternate · seed 117 / scale 2</option></select></label><button type="button" class="primary" id="project-run">Run SQL</button><button type="button" id="project-record" disabled>Record result</button></div>'+
+            '<label class="project-field-label" for="project-draft-sql">SQL draft</label><textarea id="project-draft-sql" class="editor project-draft-sql" rows="9" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Write one read-only SQL statement to test"></textarea>'+
+            '<details class="project-submission-section" id="project-schema"><summary>Database reference</summary><label class="filter-label" for="project-schema-table">Table or view<select id="project-schema-table"></select></label><div id="project-schema-columns"></div></details><div class="project-run-controls"><label class="filter-label" for="project-dataset">Training dataset<select id="project-dataset"><option value="standard">Standard · seed 42 / scale 1</option><option value="alternate">Alternate · seed 117 / scale 2</option></select></label><button type="button" class="primary" id="project-run">Run SQL</button><button type="button" id="project-record" disabled>Record result</button></div>'+
             '<p id="project-run-status" role="status" aria-live="polite"></p><div id="project-run-output"></div><div id="project-evidence"></div>'+
             '<details class="project-submission-section"><summary>Supporting SQL scripts</summary><p>Save additional queries required for this task. These are included in your submission but not executed as a batch. Copy an individual statement into the SQL draft to run it.</p><label class="project-field-label" for="project-draft-scripts">Additional SQL</label><textarea id="project-draft-scripts" class="project-draft-sql" rows="6" maxlength="24000" spellcheck="false" autocomplete="off" placeholder="Save supporting queries, checks and alternate approaches"></textarea></details>'+
             '<label class="project-field-label" for="project-draft-notes">Analysis, evidence and limitations</label><textarea id="project-draft-notes" rows="4" maxlength="8000" placeholder="Explain your results, grain, assumptions and checks"></textarea>'+
@@ -140,7 +140,28 @@ const ProjectWorkspace=(()=>{
             '<div class="project-export-controls"><button type="button" id="project-export" class="primary">Export submission</button><button type="button" id="project-backup">Export backup JSON</button><button type="button" id="project-restore">Restore backup</button><input id="project-import" type="file" accept=".json,application/json" hidden><button type="button" id="project-reset">Clear this project</button></div>'+
             '<p class="keynote">Saved in this browser only. Export a backup before clearing site data or moving to another device.</p>';
     }
-    function bind(project,dataVersion){
+    function bindSchemaReference(schema){
+        const select=document.getElementById('project-schema-table'),target=document.getElementById('project-schema-columns');
+        for(const relation of schema){
+            const option=document.createElement('option');option.value=relation.name;option.textContent=relation.name;select.appendChild(option);
+        }
+        function draw(){
+            const relation=schema.find(r=>r.name===select.value);target.replaceChildren();
+            if(!relation)return;
+            const count=document.createElement('p');count.className='keynote';count.textContent=Number(relation.rows).toLocaleString('en-GB')+' rows in the standard dataset';
+            const columns=document.createElement('div');columns.className='reference-columns';
+            for(const column of relation.columns){
+                const row=document.createElement('div'),name=document.createElement('code'),type=document.createElement('span');
+                name.textContent=column.name;type.textContent=column.type+(column.pk?' · PK':'');row.append(name,type);columns.appendChild(row);
+            }
+            target.append(count,columns);
+            for(const fk of relation.foreign_keys||[]){
+                const p=document.createElement('p');p.className='reference-key';p.textContent=fk.column+' → '+fk.table+'.'+fk.target;target.appendChild(p);
+            }
+        }
+        select.onchange=draw;draw();
+    }
+    function bind(project,dataVersion,schema){
         const $=id=>document.getElementById(id);
         const root=$('project-draft-sql'),entry=load(project);
         if(!root)return;
@@ -150,6 +171,9 @@ const ProjectWorkspace=(()=>{
         const status=$('project-run-status'),saveStatus=$('project-save-status'),summary=$('project-summary');
         let current=0,last=null,pending=false,revision=0;
         const task=()=>entry.state.tasks[current];
+        enhanceSqlEditor(sql,schema);
+        sql.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run.click()}});
+        bindSchemaReference(schema);
         function updateSummary(){
             const p=progress(project,entry.state);
             $('project-task-progress').textContent=p.completed+'/'+project.tasks.length;
@@ -189,7 +213,7 @@ const ProjectWorkspace=(()=>{
         function drawTask(){
             current=Number(taskSelect.value);invalidate();
             $('project-draft-prompt').textContent=project.tasks[current];sql.value=task().sql;scripts.value=task().scripts;notes.value=task().notes;
-            done.checked=task().done;renderEvidence();
+            done.checked=task().done;sql.dispatchEvent(new Event("sqlrefresh"));renderEvidence();
         }
         function drawReview(){
             const checks=$('project-checks'),rubric=$('project-rubric');checks.replaceChildren();rubric.replaceChildren();
