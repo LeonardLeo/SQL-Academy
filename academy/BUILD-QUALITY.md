@@ -26,6 +26,10 @@ Verified implementation at 1b4e2dcf1744e549d5e4e11cc43a4fb10a06d71e: 458 Python 
 | Independent validation and learner outcomes | 9 | Independent learner usability and accessibility review; record observations, not invented outcomes |
 | Overall mean | 13.6 | Not release-ready |
 
+## Mandatory end-of-turn review
+
+At the end of every development turn, reread this register, compare the actual branch changes against the current phase and original requirements, identify regressions, limitations and deliberate decisions, record exact verified candidate commits and tests, and reassess all ten categories against the same denominator. Record pending results explicitly. Do not drift into commercial QueryPracticum work, skip mandatory requirements, or increase the score for implementation without validation. Carry the next concrete acceptance work into the following turn.
+
 ## Completion sequence
 
 Preserve the agreed minimum 28 lessons / 200 queries / 40 labs / 20 projects / 20 Chart Studio challenges and four levels. Preserve the original workbook and synthetic retail database. Extend rather than replace the distinctive learning experience. Do not silently introduce commercial requirements, cloud accounts or external services.
@@ -69,3 +73,36 @@ Baseline is verified. Phase 6 implemented the shared project editor, task-aware 
 ### Next acceptance work
 
 The next project design iteration must separate Brief, Work, Review and Guidance into compact task-oriented sections while preserving drafts, keyboard focus, browser history where relevant, explicit answer disclosure and all existing data. Avoid a single unbounded scrolling column. Test 320, 390, 768, 1024 and 1440+ widths, inspect actual screenshots, and measure navigation to task, run, evidence, review and hints. Named multi-query evidence must retain multiple statements and both datasets without silently replacing a prior record; migrate v1 backups, bound storage and clearly distinguish stale from current evidence. Advance native parity through Advanced and Mastery, then explicitly assess native labs and browser-native execution. Keep a clear separation between verified SQL correctness and the unverified educational value of the curriculum.
+
+
+## Phase 7: segmented project notebook and named evidence
+
+Scope: original SQL Academy only; no change to the 28 lessons, 200 assessed exercises, 40 writable labs, 20 projects, 20 chart challenges, 66 project tasks or native course coverage. The earlier mobile native overflow was resolved at 3097f58, with 660 Python and 32 Node tests, Chromium, native and workbook workflows all passing.
+
+Implementation: Brief / Work / Review / Guidance mounted sections, keyboard stage navigation and task shortcuts; active title and compact responsive catalogue; up to six named query slots per task with one separately recorded result per dataset per query. Explicit confirmation on same-query dataset replacement and query deletion. Review spans all tasks and links to their query slots. Version 1 backups migrate to the first named query; version 2 retains each slot, selected task and query, scripts, notes, marks, and exact historical executed SQL. Strict restore rejects malformed evidence. Best-effort cross-tab conflict detection and invalid stored-data preservation were added subsequently. No accounts, cloud service, native browser connection or automated project grade has been introduced.
+
+Verified evidence:
+
+- a219438: 660 Python + 40 Node tests, live Chromium and all three workflows passed. Retrieved actual screenshots: desktop work 2294px, mobile work 3182px (previous 4321 / 5714).
+- e24c710: 660 Python + 43 Node tests, live Chromium and all three workflows passed (application 48285917003, native 48285917212, workbook 48285916939). Stage containment verified at 320/390/768/1024/1440/1920 widths; explicit query replacement and deletion confirmation, multiple named query isolation, restore/reload and compact catalogue checks passed. Browser work heights: desktop 2323px and mobile 2822px. Retrieved and inspected actual desktop/mobile screenshots (artifact 16275155371). Approximate reductions from Phase 6: desktop 46%, mobile 51%. These are scenario-dependent layout measurements, not learner outcome evidence.
+- Subsequent 59b3e37 and be5b62e add stricter persisted-data protection, actual v1 import and same-origin two-tab regression. Their new Node test steps passed; full combined browser validation remains outstanding at the final review. Do not attribute a prior green run to the latest head.
+
+### Phase 7 critical reassessment
+
+| Category | /20 | Evidence and remaining limitation |
+| --- | ---: | --- |
+| Curriculum breadth and depth | 16 | Unchanged; comprehensive instructional audit still absent |
+| Teaching methodology | 15 | Unchanged; no learner observation |
+| Assessment quality | 16 | Unchanged; project marks remain manual and assessment validity audit remains |
+| Native SQL environments | 14 | Unchanged; 100/200 original course queries verified on both engines and seeds, labs and browser parity incomplete |
+| SQL editor and developer experience | 14 | Unchanged; shared editor already credited, diagnostics remain limited |
+| Business projects and portfolio work | 15 | +1: named query isolation, evidence history across slots and datasets, explicit replacement and report/backup flow verified; bounded six-slot limit, no full result archive or multi-query execution |
+| Design, usability and accessibility | 13 | +1: measured shorter staged pages and responsive navigation verified; mobile editor still requires substantial scrolling, guidance may expand, independent accessibility assessment absent |
+| Engineering, reliability and security | 15 | Unchanged; best-effort storage conflict safeguards await complete browser regression; no atomic cross-tab lock |
+| Documentation and release preparation | 13 | Unchanged; updated guide and README, final gallery and clean-install evidence still absent |
+| Independent validation and learner outcomes | 9 | Unchanged; independent learner and accessibility reviews not conducted |
+| Overall mean | 14.0 | Not release-ready; all mandatory gates still apply |
+
+### Next acceptance work
+
+First verify the final Phase 7 candidate, including strict restore, v1 browser import, and actual two-tab conflicts; fix any failure and inspect its fresh screenshots. Preserve the six-slot bound, old backups and self-review semantics. Next advance the original Advanced and Mastery native curriculum ports, each verified on both engines and datasets. Native writable labs and safe browser-native execution remain separate work. The mobile work stage still has substantial vertical travel, and comprehensive accessibility/learner review remains mandatory. Do not claim full parity, educational effectiveness or release readiness based on passing technical tests alone.
