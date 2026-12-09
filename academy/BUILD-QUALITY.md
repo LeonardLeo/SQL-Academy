@@ -48,7 +48,7 @@ Baseline is verified. Phase 6 implemented the shared project editor, task-aware 
 - 501a76a: 559 Python and 32 Node tests, live Chromium, all three workflows. Downloaded and inspected actual screenshots. The project editor is visually readable and keyboard interactions passed, but the full project page measures 4,321px at 1440px desktop and 5,714px at 390px mobile with the test fixture. This is an information architecture deficiency, not an accessibility success.
 - bc2a855: native standard dataset passed 100 original course comparisons, 40 supplemental questions and five audits per engine.
 - 901a6fd: both native engines passed those 145 comparisons on both seed 42 / scale 1 and seed 117 / scale 2: 580 query comparisons across four independent native database jobs. This is 100/200 original assessed read-only exercises (Beginner and Intermediate), not full curriculum parity or native writable lab coverage.
-- The native coverage browser panel and latest full candidate require separate final regression and screenshot inspection. Do not use earlier passing workflow logs to claim validation of a later head.
+- The combined candidate bc2a855 passed 660 Python and 32 Node tests, but its Chromium run failed the mobile engines-page overflow assertion. The later wrapping and grid containment corrections (9ee5934, c521076) are implemented, not yet accepted. The native coverage browser panel and latest full candidate require separate final regression and screenshot inspection. Do not use earlier passing workflow logs to claim validation of a later head.
 
 ### Phase 6 reassessment
 
