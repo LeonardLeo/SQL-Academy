@@ -51,3 +51,36 @@ Before implementing browser-native writable execution, define and validate:
 6. Local-only access model, origin restrictions, no secrets in logs, and documentation of the remaining security limitations.
 
 Native browser read-only practice also needs a separate threat model and validation. No learner-submitted native SQL endpoint is authorized by the existence of this reference verifier.
+
+
+## Experimental native learner CLI: DML pilot
+
+The new local pilot covers exactly L1–L3 and L9–L20 (15 original assignments). It is a candidate, not a released or independently audited sandbox. The original fixed-reference verifier remains separate and must never accept learner SQL. The browser continues to retrieve native references only.
+
+### Development setup
+
+Use a trusted, local Docker daemon on a dedicated development machine. Do not use a remote context, shared CI host with sensitive workloads, or a production database. Review SQL Server Developer licensing before accepting local container execution. Pull the relevant database image and build the trusted worker from the checked-out repository:
+
+```bash
+docker pull postgres:16
+docker pull mcr.microsoft.com/mssql/server:2022-latest
+docker build -f academy/Dockerfile.native-learner -t academy-native-learner:local .
+```
+
+After actual integration validation, the intended local practice command is:
+
+```bash
+python -m academy.native_learner postgres --lab L2 --file answer.sql --accept-local-container-execution
+```
+
+Use only one engine image if the other is not needed. This is a separate experimental CLI, not the retail query checker or a web service. It uses a fresh database container and a trusted helper container per attempt. The database has network mode none; the helper shares that network namespace to reach loopback only. Neither publishes a port, mounts the host filesystem, receives the Docker socket or joins the retail service network. The helper is non-root, read-only, capability-dropped and resource-limited. The host CLI controls Docker and requires explicit local execution consent. Random administrator and learner credentials are different for each attempt; submitted SQL is sent in a bounded stdin JSON frame and executed only via the restricted learner database connection. The administrator performs fixed fixture setup and fixed final-state reads, never student expressions. The helper is trusted local code, not a network request service.
+
+The first 15 assignments require DML only. The learner receives SELECT/INSERT/UPDATE/DELETE on the two fixture tables, not database ownership or schema creation permission. An independent SQLite reference supplies the expected complete rows of both tables. Correct alternative DML formulations can pass; unrelated changes, unfinished transactions, constraint errors and incorrect outcomes do not pass. The pilot limits submitted SQL to 12,000 UTF-8 bytes and 12 statements, bounds worker replies, sets database/driver timeouts, and limits container CPU, memory and process count. Statement splitting is a pedagogical limit, not an isolation boundary. Exit codes: 0 pass, 1 review, 2 infrastructure or input error. No automatic browser progress is written.
+
+The integration workflow exercises all 15 correct reference scripts, an alternate correct answer, wrong/unrelated changes, constraint and schema-write rejection, and a fresh attempt for both engines. It must pass before claiming any native learner grading coverage. Actual cleanup is checked by an attempt-specific Docker label; normal failure and interruption use a finally block. Forced process termination, host crash, or daemon unavailability can leave labelled containers or anonymous volumes; inspect the generated attempt names before any manual removal. Never use global Docker prune as a recovery procedure.
+
+### Remaining security and functional gates
+
+The current candidate is not suitable for hostile users or browser submission. It lacks independently verified hard disk quotas, comprehensive adversarial assessment, forced-termination recovery, image digest pinning, server-level privilege audit and protection against all possible engine/container vulnerabilities. Docker access is privileged; keep it with the trusted local operator. The helper handles both random secrets in a trusted process; a future network service must split privileged provisioning/assessment from untrusted execution more strongly. No browser endpoint, credential reuse, admin execution of learner SQL or retail service access is authorized.
+
+The remaining 25 original labs need dedicated schema, view, transaction, index, trigger and dialect-specific assessment contracts. Native read-only browser execution, Chart Studio and project parity remain separate. No full native learner parity claim is permitted based on the 80 successful fixed-reference checks.
