@@ -139,3 +139,12 @@ Additional independent Python oracles for 14 Advanced/Mastery metrics on two dat
 ### Next acceptance work
 
 Verify the exact final Phase 8 commit and reports, fix failures and inspect screenshots if UI changes. Then design and implement isolated native writable lab parity, beginning with an exact inventory of the 40 existing lab IDs and state-based assessment contracts. Do not grant the native student role unrestricted write access to the retail data. Separate disposable lab execution and privileges from the read-only native course, and assess browser-native execution as a distinct security-sensitive capability. Continue the educational, assessment, usability, resilience and independent review phases. The 18/20 gate and all mandatory capability gates remain unchanged.
+
+
+## Phase 9: isolated native writable reference foundation (candidate)
+
+Inventory covers L1–L40 exactly, divided into DML (15), schema (8), views (3), transactions (4), indexes (4), triggers (4), and dialect-specific operations (2). Implemented fixed-reference DML checks for L1–L3 and L9–L20 in a fresh transactional schema, with original SQLite fixture/state comparison, explicit schema qualification, rollback and cleanup checks. Existing schema is refused. Only checked-in references run using the dedicated local admin connection; no learner-supplied SQL, browser endpoint, or permission expansion. This is reference portability infrastructure, not native learner grading or full writable lab parity.
+
+Candidate commits b404cee (runner), 667c776 (offline contract tests), 207180e (four-job native CI integration). Native and browser workflows for these commits not yet accepted; 15 implemented is not 15 verified. Offline tests exercise the DML translations against SQLite and failure reporting, not PostgreSQL or SQL Server syntax. Native rollback, foreign keys and execution semantics need actual native CI confirmation. The original 40 SQLite labs remain unchanged.
+
+End-of-turn reassessment: retain Phase 8 scores (16, 15, 16, 16, 14, 15, 13, 15, 13, 9; mean 14.2/20). No score increase before validation. Next: verify final Phase 8 edge fixes and Phase 9 native CI; investigate any correlated DML or transactional schema differences, then implement schema/view/constraint contracts and native negative probes. Design a separate least-privilege learner execution boundary before accepting learner scripts. All other release gates remain in force.
