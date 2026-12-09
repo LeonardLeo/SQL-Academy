@@ -69,7 +69,7 @@ python -m academy.engines verify postgres --seed 42 --scale 1 --report native-va
 
 The report records engine and server version, seed, scale, data version, planned and completed counts, per-exercise pass/fail, row counts and permission checks. A failed query or permission check causes a non-zero exit. It is evidence of bounded reference correctness, not a guarantee that arbitrary student queries or all production data will behave identically.
 
-For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back. The function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. The 40 assessed SQLite labs have not been ported in full to either native engine.
+For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back. The function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. All 40 original writable labs now have native reference implementations. The [native writable lab guide](NATIVE-LABS.md) explains the separate developer verifier, per-lab disposable databases, dialect-specific differences, validation evidence and remaining learner execution requirements. Do not pass learner SQL to the administrator verifier.
 
 ## First twenty native cross-engine challenges
 
