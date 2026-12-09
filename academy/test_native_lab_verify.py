@@ -112,6 +112,7 @@ def test_failed_reference_report_is_not_success(monkeypatch,tmp_path):
         if row["id"]=="L2":raise AssertionError("state mismatch")
         return {"id":row["id"],"passed":True}
     monkeypatch.setattr(native,"verify_one",verify)
+    monkeypatch.setattr(native,"retail_fingerprint",lambda engine:{"objects":26,"sha256":"same"})
     report=tmp_path/"lab-report.json"
     with pytest.raises(AssertionError,match="verification failed"):
         native.verify_all("postgres",report)
@@ -133,3 +134,15 @@ def test_portable_native_scripts_match_sqlite_fixture(id):
                 assert native.sqlite_objects(actual)==native.sqlite_objects(expected)
                 for name,_ in native.sqlite_objects(expected):
                     assert native.same_rows(actual.execute("SELECT * FROM "+name),expected.execute("SELECT * FROM "+name))
+
+
+def test_retail_change_fails_the_suite_even_if_all_lab_references_pass(monkeypatch,tmp_path):
+    monkeypatch.setattr(native,"verify_one",lambda engine,row:{"id":row["id"],"passed":True})
+    fingerprints=iter([{"objects":26,"sha256":"before"},{"objects":26,"sha256":"after"}])
+    monkeypatch.setattr(native,"retail_fingerprint",lambda engine:next(fingerprints))
+    report=tmp_path/"lab-report.json"
+    with pytest.raises(AssertionError,match="verification failed"):
+        native.verify_all("postgres",report)
+    result=json.loads(report.read_text())
+    assert result["passed"]==40
+    assert result["retail_unchanged"] is False
