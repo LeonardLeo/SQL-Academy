@@ -106,3 +106,36 @@ Verified evidence:
 ### Next acceptance work
 
 First verify the final Phase 7 candidate, including strict restore, v1 browser import, and actual two-tab conflicts; fix any failure and inspect its fresh screenshots. Preserve the six-slot bound, old backups and self-review semantics. Next advance the original Advanced and Mastery native curriculum ports, each verified on both engines and datasets. Native writable labs and safe browser-native execution remain separate work. The mobile work stage still has substantial vertical travel, and comprehensive accessibility/learner review remains mandatory. Do not claim full parity, educational effectiveness or release readiness based on passing technical tests alone.
+
+
+## Phase 8: complete original read-only native course parity
+
+Scope: original SQL Academy only. No change to the 28 lessons, 200 assessed queries, 40 writable labs, 20 projects, 20 charts, original workbook or synthetic dataset. Phase 7 final candidate 8edaa0d passed 660 Python + 46 Node tests, actual legacy restore and cross-tab regression, Chromium and all three workflows (application 48287132487). Downloaded and reviewed the final project screenshots; existing vertical travel remains a weakness.
+
+Implemented all remaining 50 Advanced and 50 Mastery reference queries in the original-ID native inventory. The initial native candidate d53088a passed all 200 course queries in both SQL Server jobs, but both PostgreSQL jobs failed at A1-5 (unquoted month alias). Corrected the three affected aliases. Candidate 3a9c50c then passed all 245 reference comparisons in each of four engine/seed jobs: 800 original course, 160 supplementary and 20 mastery audit comparisons (980 total). Native workflow 48325250901; application 48325250945 passed 861 Python + 46 Node tests, live Chromium and responsive checks. Workbook 48325251012 passed.
+
+Candidate 9464886 added machine-readable verification ledgers and stronger permission failure discrimination. All three workflows passed (application 48325432834, native 48325432617, workbook 48325432632). Downloaded and inspected the four native reports; each has 245 distinct IDs, equal actual/expected row counts, 245 passes, and an explicitly verified read-only UPDATE denial. Actual server versions are recorded. These reports prove reference comparisons on the two provisioned synthetic datasets, not general arbitrary-query correctness.
+
+Actual desktop/mobile cohort screenshots from 3a9c50c (artifact 16295317258) inspected: desktop 1873px, mobile 3387px. Coverage panel correctly shows 200/200 and explicit on-demand engine references; mobile native page still has an overlong supplemental catalogue above the original course panel and dense SQL needs instructional formatting. No design score increase.
+
+Additional independent Python oracles for 14 Advanced/Mastery metrics on two datasets (28 cases), four ledger failure/completeness tests, and two intentionally incomplete receipt-date cases were added subsequently. A semantic review found that M4-1/M4-7 must retain NULL date comparisons as unknown; explicit CASE and PostgreSQL NULLS LAST corrections are implemented. The initial oracle candidate completed its Python step; latest combined run and real native NULL-edge verification remain outstanding. The incomplete-data tests exercise both portable translated statements in SQLite, not mutated data on the actual native engines.
+
+### Phase 8 critical reassessment
+
+| Category | /20 | Evidence and remaining limitation |
+| --- | ---: | --- |
+| Curriculum breadth and depth | 16 | Unchanged; original exercise ports do not establish instructional depth |
+| Teaching methodology | 15 | Unchanged; learner observation and misconception audit remain |
+| Assessment quality | 16 | Unchanged; stronger independent oracles added but wider assessment validity audit outstanding |
+| Native SQL environments | 16 | +2: 200/200 original read-only exercises, 40 supplementary and five audits verified on both engines and seeds; native writable labs and safe browser-connected practice remain substantial gaps |
+| SQL editor and developer experience | 14 | Unchanged; native practice remains CLI and editor diagnostics limited |
+| Business projects and portfolio work | 15 | Unchanged; Phase 7 regression closed but native project workflow not complete |
+| Design, usability and accessibility | 13 | Unchanged; native mobile page is 3387px and references dense; independent accessibility review absent |
+| Engineering, reliability and security | 15 | Unchanged; stronger reporting and permission check verified, latest edge fixes and full resilience audit pending |
+| Documentation and release preparation | 13 | Unchanged; guide/README updated, final gallery and clean installation outstanding |
+| Independent validation and learner outcomes | 9 | Unchanged; no independent learner study or assistive technology evaluation |
+| Overall mean | 14.2 | Not release-ready |
+
+### Next acceptance work
+
+Verify the exact final Phase 8 commit and reports, fix failures and inspect screenshots if UI changes. Then design and implement isolated native writable lab parity, beginning with an exact inventory of the 40 existing lab IDs and state-based assessment contracts. Do not grant the native student role unrestricted write access to the retail data. Separate disposable lab execution and privileges from the read-only native course, and assess browser-native execution as a distinct security-sensitive capability. Continue the educational, assessment, usability, resilience and independent review phases. The 18/20 gate and all mandatory capability gates remain unchanged.
