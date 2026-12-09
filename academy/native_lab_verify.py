@@ -6,6 +6,7 @@ Run only on the dedicated loopback academy containers. The existing retail
 database and student role are not modified.
 """
 import argparse
+import hashlib
 import json
 import re
 import uuid
@@ -343,23 +344,50 @@ def verify_one(engine,row):
             "state":True,"constraints":True,"behaviour":True}
 
 
+def retail_fingerprint(engine):
+    """Hash all visible retail table rows through the existing student account."""
+    digest=hashlib.sha256()
+    with closing(engines.connect(engine)) as db:
+        if engine=="sqlserver":execute(db,"SET QUOTED_IDENTIFIER ON")
+        objects=sorted(native_objects(db,engine))
+        digest.update(json.dumps(objects,separators=(",",":")).encode("utf-8"))
+        for name,kind in objects:
+            if kind!="table":continue
+            metadata=native_columns(db,engine,name)
+            columns=[r[0] for r in metadata]
+            digest.update(json.dumps([name,metadata],separators=(",",":")).encode("utf-8"))
+            order=",".join(str(i+1) for i in range(len(columns)))
+            with closing(db.cursor()) as cur:
+                cur.execute("SELECT * FROM "+engines.identifier(name)+" ORDER BY "+order)
+                while True:
+                    rows=cur.fetchmany(500)
+                    if not rows:break
+                    for row in rows:
+                        digest.update(json.dumps([engines.scalar(v) for v in row],separators=(",",":")).encode("utf-8"))
+                        digest.update(b"\\n")
+    return {"objects":len(objects),"sha256":digest.hexdigest()}
+
+
 def verify_all(engine,report=None,only=None):
     entries=inventory()
     if only:
         entries=[r for r in entries if r["id"]==only]
         if not entries:raise ValueError("Unknown native lab.")
     records=[]
+    before=retail_fingerprint(engine)
     for row in entries:
         try:record=verify_one(engine,row)
         except Exception as exc:
             record={"id":row["id"],"passed":False,"error":type(exc).__name__,"message":str(exc)[:500]}
         records.append(record)
         print("PASS" if record["passed"] else "FAIL","native writable",engine,row["id"],record.get("message",""),flush=True)
+    after=retail_fingerprint(engine)
+    unchanged=before==after
     if report:
         path=Path(report);path.parent.mkdir(parents=True,exist_ok=True)
         path.write_text(json.dumps({"format_version":1,"engine":engine,"mode":"fixed_reference_only","planned":len(entries),
-            "passed":sum(r["passed"] for r in records),"records":records},indent=2)+"\n",encoding="utf-8")
-    if not all(r["passed"] for r in records):
+            "passed":sum(r["passed"] for r in records),"records":records,"retail_before":before,"retail_after":after,"retail_unchanged":unchanged},indent=2)+"\n",encoding="utf-8")
+    if not unchanged or not all(r["passed"] for r in records):
         raise AssertionError("Native writable reference verification failed.")
     return records
 
