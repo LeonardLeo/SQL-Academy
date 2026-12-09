@@ -10,6 +10,7 @@ from contextlib import closing
 
 from .native_learner_contract import MAX_REQUEST_BYTES, submission, verdict, reply
 from .labs import statements
+from .native_transaction_contract import TRANSACTIONS, kind, matches
 
 DATABASE="academy_lab"
 LEARNER="academy_learner"
@@ -92,8 +93,17 @@ def ensure_identity(db,engine):
         raise RuntimeError("Unexpected learner database identity.")
 
 
+def transaction_active(db,engine):
+    return int(db.info.transaction_status)!=0 if engine=="postgres" else rows(db,"SELECT @@TRANCOUNT")[0][0]!=0
+
+
+def fixture_state(db):
+    return {table:rows(db,"SELECT * FROM "+table+" ORDER BY id") for table in TABLES}
+
+
 def grade(engine,lab_id,sql,admin_secret,student_secret):
     initialize(engine,admin_secret,student_secret)
+    trace=[]
     try:
         with closing(connect(engine,False,student_secret)) as learner:
             ensure_identity(learner,engine)
@@ -106,19 +116,20 @@ def grade(engine,lab_id,sql,admin_secret,student_secret):
                     cursor.execute(statement)
                     if cursor.description and len(cursor.fetchmany(101))>100:
                         raise ValueError("Result preview limit exceeded.")
+                if lab_id in TRANSACTIONS:
+                    trace.append({"kind":kind(statement,engine),"in_transaction":transaction_active(learner,engine),
+                                  "state":fixture_state(learner)})
             ensure_identity(learner,engine)
-            if engine=="postgres":
-                pending=int(learner.info.transaction_status)!=0
-            else:
-                pending=rows(learner,"SELECT @@TRANCOUNT")[0][0]!=0
-            if pending:
+            if transaction_active(learner,engine):
                 return reply(engine,lab_id,"review","Finish the transaction before submitting the lab.")
     except Exception:
         return reply(engine,lab_id,"review","The script could not complete within the pilot's SQL, permission or result limits.")
+    if lab_id in TRANSACTIONS and not matches(lab_id,engine,trace):
+        return reply(engine,lab_id,"review","The observed transaction sequence or intermediate state differs. Check each write, savepoint and transaction boundary.")
     # The learner connection is closed; read only the two original fixture tables
     # using fixed queries. Never evaluate learner expressions as administrator.
     with closing(connect(engine,True,admin_secret)) as admin:
-        actual={table:rows(admin,"SELECT * FROM "+table+" ORDER BY id") for table in TABLES}
+        actual=fixture_state(admin)
     passed=verdict(lab_id,actual)
     return reply(engine,lab_id,"passed" if passed else "review",
         "Both fixture tables match the required final state." if passed else
