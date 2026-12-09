@@ -120,7 +120,8 @@ def test_expanded_database_and_projects():
 
 def test_native_track_sqlite_references():
     from .engines import track,ddl
-    assert len(track())==20
+    assert len(track())==40
+    assert len({item['id'] for item in track()})==40
     with closing(build()) as db:
         for item in track():
             assert execute(db,item["sqlite"],GRADE_ROWS)["rows"],item["id"]
