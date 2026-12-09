@@ -1,0 +1,1352 @@
+[
+  {
+    "id": "B1-1",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,name,list_price_cents FROM products",
+    "sqlserver": "SELECT product_id,name,list_price_cents FROM products",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-2",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,name FROM products WHERE active=1",
+    "sqlserver": "SELECT product_id,name FROM products WHERE active=1",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-3",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents BETWEEN 10000 AND 20000",
+    "sqlserver": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents BETWEEN 10000 AND 20000",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-4",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,name FROM customers WHERE region_id IS NULL",
+    "sqlserver": "SELECT customer_id,name FROM customers WHERE region_id IS NULL",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-5",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id LIMIT 10",
+    "sqlserver": "SELECT TOP (10) product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id",
+    "note": "TOP instead of LIMIT; stable tie-break."
+  },
+  {
+    "id": "B1-6",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT DISTINCT channel FROM orders ORDER BY channel",
+    "sqlserver": "SELECT DISTINCT channel FROM orders ORDER BY channel",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-1",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,segment FROM customers WHERE segment IN ('Business','Education')",
+    "sqlserver": "SELECT customer_id,segment FROM customers WHERE segment IN ('Business','Education')",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-2",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT order_id,ordered_on FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "sqlserver": "SELECT order_id,ordered_on FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-3",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT line_id,discount_pct FROM order_lines WHERE discount_pct>=10 AND quantity>1",
+    "sqlserver": "SELECT line_id,discount_pct FROM order_lines WHERE discount_pct>=10 AND quantity>1",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-4",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT line_id,quantity*unit_price_cents FROM order_lines WHERE line_id BETWEEN 1 AND 50",
+    "sqlserver": "SELECT line_id,quantity*unit_price_cents FROM order_lines WHERE line_id BETWEEN 1 AND 50",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-5",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT store_id,product_id,CASE WHEN stock<=reorder_point THEN 'Low' ELSE 'OK' END FROM inventory",
+    "sqlserver": "SELECT store_id,product_id,CASE WHEN stock<=reorder_point THEN 'Low' ELSE 'OK' END FROM inventory",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-6",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT order_id,COALESCE(shipping_method,'Not applicable') FROM orders WHERE order_id<=100",
+    "sqlserver": "SELECT order_id,COALESCE(shipping_method,'Not applicable') FROM orders WHERE order_id<=100",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-1",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM customers",
+    "sqlserver": "SELECT COUNT(*) FROM customers",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-2",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT SUM(stock) FROM inventory",
+    "sqlserver": "SELECT SUM(stock) FROM inventory",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-3",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT segment,COUNT(*) FROM customers GROUP BY segment",
+    "sqlserver": "SELECT segment,COUNT(*) FROM customers GROUP BY segment",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-4",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT category_id,ROUND(AVG(list_price_cents),2) FROM products GROUP BY category_id",
+    "sqlserver": "SELECT category_id,ROUND(AVG(CAST(list_price_cents AS DECIMAL(28,6))),2) FROM products GROUP BY category_id",
+    "note": "SQL Server integer AVG truncates without a decimal cast."
+  },
+  {
+    "id": "B3-5",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT store_id,COUNT(*) FROM orders WHERE status='Completed' GROUP BY store_id HAVING COUNT(*)>=300",
+    "sqlserver": "SELECT store_id,COUNT(*) FROM orders WHERE status='Completed' GROUP BY store_id HAVING COUNT(*)>=300",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-6",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+    "sqlserver": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-1",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,UPPER(name) FROM suppliers",
+    "sqlserver": "SELECT supplier_id,UPPER(name) FROM suppliers",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-2",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,LENGTH(name) FROM suppliers",
+    "sqlserver": "SELECT supplier_id,LEN(name) FROM suppliers",
+    "note": "LEN ignores trailing spaces; generated names contain none."
+  },
+  {
+    "id": "B4-3",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,RIGHT(name,3) FROM products",
+    "sqlserver": "SELECT product_id,RIGHT(name,3) FROM products",
+    "note": "RIGHT replaces SQLite negative SUBSTR position."
+  },
+  {
+    "id": "B4-4",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,topic FROM support_tickets WHERE ticket_id<=100 AND topic LIKE 'D%'",
+    "sqlserver": "SELECT ticket_id,topic FROM support_tickets WHERE ticket_id<=100 AND topic LIKE 'D%'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-5",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,name||' / '||segment FROM customers WHERE customer_id<=50",
+    "sqlserver": "SELECT customer_id,CONCAT(name,' / ',segment) FROM customers WHERE customer_id<=50",
+    "note": "Use CONCAT with non-null source columns on SQL Server."
+  },
+  {
+    "id": "B4-6",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT DISTINCT LOWER(channel) FROM campaigns ORDER BY LOWER(channel)",
+    "sqlserver": "SELECT DISTINCT LOWER(channel) FROM campaigns ORDER BY LOWER(channel)",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-7",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,SUBSTRING(name FROM 1 FOR POSITION(' ' IN name)-1) FROM products",
+    "sqlserver": "SELECT product_id,SUBSTRING(name,1,CHARINDEX(' ',name)-1) FROM products",
+    "note": "POSITION and CHARINDEX replace INSTR; generated product names contain a space."
+  },
+  {
+    "id": "B4-8",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,ROUND(list_price_cents/100.0,2) FROM products WHERE product_id<=10",
+    "sqlserver": "SELECT product_id,ROUND(list_price_cents/100.0,2) FROM products WHERE product_id<=10",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-1",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,start_on FROM campaigns WHERE start_on>='2024-01-01' AND start_on<'2025-01-01'",
+    "sqlserver": "SELECT campaign_id,start_on FROM campaigns WHERE start_on>='2024-01-01' AND start_on<'2025-01-01'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-2",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT po_id,TO_CHAR(expected_on,'YYYY-MM') FROM purchase_orders WHERE po_id<=100",
+    "sqlserver": "SELECT po_id,CONVERT(VARCHAR(7),expected_on,120) FROM purchase_orders WHERE po_id<=100",
+    "note": "Typed dates need formatting rather than substring."
+  },
+  {
+    "id": "B5-3",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,end_on-start_on+1 FROM campaigns",
+    "sqlserver": "SELECT campaign_id,DATEDIFF(day,start_on,end_on)+1 FROM campaigns",
+    "note": "Inclusive calendar-day duration."
+  },
+  {
+    "id": "B5-4",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,opened_on FROM support_tickets WHERE EXTRACT(DOW FROM opened_on) IN (0,6)",
+    "sqlserver": "SELECT ticket_id,opened_on FROM support_tickets WHERE DATEDIFF(day,CAST('19000101' AS DATE),opened_on)%7 IN (5,6)",
+    "note": "Monday anchor avoids DATEFIRST dependence; training dates follow 1900."
+  },
+  {
+    "id": "B5-5",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT year,quarter,COUNT(*) FROM calendar GROUP BY year,quarter",
+    "sqlserver": "SELECT year,quarter,COUNT(*) FROM calendar GROUP BY year,quarter",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-6",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT day FROM calendar WHERE month='2024-02' ORDER BY day",
+    "sqlserver": "SELECT day FROM calendar WHERE month='2024-02' ORDER BY day",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-7",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT po_id,received_on FROM purchase_orders WHERE received_on>expected_on AND status='Received'",
+    "sqlserver": "SELECT po_id,received_on FROM purchase_orders WHERE received_on>expected_on AND status='Received'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-8",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,closed_on-opened_on FROM support_tickets WHERE ticket_id<=100 AND closed_on IS NOT NULL",
+    "sqlserver": "SELECT ticket_id,DATEDIFF(day,opened_on,closed_on) FROM support_tickets WHERE ticket_id<=100 AND closed_on IS NOT NULL",
+    "note": "Date subtraction versus DATEDIFF."
+  },
+  {
+    "id": "B6-1",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id FROM support_tickets WHERE closed_on IS NOT NULL AND satisfaction IS NULL",
+    "sqlserver": "SELECT ticket_id FROM support_tickets WHERE closed_on IS NOT NULL AND satisfaction IS NULL",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-2",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,topic FROM support_tickets WHERE closed_on IS NULL AND priority='High'",
+    "sqlserver": "SELECT ticket_id,topic FROM support_tickets WHERE closed_on IS NULL AND priority='High'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-3",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,CASE WHEN closed_on IS NULL THEN 'Open' ELSE 'Closed' END FROM support_tickets WHERE ticket_id<=100",
+    "sqlserver": "SELECT ticket_id,CASE WHEN closed_on IS NULL THEN 'Open' ELSE 'Closed' END FROM support_tickets WHERE ticket_id<=100",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-4",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM web_sessions WHERE customer_id IS NULL",
+    "sqlserver": "SELECT COUNT(*) FROM web_sessions WHERE customer_id IS NULL",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-5",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*),COUNT(customer_id),COUNT(*)-COUNT(customer_id) FROM web_sessions",
+    "sqlserver": "SELECT COUNT(*),COUNT(customer_id),COUNT(*)-COUNT(customer_id) FROM web_sessions",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-6",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,customer_id FROM campaign_contacts WHERE responded=1 AND campaign_id IN (1,2)",
+    "sqlserver": "SELECT campaign_id,customer_id FROM campaign_contacts WHERE responded=1 AND campaign_id IN (1,2)",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-7",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id FROM support_tickets WHERE priority='High' AND topic IN ('Delivery','Payment')",
+    "sqlserver": "SELECT ticket_id FROM support_tickets WHERE priority='High' AND topic IN ('Delivery','Payment')",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-8",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,ROUND(1.0*stock/NULLIF(reorder_point,0),2) FROM inventory WHERE store_id=1",
+    "sqlserver": "SELECT product_id,ROUND(1.0*stock/NULLIF(reorder_point,0),2) FROM inventory WHERE store_id=1",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-1",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT region_id,COUNT(*) FROM suppliers GROUP BY region_id",
+    "sqlserver": "SELECT region_id,COUNT(*) FROM suppliers GROUP BY region_id",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-2",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT channel,SUM(budget_cents) FROM campaigns GROUP BY channel",
+    "sqlserver": "SELECT channel,SUM(budget_cents) FROM campaigns GROUP BY channel",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-3",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT topic,COUNT(*) n FROM support_tickets GROUP BY topic ORDER BY n DESC,topic",
+    "sqlserver": "SELECT topic,COUNT(*) n FROM support_tickets GROUP BY topic ORDER BY n DESC,topic",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-4",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT priority,COUNT(satisfaction),ROUND(AVG(satisfaction),2) FROM support_tickets GROUP BY priority",
+    "sqlserver": "SELECT priority,COUNT(satisfaction),ROUND(AVG(CAST(satisfaction AS DECIMAL(28,6))),2) FROM support_tickets GROUP BY priority",
+    "note": "Average non-null ratings using decimal arithmetic."
+  },
+  {
+    "id": "B7-5",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT status,COUNT(*) FROM purchase_orders GROUP BY status",
+    "sqlserver": "SELECT status,COUNT(*) FROM purchase_orders GROUP BY status",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-6",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT reason,SUM(delta) FROM stock_movements GROUP BY reason",
+    "sqlserver": "SELECT reason,SUM(delta) FROM stock_movements GROUP BY reason",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-7",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,COUNT(*),SUM(responded) FROM campaign_contacts GROUP BY campaign_id",
+    "sqlserver": "SELECT campaign_id,COUNT(*),SUM(responded) FROM campaign_contacts GROUP BY campaign_id",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-8",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT topic,COUNT(*) FROM support_tickets GROUP BY topic HAVING COUNT(*)>=200",
+    "sqlserver": "SELECT topic,COUNT(*) FROM support_tickets GROUP BY topic HAVING COUNT(*)>=200",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "I1-1",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I1-2",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I1-3",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I1-4",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I1-5",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I1-6",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I2-1",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I2-2",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I2-3",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I2-4",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I2-5",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I2-6",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I3-1",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I3-2",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I3-3",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I3-4",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I3-5",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I3-6",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-1",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-2",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-3",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-4",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-5",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-6",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-7",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I4-8",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-1",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-2",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-3",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-4",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-5",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-6",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-7",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I5-8",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-1",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-2",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-3",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-4",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-5",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-6",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-7",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I6-8",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-1",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-2",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-3",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-4",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-5",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-6",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-7",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "I7-8",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "not_ported"
+  },
+  {
+    "id": "A1-1",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A1-2",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A1-3",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A1-4",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A1-5",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A1-6",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A2-1",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A2-2",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A2-3",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A2-4",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A2-5",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A2-6",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A3-1",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A3-2",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A3-3",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A3-4",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A3-5",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A3-6",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-1",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-2",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-3",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-4",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-5",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-6",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-7",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A4-8",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-1",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-2",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-3",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-4",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-5",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-6",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-7",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A5-8",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-1",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-2",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-3",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-4",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-5",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-6",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-7",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A6-8",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-1",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-2",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-3",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-4",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-5",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-6",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-7",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "A7-8",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "not_ported"
+  },
+  {
+    "id": "M1-1",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M1-2",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M1-3",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M1-4",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M1-5",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M1-6",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M2-1",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M2-2",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M2-3",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M2-4",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M2-5",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M2-6",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M3-1",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M3-2",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M3-3",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M3-4",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M3-5",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M3-6",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-1",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-2",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-3",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-4",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-5",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-6",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-7",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M4-8",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-1",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-2",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-3",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-4",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-5",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-6",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-7",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M5-8",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-1",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-2",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-3",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-4",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-5",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-6",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-7",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M6-8",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-1",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-2",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-3",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-4",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-5",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-6",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-7",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  },
+  {
+    "id": "M7-8",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "not_ported"
+  }
+]
