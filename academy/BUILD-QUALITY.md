@@ -148,3 +148,34 @@ Inventory covers L1–L40 exactly, divided into DML (15), schema (8), views (3),
 Candidate commits b404cee (runner), 667c776 (offline contract tests), 207180e (four-job native CI integration). Native and browser workflows for these commits not yet accepted; 15 implemented is not 15 verified. Offline tests exercise the DML translations against SQLite and failure reporting, not PostgreSQL or SQL Server syntax. Native rollback, foreign keys and execution semantics need actual native CI confirmation. The original 40 SQLite labs remain unchanged.
 
 End-of-turn reassessment: retain Phase 8 scores (16, 15, 16, 16, 14, 15, 13, 15, 13, 9; mean 14.2/20). No score increase before validation. Next: verify final Phase 8 edge fixes and Phase 9 native CI; investigate any correlated DML or transactional schema differences, then implement schema/view/constraint contracts and native negative probes. Design a separate least-privilege learner execution boundary before accepting learner scripts. All other release gates remain in force.
+
+
+### Phase 9 continuation: full writable reference inventory and isolated databases
+
+Phase 8 exact final head c7a0d2a passed all three workflows: application 48326704743 (895 Python + 46 Node tests, live Chromium), native 48326704750 (980 read-only comparisons) and workbook 48326704753. The original 28 lessons, 200 assessed queries, 40 writable labs, 20 business projects and 20 charts are preserved.
+
+The pre-existing 15-lab DML transactional-schema runner and its offline tests were discovered during the continuation and preserved; the new 40-lab implementation uses a separate module native_lab_verify.py, inventory native_labs.json and separate test_native_lab_verify.py. Do not count both runners as separate original lab coverage. The new runner accepts fixed checked-in references only, creates a fresh uniquely named database per case, checks active database identity, compares original fixture state, checks keys/defaults/columns, constraints, transactions, indexes and trigger behaviour, and drops only its generated database. Learner SQL remains unsupported. The browser reference endpoint is GET-only and never connects to native engines.
+
+Evidence:
+- 98b4f6a native workflow 48328097535: PostgreSQL 40/40, SQL Server 39/40; L38 SQL Server fails with error 8120 because selected stock column is not in GROUP BY. All four read-only jobs passed their original query comparisons. Application 48328097326 passed 918 Python + 46 Node tests and Chromium; this precedes new native reference UI.
+- 7b56b7f native workflow 48328278899: stronger key/default and multi-row trigger checks; PostgreSQL 40/40, SQL Server 39/40 with same L38 issue. Downloaded both actual ledgers (artifacts 16294964810 and 16299135042), independently inspected all 40 unique IDs and verified all passing records have state, constraint, behaviour, fresh-database and cleanup flags. These are fixed-reference checks, not native learner assessment passes.
+- 9a8d0b2 corrected SQL Server L38 by grouping by i.id,i.stock; latest exact-head native verification remains pending. Before/after retail base-table fingerprinting, expanded API/isolation tests, and browser native lab reference disclosure were implemented; final CI and actual screenshot inspection pending. Do not treat a passing Python step as complete browser verification. Native learner submissions, safe browser-native execution, concurrent write behaviour and general security remain unverified.
+- Updated README, ENGINES.md and NATIVE-LABS.md. The latter documents dialect differences, security boundary and required isolation/assessment gates for future learner execution. No commercial QueryPracticum work and no changes to main.
+
+### Phase 9 continuation critical reassessment
+
+| Category | /20 | Reason |
+| --- | ---: | --- |
+| Curriculum breadth and depth | 16 | Unchanged: reference ports, not comprehensive instructional review |
+| Teaching methodology | 15 | Unchanged: no learner observations |
+| Assessment quality | 16 | Unchanged: fixed-reference state and behaviour tests do not grade native learner submissions |
+| Native SQL environments | 16 | Hold: 79/80 initial writable reference executions verified, one corrected failure awaiting confirmation; native learner grading and browser execution outstanding |
+| SQL editor and developer experience | 14 | Unchanged: native editor execution remains unavailable |
+| Business projects and portfolio work | 15 | Unchanged: native project parity incomplete |
+| Design, usability and accessibility | 13 | Unchanged: new collapsed reference panel requires actual visual inspection; earlier long native page remains a weakness |
+| Engineering, reliability and security | 15 | Unchanged: per-lab cleanup verified on passing cases, new retail fingerprint and full adversarial isolation not yet verified |
+| Documentation and release preparation | 13 | Unchanged: guides updated, final gallery and clean install not complete |
+| Independent validation and learner outcomes | 9 | Unchanged: no independent learner/accessibility study |
+| Overall mean | 14.2 | Not release-ready; no mandatory gate waived |
+
+Next: verify L38 fix and the before/after retail fingerprint on both engines, exact final app/browser CI, and retrieve/inspect the latest native lab screenshots. Fix any defects before further scoring. Then design a least-privilege, separately isolated learner execution service and assessment protocol using NATIVE-LABS.md; do not expose administrator execution to the browser. Preserve the earlier DML smoke runner until a deliberate consolidation review. Native browser read-only practice, writable learner submissions, Chart Studio/project parity, educational/assessment audits and release validation remain outstanding.
