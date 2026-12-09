@@ -75,11 +75,11 @@ The scale 20 export has 2,310,232 physical records, including 120,000 orders and
 
 ## Labs and projects
 
-The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment. After attempting the assignments, compare your work with the [beginner](academy/BEGINNER-WALKTHROUGHS.md), [intermediate](academy/INTERMEDIATE-WALKTHROUGHS.md) and [advanced](academy/ADVANCED-WALKTHROUGHS.md) walkthroughs. They explain the SQL, assumptions and independent checks for 15 projects. Mastery projects currently have assignment briefs and rubrics.
+The writable labs let you practise inserts, updates, schema changes, transactions, indexes and triggers. Each submission starts with a disposable database. The 20 [projects](academy/PROJECTS.md) give you longer business assignments with deliverables, checks and marks for self-assessment. After attempting the assignments, compare your work with the [beginner](academy/BEGINNER-WALKTHROUGHS.md), [intermediate](academy/INTERMEDIATE-WALKTHROUGHS.md) [advanced](academy/ADVANCED-WALKTHROUGHS.md) and [mastery](academy/MASTERY-WALKTHROUGHS.md) walkthroughs. All 20 projects have worked references with SQL, reporting assumptions and reconciliation checks (78 statements). In the Projects workspace, answers are hidden until you choose to reveal the selected reference.
 
 ## PostgreSQL and SQL Server
 
-The [native engine guide](academy/ENGINES.md) explains how to start PostgreSQL 16 and SQL Server 2022 Developer with Docker. Both load the same training tables with typed dates and constraints. There are 20 additional cross-engine questions with a command-line answer checker and a native transaction exercise.
+The [native engine guide](academy/ENGINES.md) explains how to start PostgreSQL 16 and SQL Server 2022 Developer with Docker. Both load the same training tables with typed dates and constraints. There are 20 additional cross-engine questions with a command-line answer checker and a native transaction exercise. The native verification command also checks five portable mastery project audit statements against SQLite.
 
 The browser editor, Chart Studio and the 40 assessed labs run on SQLite. The native track is separate. The full course has not been ported to PostgreSQL and SQL Server.
 
