@@ -24,7 +24,7 @@ python -m academy.engines verify sqlserver
 python -m academy.engines lab sqlserver
 ```
 
-Provisioning refuses a populated target. Choose a fresh, dedicated container. The verification command compares all 40 exercise results with the original SQLite dataset, checks read-only permissions, and reports each passed exercise. It also executes the five portable audit statements in [mastery project M-P5](MASTERY-WALKTHROUGHS.md) on the same native instance and checks the complete ordered results against SQLite. The native lab verifies transactional DDL, a data update, an index and rollback on the local instance.
+Provisioning refuses a populated target. Choose a fresh, dedicated container. The verification command compares all 40 supplementary exercise results and all implemented original-course ports with the matching SQLite dataset, checks read-only permissions, and reports each passed exercise. It also executes the five portable audit statements in [mastery project M-P5](MASTERY-WALKTHROUGHS.md) on the same native instance and checks the complete ordered results against SQLite. The native lab verifies transactional DDL, a data update, an index and rollback on the local instance.
 
 ## Connect with an SQL client
 
@@ -44,7 +44,20 @@ python -m academy.engines practice postgres --file answer.sql --exercise B-X1
 python -m academy.engines practice sqlserver --file answer.sql --exercise B-X1
 ```
 
-The CLI compares the supplied query with the SQLite reference on the matching seed and scale, prints feedback and displays up to 100 result rows. The native exercises form a separate track. The 200 SQLite exercises have not all been translated. Provision with --seed and --scale and pass the same values to verification and practice if you use a different dataset.
+The CLI compares the supplied query with the SQLite reference on the matching seed and scale, prints feedback and displays up to 100 result rows. The 40 supplementary native exercises form a separate track. The original assessed curriculum has 200 exercises, and the coverage inventory currently includes implementations for all 50 Beginner and 50 Intermediate exercises; Advanced and Mastery are not yet ported. Implementation counts are not proof of a passing native run. Provision with --seed and --scale and pass the same values to verification and practice if you use a different dataset.
+
+### Original assessed curriculum
+
+The [native coverage inventory](native_curriculum.json) lists all 200 original course exercise IDs. It includes explicit PostgreSQL and SQL Server reference statements for the 100 implemented ports. Unported entries have no SQL. The SQL engines browser screen provides the original question, coverage status, command and deliberately revealed engine reference. Execution remains in the dedicated native CLI rather than a browser-connected database service.
+
+For example, after provisioning a matching database:
+
+```bash
+python -m academy.engines practice postgres --file answer.sql --exercise B1-5
+python -m academy.engines practice sqlserver --file answer.sql --exercise I1-1
+```
+
+Native references must return the same complete bounded rows as the original assessed SQLite question. Duplicate rows and requested ordering are checked. Date formatting, typed date filters, explicit JOIN conditions, integer AVG and quoted identifiers differ across dialects. The validation workflow provisions fresh isolated databases for seed 42/scale 1 and seed 117/scale 2 on each engine. Check the exact workflow run for the current commit before reporting parity.
 
 For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back. The function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. The 40 assessed SQLite labs have not been ported in full to either native engine.
 
