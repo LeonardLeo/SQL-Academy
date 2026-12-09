@@ -43,4 +43,29 @@ Proposed operational gate (subject to owner review, no expansion of commercial s
 
 ## Current execution status
 
-Baseline is verified; next implementation is shared project editor and in-place reference. The work register is deliberately independent of the commercial project. Native course parity and independent user reviews remain unverified.
+Baseline is verified. Phase 6 implemented the shared project editor, task-aware hints, in-place schema reference and explicit original-course native inventory. Exact verified milestones:
+
+- 501a76a: 559 Python and 32 Node tests, live Chromium, all three workflows. Downloaded and inspected actual screenshots. The project editor is visually readable and keyboard interactions passed, but the full project page measures 4,321px at 1440px desktop and 5,714px at 390px mobile with the test fixture. This is an information architecture deficiency, not an accessibility success.
+- bc2a855: native standard dataset passed 100 original course comparisons, 40 supplemental questions and five audits per engine.
+- 901a6fd: both native engines passed those 145 comparisons on both seed 42 / scale 1 and seed 117 / scale 2: 580 query comparisons across four independent native database jobs. This is 100/200 original assessed read-only exercises (Beginner and Intermediate), not full curriculum parity or native writable lab coverage.
+- The native coverage browser panel and latest full candidate require separate final regression and screenshot inspection. Do not use earlier passing workflow logs to claim validation of a later head.
+
+### Phase 6 reassessment
+
+| Category | /20 | Change from baseline |
+| --- | ---: | --- |
+| Curriculum breadth and depth | 16 | No increase: no new instructional audit |
+| Teaching methodology | 15 | No increase: no learner observation |
+| Assessment quality | 16 | No increase: no new assessment validity review |
+| Native SQL environments | 14 | +2: half of original query bank verified on both engines and seeds |
+| SQL editor and developer experience | 14 | +1: shared project editor and schema reference verified |
+| Business projects and portfolio work | 14 | No increase: named multi-query evidence still absent |
+| Design, usability and accessibility | 12 | -1: verified screenshots expose long, fragmented project flow |
+| Engineering, reliability and security | 15 | No increase: new integration requires final regression; existing local-only scope |
+| Documentation and release preparation | 13 | No increase: latest gallery and release evidence outstanding |
+| Independent validation and learner outcomes | 9 | No increase: independent study not performed |
+| Overall mean | 13.8 | Not release-ready |
+
+### Next acceptance work
+
+The next project design iteration must separate Brief, Work, Review and Guidance into compact task-oriented sections while preserving drafts, keyboard focus, browser history where relevant, explicit answer disclosure and all existing data. Avoid a single unbounded scrolling column. Test 320, 390, 768, 1024 and 1440+ widths, inspect actual screenshots, and measure navigation to task, run, evidence, review and hints. Named multi-query evidence must retain multiple statements and both datasets without silently replacing a prior record; migrate v1 backups, bound storage and clearly distinguish stale from current evidence. Advance native parity through Advanced and Mastery, then explicitly assess native labs and browser-native execution. Keep a clear separation between verified SQL correctness and the unverified educational value of the curriculum.
