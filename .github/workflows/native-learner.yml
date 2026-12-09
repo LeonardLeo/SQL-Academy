@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'academy/native_learner*.py'
+      - 'academy/native_transaction_contract.py'
+      - 'academy/native_labs.json'
+      - 'academy/native_lab_verify.py'
       - 'academy/test_native_learner.py'
       - 'academy/Dockerfile.native-learner'
       - 'academy/requirements-engines.txt'
