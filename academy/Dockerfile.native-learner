@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY academy/requirements-engines.txt /tmp/requirements-engines.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-engines.txt
+COPY academy/*.py academy/*.json academy/*.sql /app/academy/
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+USER 65532:65532
+ENTRYPOINT ["python","-m","academy.native_learner_worker"]

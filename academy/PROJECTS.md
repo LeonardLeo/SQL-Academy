@@ -2,6 +2,36 @@
 
 Use the training database to answer the questions in each brief. Submit your SQL, results and the explanation requested. The marks below help you review your own work. These assignments are not graded automatically.
 
+Attempt each project before consulting the corresponding worked answers. In the browser Projects workspace, choose a task and request its first hint, a question to consider. If you need more help, reveal the second hint, a technical approach without the complete SQL. All 66 tasks have two hints. Choose Reveal worked answer only when ready to compare your work, then expand individual sections as needed. Hide the reference or change project to return to independent work. Hint progress is retained while switching tasks within the current project, and reset when leaving it. The walkthroughs include the SQL, reporting assumptions and reconciliation checks; they do not automatically grade written submissions.
+
+| Level | Worked answers |
+| --- | --- |
+| Beginner | [Five project walkthroughs](BEGINNER-WALKTHROUGHS.md) |
+| Intermediate | [Five project walkthroughs](INTERMEDIATE-WALKTHROUGHS.md) |
+| Advanced | [Five project walkthroughs](ADVANCED-WALKTHROUGHS.md) |
+| Mastery | [Five project walkthroughs](MASTERY-WALKTHROUGHS.md) |
+
+The reference SQL is covered by tests that compare results with independently computed expectations on two training datasets.
+
+## Complete and export a project
+
+Choose an assignment from the catalogue. On narrow screens, expand the catalogue to switch projects. The notebook has four sections: Brief for the original task and deliverables, Work for SQL, Review for evidence and self-assessment, and Guidance for hints and optional worked references. Use the stage buttons or Left/Right and Home/End when a stage button has keyboard focus. Moving between sections keeps the current draft mounted; changing the task or selected query restores its own saved draft.
+
+### Work with named queries
+
+Every task starts with one query slot and can hold up to six named queries. Give each statement a meaningful name, such as "Monthly revenue" or "Settlement reconciliation". Add a new slot rather than overwriting a separate piece of analysis. Run one read-only statement at a time against the standard dataset (seed 42, scale 1) or alternate dataset (seed 117, scale 2). The shared editor supports syntax highlighting, schema-aware suggestions and Ctrl+Enter to run. Inspect columns, keys and standard dataset row counts in the in-place database reference.
+
+Each query can retain one recorded result per dataset. Record a result after reviewing it. Replacing an existing result requires confirmation, and deleting a named slot requires confirmation. The last slot cannot be deleted. Supporting SQL scripts remain available for additional statements, but they are not executed as a batch. The browser displays up to 100 result rows; the run must remain within the 10,000-row and existing resource limits. Saved evidence retains the exact executed SQL, dataset metadata, total count and at most ten preview rows with bounded cell lengths. Changing SQL or data version marks that query's recorded evidence stale; other named queries are unaffected.
+
+### Review and submit
+
+Review lists every task and its named queries, whether evidence is missing, current or stale. Open a query directly from Review to inspect its saved result and exact SQL. Use task notes to explain grain, denominators, limitations and reconciliations. Mark tasks and checks yourself, then award marks against the original rubric. An unscored criterion is different from zero marks. This is self-assessment, not an automated grade. Opening the worked reference is recorded independently.
+
+Export submission creates a text report with all named statements, supporting scripts, exact executed SQL, recorded evidence, marks and findings. Export backup JSON uses format version 2. The restore dialog accepts valid version 1 exports (one SQL draft per task) and version 2 exports for the exact project; version 1 becomes the first named query, preserving both datasets and the recorded SQL even when stale. Invalid fields, duplicate slots, out-of-range marks and malformed evidence are rejected before replacing current work. Backup input is limited to 8 MB. Keep a copy before restoring or clearing work.
+
+Drafts live in browser storage, not an account or server. Observed intervening writes from another tab are detected and a warning is shown rather than silently overwriting the saved copy. The check is best-effort and is not atomic synchronization; avoid editing the same project simultaneously in multiple tabs. If storage is full, unavailable, or an intervening write is detected, export the current session before reloading. Invalid stored data is preserved unless the learner explicitly confirms reset or restoration. Clear this project removes only its work; the ordinary course reset preserves submissions. Do not store real confidential records.
+
+
 ## B-P1: Catalogue and inventory briefing
 
 **Level:** Beginner

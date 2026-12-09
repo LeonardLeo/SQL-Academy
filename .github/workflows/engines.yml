@@ -12,6 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         engine: [postgres, sqlserver]
+        dataset:
+          - {seed: 42, scale: 1}
+          - {seed: 117, scale: 2}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -26,9 +29,26 @@ jobs:
           python-version: '3.11'
       - run: pip install -r academy/requirements-engines.txt
       - run: docker compose -f compose.engines.yml --profile ${{ matrix.engine }} up -d ${{ matrix.engine }}
-      - run: python -m academy.engines provision ${{ matrix.engine }}
-      - run: python -m academy.engines verify ${{ matrix.engine }}
+      - run: python -m academy.engines provision ${{ matrix.engine }} --seed ${{ matrix.dataset.seed }} --scale ${{ matrix.dataset.scale }}
+      - run: python -m academy.engines verify ${{ matrix.engine }} --seed ${{ matrix.dataset.seed }} --scale ${{ matrix.dataset.scale }} --report native-validation.json
       - run: python -m academy.engines lab ${{ matrix.engine }}
+      - if: matrix.dataset.seed == 42
+        run: python -m academy.native_lab_verify ${{ matrix.engine }} --report native-labs.json
+      - if: always() && matrix.dataset.seed == 42
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-labs-${{ matrix.engine }}
+          path: native-labs.json
+          if-no-files-found: warn
+      - run: python -m academy.native_labs ${{ matrix.engine }} --report native-lab-validation.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-report-${{ matrix.engine }}-${{ matrix.dataset.seed }}
+          path: |
+            native-validation.json
+            native-lab-validation.json
+          if-no-files-found: warn
       - if: failure()
         run: docker compose -f compose.engines.yml logs --tail=80 ${{ matrix.engine }}
       - if: always()

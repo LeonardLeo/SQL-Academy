@@ -29,3 +29,155 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sql-editor-wrap .tok-keyword{font-weight:400}.sql-editor-wrap .sql-highlight{overflow:hidden}.sql-editor-wrap .editor{overflow-x:hidden;overflow-y:auto}
 #path-toggle{display:none}
 @media(max-width:700px){.sidebar{padding:12px 16px}.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}.sidebar-head h2{font-size:15px}.sidebar-head span{font-size:10px}#path-toggle{display:block;background:#39334c;color:#f0e8fa;border:1px solid #635771;font-size:11px;padding:7px 9px;white-space:nowrap}#path-body{display:none}#path-body.expanded{display:block;margin-top:12px}#path{max-height:260px}.studio-catalogue #visual-list button{min-width:150px}.chart-figure svg text{font-size:15px}.chart-figure svg .bar-label{font-size:12px}}
+
+/* Project guidance: keep long answers navigable without changing the course palette. */
+.project-guidance #project-hint-prompt{font-weight:600;line-height:1.55;overflow-wrap:anywhere}
+.project-hints{margin:12px 0;padding:0;list-style:none;display:grid;gap:9px}
+.project-hints:empty{display:none}
+.project-hints li{border-left:3px solid #315ea8;background:#eef4ff;border-radius:0 7px 7px 0;padding:12px 14px;min-width:0}
+.project-hints strong{font-size:12px;color:#214c91}
+.project-hints p{margin:4px 0 0;line-height:1.6}
+#project-hint-next[aria-disabled=true],#project-reveal[aria-disabled=true]{opacity:.7;cursor:default}
+#project-hint-status,#project-answer-status{min-height:1.5em;font-size:12px;margin:8px 0 0}
+#project-answer{min-width:0;margin-top:14px;overflow-wrap:anywhere}
+#project-answer[hidden]{display:none}
+.project-reference-section{border:1px solid #dce1e7;border-radius:8px;margin:10px 0;padding:0 12px;min-width:0}
+.project-reference-section summary{padding:12px 0;font-weight:650;font-size:14px;cursor:pointer;color:#223044;overflow-wrap:anywhere}
+.project-reference-section[open] summary{border-bottom:1px solid #ded9d5;margin-bottom:10px}
+.project-reference-section .example{max-width:100%;max-height:none;overflow-x:auto;white-space:pre;overflow-wrap:normal}
+.project-reference-section summary:focus-visible,.project-reference-section pre:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+@media(max-width:480px){.project-reference-section{padding:0 9px}.project-hints li{padding:10px}.project-guidance button,#project-reveal{max-width:100%;white-space:normal}}
+
+@media(max-width:700px){.project-reference-section .example{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}}
+
+/* Independent project workspace: a submission ledger, distinct from the scored editor. */
+.project-catalogue-progress{display:block;font-size:11px;color:#51637a;font-weight:500;margin-top:4px}
+.project-submission{min-width:0;border-top:3px solid #315ea8}
+.project-submission-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.project-submission-head h3{font-size:21px;letter-spacing:-.35px}
+.project-local-state{font-size:11px;line-height:1.3;border:1px solid #cbd9eb;border-radius:5px;padding:5px 8px;color:#214c91;background:#eef4ff;font-weight:650;max-width:100%}
+.project-progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.project-progress-grid>div{border:1px solid #dce1e7;padding:12px 10px;border-radius:8px;background:#f8fafc;min-width:0}
+.project-progress-grid strong{display:block;font-size:23px;font-weight:650;color:#243b5b;letter-spacing:-.5px}
+.project-progress-grid span{display:block;font-size:11px;color:#536377;overflow-wrap:anywhere}
+.project-field-label{font-weight:650;font-size:13px;display:block;margin:16px 0 6px;color:#223044}
+.project-task-prompt{font-size:14px;font-weight:600;line-height:1.5;background:#f1f5fa;padding:10px 12px;border-left:3px solid #315ea8}
+.project-submission textarea{width:100%;min-width:0;display:block;border:1px solid #c7d0db;border-radius:6px;background:white;padding:11px;resize:vertical;line-height:1.55}
+.project-submission textarea.project-draft-sql{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#1d2d40;color:#f3f5f8;caret-color:white;tab-size:2;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-draft-sql::placeholder{color:#b8c8db}
+.project-run-controls,.project-export-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:12px 0}
+.project-run-controls .filter-label{margin:0;flex:1 1 220px;min-width:0}
+.project-run-controls select{width:100%;min-width:0}
+.project-run-controls button,.project-export-controls button{max-width:100%;white-space:normal}
+#project-run[aria-disabled=true]{opacity:.7;cursor:default}
+#project-run-status,#project-save-status{min-height:1.4em;font-size:12px;overflow-wrap:anywhere}
+#project-run-output{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#project-run-output .scroll{max-height:320px;overflow:auto}
+.project-evidence-row{border-left:3px solid #315ea8;background:#eef4ff;padding:8px 10px;font-size:12px;overflow-wrap:anywhere}
+.project-evidence-row.project-stale{border-color:#9b502b;background:#fff5ed;color:#743b24}
+.project-check-line{display:flex;align-items:flex-start;gap:9px;padding:9px 0;font-size:13px;line-height:1.5;cursor:pointer}
+.project-check-line input{flex:0 0 auto;margin:3px 0 0;accent-color:#315ea8}
+.project-submission-section{border:1px solid #dce1e7;border-radius:8px;padding:0 12px;margin:10px 0;min-width:0}
+.project-submission-section summary{font-size:14px;font-weight:650;padding:12px 0;cursor:pointer}
+.project-submission-section[open] summary{border-bottom:1px solid #dce1e7}
+.project-submission-section summary:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+.project-rubric-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,auto);align-items:center;gap:8px;border-bottom:1px solid #e7ebf0;padding:9px 0;font-size:13px}
+.project-rubric-row:last-child{border:0}
+.project-rubric-row select{min-width:0;width:100%;padding:6px;border:1px solid #c7d0db;border-radius:5px;background:white}
+#project-assistance{font-size:12px;color:#536377}
+@media(max-width:480px){.project-progress-grid{gap:5px}.project-progress-grid>div{padding:8px 6px}.project-progress-grid strong{font-size:19px}.project-progress-grid span{font-size:10px}.project-run-controls button{flex:1 1 110px}.project-export-controls button{flex:1 1 130px}.project-rubric-row{grid-template-columns:minmax(0,1fr) 92px}.project-submission textarea{font-size:16px}.project-submission textarea.project-draft-sql{font-size:13px}}
+
+.project-evidence-row{margin:8px 0;border-radius:0 6px 6px 0}
+.project-evidence-row summary{cursor:pointer;font-weight:650;padding:4px 0}
+.project-evidence-row summary:focus-visible,.project-evidence-row pre:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+.project-evidence-row .example{max-width:100%;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-evidence-row .scroll{max-height:260px;overflow:auto;background:white}
+.project-progress-grid #project-mark-progress{font-size:18px;overflow-wrap:anywhere}
+
+/* Shared highlighting surface in the independent project workspace. */
+.project-submission .sql-editor-wrap .project-draft-sql{position:relative;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;margin:0;padding:16px;border:1px solid transparent;border-radius:10px;line-height:1.6;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;scrollbar-gutter:stable;resize:vertical}
+.project-submission .sql-editor-wrap .project-draft-sql::placeholder{color:#b8c8db;-webkit-text-fill-color:#b8c8db}
+.project-submission .sql-editor-wrap .sql-highlight{background:#1d2d40;border-color:#1d2d40;color:#f3f5f8;border-radius:10px}
+#project-schema .reference-columns{max-height:250px;overflow:auto;margin-bottom:12px}
+#project-schema .reference-key{overflow-wrap:anywhere}
+#project-get-hint,#project-return-draft{margin:4px 6px 8px 0}
+
+.native-coverage-panel progress{width:100%;accent-color:#315ea8;height:9px}
+.native-coverage-panel select{width:100%;min-width:0}
+.native-coverage-panel .example{max-width:100%;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.native-coverage-panel #native-course-status{font-size:12px;min-height:1.4em}
+.native-coverage-panel #native-course-reveal[aria-disabled=true]{opacity:.7;cursor:default}
+.native-coverage-panel pre:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+
+/* The native coverage selector has long exercise titles. Constrain the grid
+   tracks themselves instead of hiding page overflow. */
+body[data-workspace="engines"] .project-workspace>.stack{min-width:0;grid-template-columns:minmax(0,1fr)}
+body[data-workspace="engines"] .project-workspace .panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.native-coverage-panel .filter-label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.native-coverage-panel select,.native-coverage-panel progress{max-width:100%}
+
+/* Project notebook: compact four-stage workflow, with the original learning palette. */
+.project-redesign{grid-template-columns:minmax(210px,.75fr) minmax(0,2.25fr)}
+.project-redesign .project-submission{min-width:0}
+.project-redesign .project-submission-head h3{margin:0 0 4px}
+.project-redesign .project-submission-head p{margin:0}
+.project-redesign #project-save-status{margin:8px 0 4px}
+.project-stage-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:1px solid #cbd6e5;margin:0 0 20px;padding:0 0 4px}
+.project-stage-tabs button{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;padding:10px 12px;background:transparent;border:1px solid transparent;border-radius:6px;color:#536377;font-size:13px;min-width:0}
+.project-stage-tabs button[aria-selected=true]{background:#eaf1fc;border-color:#cbd9eb;color:#214c91;font-weight:700;box-shadow:inset 0 -3px #315ea8}
+.project-tab-number{font-size:10px;letter-spacing:.5px;font-variant-numeric:tabular-nums;color:#64748b}
+.project-stage-tabs button:focus-visible{outline:3px solid #315ea8;outline-offset:2px}
+.project-pane[hidden]{display:none!important}
+.project-pane{min-width:0}
+.project-brief-intro{border-bottom:1px solid #e2e8f0;padding-bottom:15px}
+.project-task-list{list-style:none;padding:0;counter-reset:task;margin:12px 0 18px;display:grid;gap:8px}
+.project-task-list li{counter-increment:task;display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #dce1e7;border-radius:7px;padding:10px;background:#f8fafc;font-size:13px;line-height:1.5}
+.project-task-list li::before{content:counter(task,decimal-leading-zero);font-weight:650;color:#315ea8;font-size:11px}
+.project-task-list button{font-size:11px;white-space:normal}
+.project-pane-next{display:flex;justify-content:flex-end;margin-top:16px}
+.project-query-bank{border:1px solid #dce1e7;border-radius:8px;padding:12px;margin:12px 0;background:#f8fafc}
+.project-query-bank-head{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#243b5b;font-size:13px}
+#project-query-count{font-size:11px;color:#536377}
+.project-query-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:8px 0}
+.project-query-controls .filter-label{flex:1 1 180px;min-width:0;margin:0}
+.project-query-controls select,#project-query-name{width:100%;min-width:0;border:1px solid #c7d0db;border-radius:5px;padding:8px;background:#fff}
+.project-query-bank .project-field-label{margin-top:8px}
+.project-review-item{padding:10px 0;border-bottom:1px solid #dce1e7}
+.project-review-item:last-child{border:0}
+.project-review-item p{font-size:12px;color:#536377;margin:4px 0 8px}
+.project-reference-panel{border-top:1px solid #dce1e7;margin-top:18px;padding-top:15px}
+.project-redesign .project-pane .reference-columns{min-width:0}
+@media(max-width:1000px){.project-redesign{grid-template-columns:minmax(0,1fr)}.project-catalogue .exercise-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.project-catalogue .exercise-button{min-width:0;white-space:normal}}
+@media(max-width:480px){.project-stage-tabs button{padding:8px 4px;gap:3px;justify-content:center;font-size:12px;flex-direction:column}.project-task-list li{grid-template-columns:22px minmax(0,1fr)}.project-task-list button{grid-column:2;justify-self:start}.project-catalogue .exercise-list{grid-template-columns:minmax(0,1fr)}.project-query-controls button{flex:1 1 100px}.project-redesign .project-submission-head h3{font-size:18px}}
+
+.project-redesign .project-submission-head h2{font-size:26px;margin:5px 0 6px;line-height:1.2}
+.project-redesign .project-submission-head>div{min-width:0;flex:1 1 240px}
+#project-catalogue-disclosure>summary{font-size:15px;font-weight:650;cursor:pointer;padding:5px 0;line-height:1.5}
+#project-catalogue-disclosure>summary:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+.project-catalogue-active{float:right;color:#315ea8;font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.project-redesign .project-catalogue{padding:12px 16px}.project-redesign .project-submission-head h2{font-size:23px}}
+@media(max-width:480px){.project-redesign .project-submission-head h2{font-size:21px}.project-stage-tabs{margin-bottom:14px}}
+
+.native-lab-panel #native-lab-disclosure>summary{font-weight:650;cursor:pointer;line-height:1.5}
+.native-lab-panel #native-lab-disclosure>summary:focus-visible{outline:3px solid #315ea8;outline-offset:3px}
+.native-lab-steps{list-style:none;padding:0;margin:12px 0;counter-reset:step;display:grid;gap:12px}
+.native-lab-steps>li{min-width:0}
+.native-lab-steps>li>span{display:block;font-size:11px;font-weight:650;color:#536377;margin-bottom:4px}
+.native-lab-steps .example{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#native-lab-status{font-size:12px;min-height:1.4em}
+
+/* Native workbench: one task area at a time, shared engine and level filters. */
+.native-filters{padding:12px 16px;margin-bottom:12px}
+.native-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.native-filter-grid .filter-label{margin:0;min-width:0}
+.native-filter-grid select{min-width:0;width:100%}
+.native-stage-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 5px;border-bottom:1px solid #cbd6e5;margin:0 0 16px}
+.native-stage-tabs button{min-width:0;text-align:center;padding:12px 8px;background:transparent;color:#536377;border:1px solid transparent;border-radius:6px;font-size:13px;white-space:normal;line-height:1.3}
+.native-stage-tabs button[aria-selected=true]{background:#eaf1fc;color:#214c91;border-color:#cbd9eb;font-weight:700;box-shadow:inset 0 -3px #315ea8}
+.native-stage-tabs button:focus-visible{outline:3px solid #315ea8;outline-offset:2px}
+.native-pane[hidden]{display:none!important}
+.native-pane,.native-pane .panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.native-pane .example{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;max-height:none}
+.native-challenge-grid{grid-template-columns:minmax(210px,.8fr) minmax(0,2.2fr)}
+@media(max-width:1000px){.native-challenge-grid{grid-template-columns:minmax(0,1fr)}.native-challenge-grid .exercise-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+@media(max-width:480px){.native-stage-tabs{gap:3px}.native-stage-tabs button{padding:9px 3px;font-size:11px;min-height:44px}.native-filters{padding:10px}.native-filter-grid{gap:8px}.native-challenge-grid .exercise-list{grid-template-columns:minmax(0,1fr)}}

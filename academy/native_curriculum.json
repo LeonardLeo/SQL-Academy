@@ -1,0 +1,1802 @@
+[
+  {
+    "id": "B1-1",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,name,list_price_cents FROM products",
+    "sqlserver": "SELECT product_id,name,list_price_cents FROM products",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-2",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,name FROM products WHERE active=1",
+    "sqlserver": "SELECT product_id,name FROM products WHERE active=1",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-3",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents BETWEEN 10000 AND 20000",
+    "sqlserver": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents BETWEEN 10000 AND 20000",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-4",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,name FROM customers WHERE region_id IS NULL",
+    "sqlserver": "SELECT customer_id,name FROM customers WHERE region_id IS NULL",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B1-5",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id LIMIT 10",
+    "sqlserver": "SELECT TOP (10) product_id,list_price_cents FROM products ORDER BY list_price_cents DESC,product_id",
+    "note": "TOP instead of LIMIT; stable tie-break."
+  },
+  {
+    "id": "B1-6",
+    "module": "B1",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT DISTINCT channel FROM orders ORDER BY channel",
+    "sqlserver": "SELECT DISTINCT channel FROM orders ORDER BY channel",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-1",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,segment FROM customers WHERE segment IN ('Business','Education')",
+    "sqlserver": "SELECT customer_id,segment FROM customers WHERE segment IN ('Business','Education')",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-2",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT order_id,ordered_on FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "sqlserver": "SELECT order_id,ordered_on FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-3",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT line_id,discount_pct FROM order_lines WHERE discount_pct>=10 AND quantity>1",
+    "sqlserver": "SELECT line_id,discount_pct FROM order_lines WHERE discount_pct>=10 AND quantity>1",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-4",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT line_id,quantity*unit_price_cents FROM order_lines WHERE line_id BETWEEN 1 AND 50",
+    "sqlserver": "SELECT line_id,quantity*unit_price_cents FROM order_lines WHERE line_id BETWEEN 1 AND 50",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-5",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT store_id,product_id,CASE WHEN stock<=reorder_point THEN 'Low' ELSE 'OK' END FROM inventory",
+    "sqlserver": "SELECT store_id,product_id,CASE WHEN stock<=reorder_point THEN 'Low' ELSE 'OK' END FROM inventory",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B2-6",
+    "module": "B2",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT order_id,COALESCE(shipping_method,'Not applicable') FROM orders WHERE order_id<=100",
+    "sqlserver": "SELECT order_id,COALESCE(shipping_method,'Not applicable') FROM orders WHERE order_id<=100",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-1",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM customers",
+    "sqlserver": "SELECT COUNT(*) FROM customers",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-2",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT SUM(stock) FROM inventory",
+    "sqlserver": "SELECT SUM(stock) FROM inventory",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-3",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT segment,COUNT(*) FROM customers GROUP BY segment",
+    "sqlserver": "SELECT segment,COUNT(*) FROM customers GROUP BY segment",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-4",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT category_id,ROUND(AVG(list_price_cents),2) FROM products GROUP BY category_id",
+    "sqlserver": "SELECT category_id,ROUND(AVG(CAST(list_price_cents AS DECIMAL(28,6))),2) FROM products GROUP BY category_id",
+    "note": "SQL Server integer AVG truncates without a decimal cast."
+  },
+  {
+    "id": "B3-5",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT store_id,COUNT(*) FROM orders WHERE status='Completed' GROUP BY store_id HAVING COUNT(*)>=300",
+    "sqlserver": "SELECT store_id,COUNT(*) FROM orders WHERE status='Completed' GROUP BY store_id HAVING COUNT(*)>=300",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B3-6",
+    "module": "B3",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+    "sqlserver": "SELECT COUNT(*),COUNT(region_id),COUNT(*)-COUNT(region_id) FROM customers",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-1",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,UPPER(name) FROM suppliers",
+    "sqlserver": "SELECT supplier_id,UPPER(name) FROM suppliers",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-2",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,LENGTH(name) FROM suppliers",
+    "sqlserver": "SELECT supplier_id,LEN(name) FROM suppliers",
+    "note": "LEN ignores trailing spaces; generated names contain none."
+  },
+  {
+    "id": "B4-3",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,RIGHT(name,3) FROM products",
+    "sqlserver": "SELECT product_id,RIGHT(name,3) FROM products",
+    "note": "RIGHT replaces SQLite negative SUBSTR position."
+  },
+  {
+    "id": "B4-4",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,topic FROM support_tickets WHERE ticket_id<=100 AND topic LIKE 'D%'",
+    "sqlserver": "SELECT ticket_id,topic FROM support_tickets WHERE ticket_id<=100 AND topic LIKE 'D%'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-5",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,name||' / '||segment FROM customers WHERE customer_id<=50",
+    "sqlserver": "SELECT customer_id,CONCAT(name,' / ',segment) FROM customers WHERE customer_id<=50",
+    "note": "Use CONCAT with non-null source columns on SQL Server."
+  },
+  {
+    "id": "B4-6",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT DISTINCT LOWER(channel) FROM campaigns ORDER BY LOWER(channel)",
+    "sqlserver": "SELECT DISTINCT LOWER(channel) FROM campaigns ORDER BY LOWER(channel)",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B4-7",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,SUBSTRING(name FROM 1 FOR POSITION(' ' IN name)-1) FROM products",
+    "sqlserver": "SELECT product_id,SUBSTRING(name,1,CHARINDEX(' ',name)-1) FROM products",
+    "note": "POSITION and CHARINDEX replace INSTR; generated product names contain a space."
+  },
+  {
+    "id": "B4-8",
+    "module": "B4",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,ROUND(list_price_cents/100.0,2) FROM products WHERE product_id<=10",
+    "sqlserver": "SELECT product_id,ROUND(list_price_cents/100.0,2) FROM products WHERE product_id<=10",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-1",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,start_on FROM campaigns WHERE start_on>='2024-01-01' AND start_on<'2025-01-01'",
+    "sqlserver": "SELECT campaign_id,start_on FROM campaigns WHERE start_on>='2024-01-01' AND start_on<'2025-01-01'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-2",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT po_id,TO_CHAR(expected_on,'YYYY-MM') FROM purchase_orders WHERE po_id<=100",
+    "sqlserver": "SELECT po_id,CONVERT(VARCHAR(7),expected_on,120) FROM purchase_orders WHERE po_id<=100",
+    "note": "Typed dates need formatting rather than substring."
+  },
+  {
+    "id": "B5-3",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,end_on-start_on+1 FROM campaigns",
+    "sqlserver": "SELECT campaign_id,DATEDIFF(day,start_on,end_on)+1 FROM campaigns",
+    "note": "Inclusive calendar-day duration."
+  },
+  {
+    "id": "B5-4",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,opened_on FROM support_tickets WHERE EXTRACT(DOW FROM opened_on) IN (0,6)",
+    "sqlserver": "SELECT ticket_id,opened_on FROM support_tickets WHERE DATEDIFF(day,CAST('19000101' AS DATE),opened_on)%7 IN (5,6)",
+    "note": "Monday anchor avoids DATEFIRST dependence; training dates follow 1900."
+  },
+  {
+    "id": "B5-5",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT year,quarter,COUNT(*) FROM calendar GROUP BY year,quarter",
+    "sqlserver": "SELECT year,quarter,COUNT(*) FROM calendar GROUP BY year,quarter",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-6",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT day FROM calendar WHERE month='2024-02' ORDER BY day",
+    "sqlserver": "SELECT day FROM calendar WHERE month='2024-02' ORDER BY day",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-7",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT po_id,received_on FROM purchase_orders WHERE received_on>expected_on AND status='Received'",
+    "sqlserver": "SELECT po_id,received_on FROM purchase_orders WHERE received_on>expected_on AND status='Received'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B5-8",
+    "module": "B5",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,closed_on-opened_on FROM support_tickets WHERE ticket_id<=100 AND closed_on IS NOT NULL",
+    "sqlserver": "SELECT ticket_id,DATEDIFF(day,opened_on,closed_on) FROM support_tickets WHERE ticket_id<=100 AND closed_on IS NOT NULL",
+    "note": "Date subtraction versus DATEDIFF."
+  },
+  {
+    "id": "B6-1",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id FROM support_tickets WHERE closed_on IS NOT NULL AND satisfaction IS NULL",
+    "sqlserver": "SELECT ticket_id FROM support_tickets WHERE closed_on IS NOT NULL AND satisfaction IS NULL",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-2",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,topic FROM support_tickets WHERE closed_on IS NULL AND priority='High'",
+    "sqlserver": "SELECT ticket_id,topic FROM support_tickets WHERE closed_on IS NULL AND priority='High'",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-3",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id,CASE WHEN closed_on IS NULL THEN 'Open' ELSE 'Closed' END FROM support_tickets WHERE ticket_id<=100",
+    "sqlserver": "SELECT ticket_id,CASE WHEN closed_on IS NULL THEN 'Open' ELSE 'Closed' END FROM support_tickets WHERE ticket_id<=100",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-4",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM web_sessions WHERE customer_id IS NULL",
+    "sqlserver": "SELECT COUNT(*) FROM web_sessions WHERE customer_id IS NULL",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-5",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*),COUNT(customer_id),COUNT(*)-COUNT(customer_id) FROM web_sessions",
+    "sqlserver": "SELECT COUNT(*),COUNT(customer_id),COUNT(*)-COUNT(customer_id) FROM web_sessions",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-6",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,customer_id FROM campaign_contacts WHERE responded=1 AND campaign_id IN (1,2)",
+    "sqlserver": "SELECT campaign_id,customer_id FROM campaign_contacts WHERE responded=1 AND campaign_id IN (1,2)",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-7",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT ticket_id FROM support_tickets WHERE priority='High' AND topic IN ('Delivery','Payment')",
+    "sqlserver": "SELECT ticket_id FROM support_tickets WHERE priority='High' AND topic IN ('Delivery','Payment')",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B6-8",
+    "module": "B6",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT product_id,ROUND(1.0*stock/NULLIF(reorder_point,0),2) FROM inventory WHERE store_id=1",
+    "sqlserver": "SELECT product_id,ROUND(1.0*stock/NULLIF(reorder_point,0),2) FROM inventory WHERE store_id=1",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-1",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT region_id,COUNT(*) FROM suppliers GROUP BY region_id",
+    "sqlserver": "SELECT region_id,COUNT(*) FROM suppliers GROUP BY region_id",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-2",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT channel,SUM(budget_cents) FROM campaigns GROUP BY channel",
+    "sqlserver": "SELECT channel,SUM(budget_cents) FROM campaigns GROUP BY channel",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-3",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT topic,COUNT(*) n FROM support_tickets GROUP BY topic ORDER BY n DESC,topic",
+    "sqlserver": "SELECT topic,COUNT(*) n FROM support_tickets GROUP BY topic ORDER BY n DESC,topic",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-4",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT priority,COUNT(satisfaction),ROUND(AVG(satisfaction),2) FROM support_tickets GROUP BY priority",
+    "sqlserver": "SELECT priority,COUNT(satisfaction),ROUND(AVG(CAST(satisfaction AS DECIMAL(28,6))),2) FROM support_tickets GROUP BY priority",
+    "note": "Average non-null ratings using decimal arithmetic."
+  },
+  {
+    "id": "B7-5",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT status,COUNT(*) FROM purchase_orders GROUP BY status",
+    "sqlserver": "SELECT status,COUNT(*) FROM purchase_orders GROUP BY status",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-6",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT reason,SUM(delta) FROM stock_movements GROUP BY reason",
+    "sqlserver": "SELECT reason,SUM(delta) FROM stock_movements GROUP BY reason",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-7",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,COUNT(*),SUM(responded) FROM campaign_contacts GROUP BY campaign_id",
+    "sqlserver": "SELECT campaign_id,COUNT(*),SUM(responded) FROM campaign_contacts GROUP BY campaign_id",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "B7-8",
+    "module": "B7",
+    "level": "Beginner",
+    "status": "implemented",
+    "postgres": "SELECT topic,COUNT(*) FROM support_tickets GROUP BY topic HAVING COUNT(*)>=200",
+    "sqlserver": "SELECT topic,COUNT(*) FROM support_tickets GROUP BY topic HAVING COUNT(*)>=200",
+    "note": "Same SQL on the academy native schema; verify result types and values."
+  },
+  {
+    "id": "I1-1",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c USING(category_id)",
+    "sqlserver": "SELECT p.product_id,p.name,c.name FROM products p JOIN categories c ON p.category_id=c.category_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I1-2",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT c.customer_id,r.name FROM customers c LEFT JOIN regions r USING(region_id)",
+    "sqlserver": "SELECT c.customer_id,r.name FROM customers c LEFT JOIN regions r ON c.region_id=r.region_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I1-3",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT o.order_id,e.name FROM orders o LEFT JOIN employees e USING(employee_id) WHERE o.order_id<=100",
+    "sqlserver": "SELECT o.order_id,e.name FROM orders o LEFT JOIN employees e ON o.employee_id=e.employee_id WHERE o.order_id<=100",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I1-4",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT p.product_id,p.name FROM products p LEFT JOIN order_lines l USING(product_id) WHERE l.line_id IS NULL",
+    "sqlserver": "SELECT p.product_id,p.name FROM products p LEFT JOIN order_lines l ON p.product_id=l.product_id WHERE l.line_id IS NULL",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I1-5",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT c.customer_id FROM customers c WHERE NOT EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id)",
+    "sqlserver": "SELECT c.customer_id FROM customers c WHERE NOT EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id)",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I1-6",
+    "module": "I1",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT e.employee_id,e.name,m.name FROM employees e LEFT JOIN employees m ON e.manager_id=m.employee_id",
+    "sqlserver": "SELECT e.employee_id,e.name,m.name FROM employees e LEFT JOIN employees m ON e.manager_id=m.employee_id",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I2-1",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT SUM(net_cents) FROM order_values WHERE status='Completed'",
+    "sqlserver": "SELECT SUM(net_cents) FROM order_values WHERE status='Completed'",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I2-2",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT c.customer_id,COALESCE(SUM(o.net_cents),0) FROM customers c LEFT JOIN order_values o ON c.customer_id=o.customer_id AND o.status='Completed' GROUP BY c.customer_id",
+    "sqlserver": "SELECT c.customer_id,COALESCE(SUM(o.net_cents),0) FROM customers c LEFT JOIN order_values o ON c.customer_id=o.customer_id AND o.status='Completed' GROUP BY c.customer_id",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I2-3",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT ROUND(AVG(net_cents),2) FROM order_values WHERE status='Completed'",
+    "sqlserver": "SELECT ROUND(AVG(CAST(net_cents AS DECIMAL(28,6))),2) FROM order_values WHERE status='Completed'",
+    "note": "Cast before AVG to preserve fractional cents."
+  },
+  {
+    "id": "I2-4",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT p.category_id,SUM(l.net_cents-l.cost_total_cents) FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE o.status='Completed' GROUP BY p.category_id",
+    "sqlserver": "SELECT p.category_id,SUM(l.net_cents-l.cost_total_cents) FROM line_values l JOIN orders o ON l.order_id=o.order_id JOIN products p ON l.product_id=p.product_id WHERE o.status='Completed' GROUP BY p.category_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I2-5",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT TO_CHAR(ordered_on,'YYYY-MM'),COUNT(*),COUNT(DISTINCT customer_id) FROM orders WHERE status='Completed' GROUP BY TO_CHAR(ordered_on,'YYYY-MM')",
+    "sqlserver": "SELECT CONVERT(VARCHAR(7),ordered_on,120),COUNT(*),COUNT(DISTINCT customer_id) FROM orders WHERE status='Completed' GROUP BY CONVERT(VARCHAR(7),ordered_on,120)",
+    "note": "Format a typed date as a year-month key."
+  },
+  {
+    "id": "I2-6",
+    "module": "I2",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT l.product_id,SUM(r.quantity) FROM \"returns\" r JOIN order_lines l USING(line_id) GROUP BY l.product_id",
+    "sqlserver": "SELECT l.product_id,SUM(r.quantity) FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id GROUP BY l.product_id",
+    "note": "Quote the returns relation for the native schema. SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I3-1",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents>(SELECT AVG(list_price_cents) FROM products)",
+    "sqlserver": "SELECT product_id,list_price_cents FROM products WHERE list_price_cents>(SELECT AVG(CAST(list_price_cents AS DECIMAL(28,6))) FROM products)",
+    "note": "Cast before AVG to preserve fractional cents."
+  },
+  {
+    "id": "I3-2",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "WITH c AS (SELECT customer_id,COUNT(*) AS n FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,n FROM c WHERE n>=3",
+    "sqlserver": "WITH c AS (SELECT customer_id,COUNT(*) AS n FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,n FROM c WHERE n>=3",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I3-3",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2024-01-01' AND ordered_on<'2025-01-01' INTERSECT SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2025-01-01' AND ordered_on<'2026-01-01'",
+    "sqlserver": "SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2024-01-01' AND ordered_on<'2025-01-01' INTERSECT SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2025-01-01' AND ordered_on<'2026-01-01'",
+    "note": "Use half-open typed-date ranges rather than text matching."
+  },
+  {
+    "id": "I3-4",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2024-01-01' AND ordered_on<'2025-01-01' EXCEPT SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2025-01-01' AND ordered_on<'2026-01-01'",
+    "sqlserver": "SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2024-01-01' AND ordered_on<'2025-01-01' EXCEPT SELECT customer_id FROM orders WHERE status='Completed' AND ordered_on>='2025-01-01' AND ordered_on<'2026-01-01'",
+    "note": "Use half-open typed-date ranges rather than text matching."
+  },
+  {
+    "id": "I3-5",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT order_id,net_cents FROM order_values WHERE status='Completed' AND net_cents>(SELECT AVG(net_cents) FROM order_values WHERE status='Completed')",
+    "sqlserver": "SELECT order_id,net_cents FROM order_values WHERE status='Completed' AND net_cents>(SELECT AVG(CAST(net_cents AS DECIMAL(28,6))) FROM order_values WHERE status='Completed')",
+    "note": "Cast before AVG to preserve fractional cents."
+  },
+  {
+    "id": "I3-6",
+    "module": "I3",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT store_id,SUM(net_cents) AS revenue FROM order_values WHERE status='Completed' GROUP BY store_id) SELECT s.region_id,SUM(t.revenue) FROM t JOIN stores s USING(store_id) GROUP BY s.region_id",
+    "sqlserver": "WITH t AS (SELECT store_id,SUM(net_cents) AS revenue FROM order_values WHERE status='Completed' GROUP BY store_id) SELECT s.region_id,SUM(t.revenue) FROM t JOIN stores s ON t.store_id=s.store_id GROUP BY s.region_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I4-1",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT sp.supplier_id,sp.product_id,p.name FROM supplier_products sp JOIN products p USING(product_id) WHERE sp.supplier_id=1",
+    "sqlserver": "SELECT sp.supplier_id,sp.product_id,p.name FROM supplier_products sp JOIN products p ON sp.product_id=p.product_id WHERE sp.supplier_id=1",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I4-2",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT p.product_id,COUNT(sp.supplier_id) FROM products p LEFT JOIN supplier_products sp USING(product_id) GROUP BY p.product_id",
+    "sqlserver": "SELECT p.product_id,COUNT(sp.supplier_id) FROM products p LEFT JOIN supplier_products sp ON p.product_id=sp.product_id GROUP BY p.product_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I4-3",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT s.supplier_id,s.name,r.name FROM suppliers s JOIN regions r USING(region_id)",
+    "sqlserver": "SELECT s.supplier_id,s.name,r.name FROM suppliers s JOIN regions r ON s.region_id=r.region_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I4-4",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT po_id,SUM(quantity) FROM purchase_lines WHERE po_id<=100 GROUP BY po_id",
+    "sqlserver": "SELECT po_id,SUM(quantity) FROM purchase_lines WHERE po_id<=100 GROUP BY po_id",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I4-5",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT po.supplier_id,SUM(pl.quantity*pl.unit_cost_cents) FROM purchase_orders po JOIN purchase_lines pl USING(po_id) WHERE po.status='Received' GROUP BY po.supplier_id",
+    "sqlserver": "SELECT po.supplier_id,SUM(pl.quantity*pl.unit_cost_cents) FROM purchase_orders po JOIN purchase_lines pl ON po.po_id=pl.po_id WHERE po.status='Received' GROUP BY po.supplier_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I4-6",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT po.store_id,pl.product_id,SUM(pl.quantity) FROM purchase_orders po JOIN purchase_lines pl USING(po_id) WHERE po.status='Open' GROUP BY po.store_id,pl.product_id",
+    "sqlserver": "SELECT po.store_id,pl.product_id,SUM(pl.quantity) FROM purchase_orders po JOIN purchase_lines pl ON po.po_id=pl.po_id WHERE po.status='Open' GROUP BY po.store_id,pl.product_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I4-7",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT product_id,MIN(wholesale_cents) FROM supplier_products GROUP BY product_id",
+    "sqlserver": "SELECT product_id,MIN(wholesale_cents) FROM supplier_products GROUP BY product_id",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I4-8",
+    "module": "I4",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT s.region_id,COUNT(*) FROM purchase_orders po JOIN suppliers s USING(supplier_id) WHERE po.status='Received' GROUP BY s.region_id",
+    "sqlserver": "SELECT s.region_id,COUNT(*) FROM purchase_orders po JOIN suppliers s ON po.supplier_id=s.supplier_id WHERE po.status='Received' GROUP BY s.region_id",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I5-1",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT device,COUNT(*) FROM web_sessions GROUP BY device",
+    "sqlserver": "SELECT device,COUNT(*) FROM web_sessions GROUP BY device",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I5-2",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT event_type,COUNT(*) FROM web_events GROUP BY event_type",
+    "sqlserver": "SELECT event_type,COUNT(*) FROM web_events GROUP BY event_type",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I5-3",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT session_id,COUNT(*) FROM web_events WHERE session_id<=100 GROUP BY session_id",
+    "sqlserver": "SELECT session_id,COUNT(*) FROM web_events WHERE session_id<=100 GROUP BY session_id",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I5-4",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT product_id,COUNT(DISTINCT session_id) FROM web_events WHERE event_type='Product view' GROUP BY product_id",
+    "sqlserver": "SELECT product_id,COUNT(DISTINCT session_id) FROM web_events WHERE event_type='Product view' GROUP BY product_id",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I5-5",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT source,COUNT(DISTINCT customer_id) FROM web_sessions GROUP BY source",
+    "sqlserver": "SELECT source,COUNT(DISTINCT customer_id) FROM web_sessions GROUP BY source",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I5-6",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT s.device,COUNT(DISTINCT s.session_id) FROM web_sessions s JOIN web_events e USING(session_id) WHERE e.event_type='Purchase' GROUP BY s.device",
+    "sqlserver": "SELECT s.device,COUNT(DISTINCT s.session_id) FROM web_sessions s JOIN web_events e ON s.session_id=e.session_id WHERE e.event_type='Purchase' GROUP BY s.device",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I5-7",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM web_sessions s WHERE NOT EXISTS(SELECT 1 FROM web_events e WHERE e.session_id=s.session_id AND e.event_type='Add to cart')",
+    "sqlserver": "SELECT COUNT(*) FROM web_sessions s WHERE NOT EXISTS(SELECT 1 FROM web_events e WHERE e.session_id=s.session_id AND e.event_type='Add to cart')",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I5-8",
+    "module": "I5",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT event_no,event_type FROM web_events WHERE session_id=1 ORDER BY event_no",
+    "sqlserver": "SELECT event_no,event_type FROM web_events WHERE session_id=1 ORDER BY event_no",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-1",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM support_tickets",
+    "sqlserver": "SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM support_tickets",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-2",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT customer_id FROM orders EXCEPT SELECT customer_id FROM support_tickets",
+    "sqlserver": "SELECT customer_id FROM orders EXCEPT SELECT customer_id FROM support_tickets",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-3",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT customer_id FROM orders UNION SELECT customer_id FROM web_sessions WHERE customer_id IS NOT NULL",
+    "sqlserver": "SELECT customer_id FROM orders UNION SELECT customer_id FROM web_sessions WHERE customer_id IS NOT NULL",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-4",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT ordered_on FROM purchase_orders UNION SELECT opened_on FROM support_tickets",
+    "sqlserver": "SELECT ordered_on FROM purchase_orders UNION SELECT opened_on FROM support_tickets",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-5",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "WITH x AS (SELECT po_id id FROM purchase_orders UNION ALL SELECT ticket_id FROM support_tickets) SELECT COUNT(*) FROM x",
+    "sqlserver": "WITH x AS (SELECT po_id id FROM purchase_orders UNION ALL SELECT ticket_id FROM support_tickets) SELECT COUNT(*) FROM x",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-6",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT customer_id FROM campaign_contacts WHERE responded=1 INTERSECT SELECT customer_id FROM orders WHERE status='Completed'",
+    "sqlserver": "SELECT customer_id FROM campaign_contacts WHERE responded=1 INTERSECT SELECT customer_id FROM orders WHERE status='Completed'",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-7",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT customer_id FROM orders WHERE channel='Online' INTERSECT SELECT customer_id FROM orders WHERE channel='Store'",
+    "sqlserver": "SELECT customer_id FROM orders WHERE channel='Online' INTERSECT SELECT customer_id FROM orders WHERE channel='Store'",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I6-8",
+    "module": "I6",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT product_id FROM inventory WHERE stock>0 EXCEPT SELECT l.product_id FROM order_lines l JOIN orders o USING(order_id) WHERE o.status='Completed'",
+    "sqlserver": "SELECT product_id FROM inventory WHERE stock>0 EXCEPT SELECT l.product_id FROM order_lines l JOIN orders o ON l.order_id=o.order_id WHERE o.status='Completed'",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I7-1",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*),COUNT(DISTINCT customer_id) FROM customers",
+    "sqlserver": "SELECT COUNT(*),COUNT(DISTINCT customer_id) FROM customers",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I7-2",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM support_tickets WHERE closed_on<opened_on",
+    "sqlserver": "SELECT COUNT(*) FROM support_tickets WHERE closed_on<opened_on",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I7-3",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM purchase_orders WHERE status='Received' AND received_on IS NULL",
+    "sqlserver": "SELECT COUNT(*) FROM purchase_orders WHERE status='Received' AND received_on IS NULL",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I7-4",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM web_events e LEFT JOIN web_sessions s USING(session_id) WHERE s.session_id IS NULL",
+    "sqlserver": "SELECT COUNT(*) FROM web_events e LEFT JOIN web_sessions s ON e.session_id=s.session_id WHERE s.session_id IS NULL",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I7-5",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM \"returns\" r JOIN order_lines l USING(line_id) WHERE r.quantity>l.quantity",
+    "sqlserver": "SELECT COUNT(*) FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id WHERE r.quantity>l.quantity",
+    "note": "Quote the returns relation for the native schema. SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "I7-6",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "WITH x AS (SELECT session_id,event_no FROM web_events GROUP BY session_id,event_no HAVING COUNT(*)>1) SELECT COUNT(*) FROM x",
+    "sqlserver": "WITH x AS (SELECT session_id,event_no FROM web_events GROUP BY session_id,event_no HAVING COUNT(*)>1) SELECT COUNT(*) FROM x",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I7-7",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT MIN(list_price_cents),MAX(list_price_cents) FROM products",
+    "sqlserver": "SELECT MIN(list_price_cents),MAX(list_price_cents) FROM products",
+    "note": "Same SQL on the academy native schema; verify types, NULL handling and complete results."
+  },
+  {
+    "id": "I7-8",
+    "module": "I7",
+    "level": "Intermediate",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM orders o JOIN customers c USING(customer_id) WHERE o.ordered_on<c.joined_on",
+    "sqlserver": "SELECT COUNT(*) FROM orders o JOIN customers c ON o.customer_id=c.customer_id WHERE o.ordered_on<c.joined_on",
+    "note": "SQL Server uses explicit ON rather than JOIN USING."
+  },
+  {
+    "id": "A1-1",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH x AS (SELECT customer_id,order_id,ordered_on,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) rn FROM orders WHERE status='Completed') SELECT customer_id,order_id,ordered_on FROM x WHERE rn=1",
+    "sqlserver": "WITH x AS (SELECT customer_id,order_id,ordered_on,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) rn FROM orders WHERE status='Completed') SELECT customer_id,order_id,ordered_on FROM x WHERE rn=1",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A1-2",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT product_id,category_id,RANK() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC) FROM products",
+    "sqlserver": "SELECT product_id,category_id,RANK() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC) FROM products",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A1-3",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT p.category_id,l.product_id,SUM(l.net_cents) revenue FROM line_values l JOIN products p USING(product_id) JOIN orders o USING(order_id) WHERE o.status='Completed' GROUP BY p.category_id,l.product_id),x AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY revenue DESC,product_id) rn FROM t) SELECT category_id,product_id,revenue FROM x WHERE rn<=3",
+    "sqlserver": "WITH t AS (SELECT p.category_id,l.product_id,SUM(l.net_cents) revenue FROM line_values l JOIN products p ON l.product_id=p.product_id JOIN orders o ON l.order_id=o.order_id WHERE o.status='Completed' GROUP BY p.category_id,l.product_id),x AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY revenue DESC,product_id) rn FROM t) SELECT category_id,product_id,revenue FROM x WHERE rn<=3",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "A1-4",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT order_id,ordered_on,LAG(ordered_on) OVER(ORDER BY ordered_on,order_id) FROM orders WHERE customer_id=1 AND status='Completed'",
+    "sqlserver": "SELECT order_id,ordered_on,LAG(ordered_on) OVER(ORDER BY ordered_on,order_id) FROM orders WHERE customer_id=1 AND status='Completed'",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A1-5",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') AS month_key,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month_key,revenue,SUM(revenue) OVER(ORDER BY month_key ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM t ORDER BY month_key",
+    "sqlserver": "WITH t AS (SELECT CONVERT(VARCHAR(7),ordered_on,120) month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY CONVERT(VARCHAR(7),ordered_on,120)) SELECT month,revenue,SUM(revenue) OVER(ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM t ORDER BY month",
+    "note": "Use typed date formatting for the month key. Use an explicit month_key alias to avoid PostgreSQL's month keyword."
+  },
+  {
+    "id": "A1-6",
+    "module": "A1",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT customer_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,NTILE(4) OVER(ORDER BY revenue DESC,customer_id) FROM t",
+    "sqlserver": "WITH t AS (SELECT customer_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,NTILE(4) OVER(ORDER BY revenue DESC,customer_id) FROM t",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A2-1",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT c.day,COALESCE(SUM(o.net_cents),0) FROM calendar c LEFT JOIN order_values o ON o.ordered_on=c.day AND o.status='Completed' WHERE c.month='2025-01' GROUP BY c.day",
+    "sqlserver": "SELECT c.day,COALESCE(SUM(o.net_cents),0) FROM calendar c LEFT JOIN order_values o ON o.ordered_on=c.day AND o.status='Completed' WHERE c.month='2025-01' GROUP BY c.day",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A2-2",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') AS month_key,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1) SELECT month_key,revenue,revenue-LAG(revenue) OVER(ORDER BY month_key) FROM t",
+    "sqlserver": "WITH t AS (SELECT CONVERT(VARCHAR(7),ordered_on,120) month,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY CONVERT(VARCHAR(7),ordered_on,120)) SELECT month,revenue,revenue-LAG(revenue) OVER(ORDER BY month) FROM t",
+    "note": "Use typed date formatting for the month key. Use an explicit month_key alias to avoid PostgreSQL's month keyword."
+  },
+  {
+    "id": "A2-3",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT c.day,COUNT(o.order_id) n FROM calendar c LEFT JOIN orders o ON o.ordered_on=c.day AND o.status='Completed' WHERE c.month='2025-01' GROUP BY c.day) SELECT day,n,SUM(n) OVER(ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) FROM t",
+    "sqlserver": "WITH t AS (SELECT c.day,COUNT(o.order_id) n FROM calendar c LEFT JOIN orders o ON o.ordered_on=c.day AND o.status='Completed' WHERE c.month='2025-01' GROUP BY c.day) SELECT day,n,SUM(n) OVER(ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) FROM t",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A2-4",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT shipping_method,ROUND(AVG((shipped_on-ordered_on)),2) FROM orders WHERE status='Completed' AND shipped_on IS NOT NULL GROUP BY shipping_method",
+    "sqlserver": "SELECT shipping_method,ROUND(AVG(CAST(DATEDIFF(day,ordered_on,shipped_on) AS DECIMAL(28,8))),2) FROM orders WHERE status='Completed' AND shipped_on IS NOT NULL GROUP BY shipping_method",
+    "note": "Use native typed calendar-day subtraction. Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "A2-5",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH firsts AS (SELECT customer_id,MIN(ordered_on) first_date FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT TO_CHAR(first_date,'YYYY-MM'),COUNT(*) FROM firsts GROUP BY 1",
+    "sqlserver": "WITH firsts AS (SELECT customer_id,MIN(ordered_on) first_date FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT CONVERT(VARCHAR(7),first_date,120),COUNT(*) FROM firsts GROUP BY CONVERT(VARCHAR(7),first_date,120)",
+    "note": "Use typed date formatting for the month key."
+  },
+  {
+    "id": "A2-6",
+    "module": "A2",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,COUNT(*) FROM orders WHERE status='Completed' AND ordered_on>='2025-10-03' AND ordered_on<'2026-01-01' GROUP BY customer_id",
+    "sqlserver": "SELECT customer_id,COUNT(*) FROM orders WHERE status='Completed' AND ordered_on>='2025-10-03' AND ordered_on<'2026-01-01' GROUP BY customer_id",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A3-1",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents,COALESCE(p.paid,0) FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed'",
+    "sqlserver": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents,COALESCE(p.paid,0) FROM order_values o LEFT JOIN p ON o.order_id=p.order_id WHERE o.status='Completed'",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "A3-2",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents-COALESCE(p.paid,0) FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' AND o.net_cents<>COALESCE(p.paid,0)",
+    "sqlserver": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.order_id,o.net_cents-COALESCE(p.paid,0) FROM order_values o LEFT JOIN p ON o.order_id=p.order_id WHERE o.status='Completed' AND o.net_cents<>COALESCE(p.paid,0)",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "A3-3",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH s AS (SELECT l.product_id,SUM(l.quantity) units FROM order_lines l JOIN orders o USING(order_id) WHERE o.status='Completed' GROUP BY l.product_id),r AS (SELECT l.product_id,SUM(r.quantity) units FROM \"returns\" r JOIN order_lines l USING(line_id) GROUP BY l.product_id) SELECT s.product_id,s.units,COALESCE(r.units,0),ROUND(100.0*COALESCE(r.units,0)/s.units,2) FROM s LEFT JOIN r USING(product_id)",
+    "sqlserver": "WITH s AS (SELECT l.product_id,SUM(l.quantity) units FROM order_lines l JOIN orders o ON l.order_id=o.order_id WHERE o.status='Completed' GROUP BY l.product_id),r AS (SELECT l.product_id,SUM(r.quantity) units FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id GROUP BY l.product_id) SELECT s.product_id,s.units,COALESCE(r.units,0),ROUND(100.0*COALESCE(r.units,0)/s.units,2) FROM s LEFT JOIN r ON s.product_id=r.product_id",
+    "note": "Quote the returns relation. SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "A3-4",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT store_id,SUM(CASE WHEN stock<reorder_point THEN reorder_point-stock ELSE 0 END) FROM inventory GROUP BY store_id",
+    "sqlserver": "SELECT store_id,SUM(CASE WHEN stock<reorder_point THEN reorder_point-stock ELSE 0 END) FROM inventory GROUP BY store_id",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A3-5",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT c.region_id,s.region_id,COUNT(*) FROM orders o JOIN customers c USING(customer_id) JOIN stores s USING(store_id) WHERE o.status='Completed' GROUP BY c.region_id,s.region_id",
+    "sqlserver": "SELECT c.region_id,s.region_id,COUNT(*) FROM orders o JOIN customers c ON o.customer_id=c.customer_id JOIN stores s ON o.store_id=s.store_id WHERE o.status='Completed' GROUP BY c.region_id,s.region_id",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "A3-6",
+    "module": "A3",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH RECURSIVE tree(employee_id,depth) AS (SELECT employee_id,0 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id,t.depth+1 FROM employees e JOIN tree t ON e.manager_id=t.employee_id) SELECT employee_id,depth FROM tree",
+    "sqlserver": "WITH tree(employee_id,depth) AS (SELECT employee_id,0 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id,t.depth+1 FROM employees e JOIN tree t ON e.manager_id=t.employee_id) SELECT employee_id,depth FROM tree",
+    "note": "SQL Server recursive CTE omits RECURSIVE; retain matching anchor and recursive column types."
+  },
+  {
+    "id": "A4-1",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT product_id,category_id,DENSE_RANK() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC) FROM products",
+    "sqlserver": "SELECT product_id,category_id,DENSE_RANK() OVER(PARTITION BY category_id ORDER BY list_price_cents DESC) FROM products",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A4-2",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT product_id,ROUND(list_price_cents-AVG(list_price_cents) OVER(PARTITION BY category_id),2) FROM products",
+    "sqlserver": "SELECT product_id,ROUND(list_price_cents-AVG(CAST(list_price_cents AS DECIMAL(28,8))) OVER(PARTITION BY category_id),2) FROM products",
+    "note": "Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "A4-3",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) FROM price_history",
+    "sqlserver": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on) FROM price_history",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A4-4",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT product_id,effective_on,FIRST_VALUE(price_cents) OVER(PARTITION BY product_id ORDER BY effective_on ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM price_history",
+    "sqlserver": "SELECT product_id,effective_on,FIRST_VALUE(price_cents) OVER(PARTITION BY product_id ORDER BY effective_on ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM price_history",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A4-5",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT product_id,effective_on,LAST_VALUE(price_cents) OVER(PARTITION BY product_id ORDER BY effective_on ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM price_history",
+    "sqlserver": "SELECT product_id,effective_on,LAST_VALUE(price_cents) OVER(PARTITION BY product_id ORDER BY effective_on ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM price_history",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A4-6",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,product_id,ROUND(CAST(PERCENT_RANK() OVER(PARTITION BY product_id ORDER BY wholesale_cents) AS NUMERIC),4) FROM supplier_products",
+    "sqlserver": "SELECT supplier_id,product_id,ROUND(CAST(PERCENT_RANK() OVER(PARTITION BY product_id ORDER BY wholesale_cents) AS DECIMAL(28,12)),4) FROM supplier_products",
+    "note": "Cast floating percent rank before decimal rounding."
+  },
+  {
+    "id": "A4-7",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY store_id ORDER BY stock DESC,product_id) rn FROM inventory) SELECT store_id,product_id,stock FROM t WHERE rn=1",
+    "sqlserver": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY store_id ORDER BY stock DESC,product_id) rn FROM inventory) SELECT store_id,product_id,stock FROM t WHERE rn=1",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A4-8",
+    "module": "A4",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,po_id,ROUND(AVG((received_on-ordered_on)) OVER(PARTITION BY supplier_id ORDER BY ordered_on,po_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),2) FROM purchase_orders WHERE status='Received'",
+    "sqlserver": "SELECT supplier_id,po_id,ROUND(AVG(CAST(DATEDIFF(day,ordered_on,received_on) AS DECIMAL(28,8))) OVER(PARTITION BY supplier_id ORDER BY ordered_on,po_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),2) FROM purchase_orders WHERE status='Received'",
+    "note": "Use native typed calendar-day subtraction. Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "A5-1",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT store_id,TO_CHAR(moved_on,'YYYY-MM'),SUM(delta) FROM stock_movements GROUP BY store_id,TO_CHAR(moved_on,'YYYY-MM')",
+    "sqlserver": "SELECT store_id,CONVERT(VARCHAR(7),moved_on,120),SUM(delta) FROM stock_movements GROUP BY store_id,CONVERT(VARCHAR(7),moved_on,120)",
+    "note": "Use typed date formatting for the month key."
+  },
+  {
+    "id": "A5-2",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT store_id,SUM(CASE WHEN reason='Receipt' THEN delta ELSE 0 END),SUM(CASE WHEN reason='Sale' THEN -delta ELSE 0 END),SUM(CASE WHEN reason='Adjustment' THEN delta ELSE 0 END) FROM stock_movements GROUP BY store_id",
+    "sqlserver": "SELECT store_id,SUM(CASE WHEN reason='Receipt' THEN delta ELSE 0 END),SUM(CASE WHEN reason='Sale' THEN -delta ELSE 0 END),SUM(CASE WHEN reason='Adjustment' THEN delta ELSE 0 END) FROM stock_movements GROUP BY store_id",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A5-3",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT c.day,COALESCE(SUM(m.delta),0) FROM calendar c LEFT JOIN stock_movements m ON m.moved_on=c.day AND m.store_id=1 WHERE c.month='2025-01' GROUP BY c.day",
+    "sqlserver": "SELECT c.day,COALESCE(SUM(m.delta),0) FROM calendar c LEFT JOIN stock_movements m ON m.moved_on=c.day AND m.store_id=1 WHERE c.month='2025-01' GROUP BY c.day",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A5-4",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH d AS (SELECT moved_on,SUM(delta) n FROM stock_movements WHERE store_id=1 AND product_id=1 GROUP BY moved_on) SELECT moved_on,SUM(n) OVER(ORDER BY moved_on ROWS UNBOUNDED PRECEDING) FROM d",
+    "sqlserver": "WITH d AS (SELECT moved_on,SUM(delta) n FROM stock_movements WHERE store_id=1 AND product_id=1 GROUP BY moved_on) SELECT moved_on,SUM(n) OVER(ORDER BY moved_on ROWS UNBOUNDED PRECEDING) FROM d",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A5-5",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT TO_CHAR(moved_on,'YYYY-MM') m,SUM(-delta) n FROM stock_movements WHERE reason='Sale' GROUP BY TO_CHAR(moved_on,'YYYY-MM') ORDER BY n DESC,m LIMIT 1",
+    "sqlserver": "SELECT TOP (1) CONVERT(VARCHAR(7),moved_on,120) m,SUM(-delta) n FROM stock_movements WHERE reason='Sale' GROUP BY CONVERT(VARCHAR(7),moved_on,120) ORDER BY n DESC,m",
+    "note": "Use typed date formatting for the month key. TOP replaces LIMIT; retain deterministic ordering."
+  },
+  {
+    "id": "A5-6",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT TO_CHAR(moved_on,'YYYY-MM') m,SUM(-delta) n FROM stock_movements WHERE reason='Sale' GROUP BY TO_CHAR(moved_on,'YYYY-MM')),w AS (SELECT *,LAG(n) OVER(ORDER BY m) previous FROM t) SELECT m,n FROM w WHERE n>previous",
+    "sqlserver": "WITH t AS (SELECT CONVERT(VARCHAR(7),moved_on,120) m,SUM(-delta) n FROM stock_movements WHERE reason='Sale' GROUP BY CONVERT(VARCHAR(7),moved_on,120)),w AS (SELECT *,LAG(n) OVER(ORDER BY m) previous FROM t) SELECT m,n FROM w WHERE n>previous",
+    "note": "Use typed date formatting for the month key."
+  },
+  {
+    "id": "A5-7",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT p.category_id,SUM(CASE WHEN i.stock<=i.reorder_point THEN 1 ELSE 0 END),SUM(i.stock) FROM inventory i JOIN products p USING(product_id) GROUP BY p.category_id",
+    "sqlserver": "SELECT p.category_id,SUM(CASE WHEN i.stock<=i.reorder_point THEN 1 ELSE 0 END),SUM(i.stock) FROM inventory i JOIN products p ON i.product_id=p.product_id GROUP BY p.category_id",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "A5-8",
+    "module": "A5",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH d AS (SELECT store_id,moved_on,SUM(delta) n FROM stock_movements GROUP BY store_id,moved_on) SELECT store_id,MAX(ABS(n)) FROM d GROUP BY store_id",
+    "sqlserver": "WITH d AS (SELECT store_id,moved_on,SUM(delta) n FROM stock_movements GROUP BY store_id,moved_on) SELECT store_id,MAX(ABS(n)) FROM d GROUP BY store_id",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A6-1",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT topic,COUNT(*),COUNT(closed_on),ROUND(100.0*COUNT(closed_on)/COUNT(*),2) FROM support_tickets GROUP BY topic",
+    "sqlserver": "SELECT topic,COUNT(*),COUNT(closed_on),ROUND(100.0*COUNT(closed_on)/COUNT(*),2) FROM support_tickets GROUP BY topic",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A6-2",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT priority,COUNT(*),SUM(CASE WHEN (closed_on-opened_on)<=3 THEN 1 ELSE 0 END) FROM support_tickets WHERE closed_on IS NOT NULL GROUP BY priority",
+    "sqlserver": "SELECT priority,COUNT(*),SUM(CASE WHEN DATEDIFF(day,opened_on,closed_on)<=3 THEN 1 ELSE 0 END) FROM support_tickets WHERE closed_on IS NOT NULL GROUP BY priority",
+    "note": "Use native typed calendar-day subtraction."
+  },
+  {
+    "id": "A6-3",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT closed_on-opened_on d,ROW_NUMBER() OVER(ORDER BY closed_on-opened_on,ticket_id) rn,COUNT(*) OVER() n FROM support_tickets WHERE closed_on IS NOT NULL) SELECT AVG(d) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+    "sqlserver": "WITH t AS (SELECT DATEDIFF(day,opened_on,closed_on) d,ROW_NUMBER() OVER(ORDER BY DATEDIFF(day,opened_on,closed_on),ticket_id) rn,COUNT(*) OVER() n FROM support_tickets WHERE closed_on IS NOT NULL) SELECT AVG(CAST(d AS DECIMAL(28,8))) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+    "note": "Select the middle one or two integer day gaps, then average in decimal."
+  },
+  {
+    "id": "A6-4",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY opened_on DESC,ticket_id DESC) rn FROM support_tickets) SELECT customer_id,ticket_id,opened_on FROM t WHERE rn=1",
+    "sqlserver": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY opened_on DESC,ticket_id DESC) rn FROM support_tickets) SELECT customer_id,ticket_id,opened_on FROM t WHERE rn=1",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A6-5",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM shipment_events d WHERE d.event_type='Dispatched' AND NOT EXISTS(SELECT 1 FROM shipment_events x WHERE x.order_id=d.order_id AND x.event_type='Delivered')",
+    "sqlserver": "SELECT COUNT(*) FROM shipment_events d WHERE d.event_type='Dispatched' AND NOT EXISTS(SELECT 1 FROM shipment_events x WHERE x.order_id=d.order_id AND x.event_type='Delivered')",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A6-6",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT d.order_id,(v.event_on-d.event_on) FROM shipment_events d JOIN shipment_events v ON d.order_id=v.order_id WHERE d.event_type='Dispatched' AND v.event_type='Delivered'",
+    "sqlserver": "SELECT d.order_id,DATEDIFF(day,d.event_on,v.event_on) FROM shipment_events d JOIN shipment_events v ON d.order_id=v.order_id WHERE d.event_type='Dispatched' AND v.event_type='Delivered'",
+    "note": "Use native typed calendar-day subtraction."
+  },
+  {
+    "id": "A6-7",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT o.store_id,ROUND(AVG((v.event_on-d.event_on)),2) FROM shipment_events d JOIN shipment_events v ON d.order_id=v.order_id JOIN orders o ON o.order_id=d.order_id WHERE d.event_type='Dispatched' AND v.event_type='Delivered' GROUP BY o.store_id",
+    "sqlserver": "SELECT o.store_id,ROUND(AVG(CAST(DATEDIFF(day,d.event_on,v.event_on) AS DECIMAL(28,8))),2) FROM shipment_events d JOIN shipment_events v ON d.order_id=v.order_id JOIN orders o ON o.order_id=d.order_id WHERE d.event_type='Dispatched' AND v.event_type='Delivered' GROUP BY o.store_id",
+    "note": "Use native typed calendar-day subtraction. Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "A6-8",
+    "module": "A6",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT priority,COUNT(*) FROM support_tickets WHERE opened_on<='2025-12-31' AND (closed_on IS NULL OR closed_on>'2025-12-31') GROUP BY priority",
+    "sqlserver": "SELECT priority,COUNT(*) FROM support_tickets WHERE opened_on<='2025-12-31' AND (closed_on IS NULL OR closed_on>'2025-12-31') GROUP BY priority",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A7-1",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT COUNT(*),SUM(bought) FROM f",
+    "sqlserver": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT COUNT(*),SUM(bought) FROM f",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "A7-2",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Add to cart' THEN 1 ELSE 0 END) cart,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT s.device,COUNT(*),SUM(f.cart),SUM(f.bought) FROM web_sessions s JOIN f USING(session_id) GROUP BY s.device",
+    "sqlserver": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Add to cart' THEN 1 ELSE 0 END) cart,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT s.device,COUNT(*),SUM(f.cart),SUM(f.bought) FROM web_sessions s JOIN f ON s.session_id=f.session_id GROUP BY s.device",
+    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates."
+  },
+  {
+    "id": "A7-3",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT s.source,ROUND(100.0*AVG(f.bought),2) FROM web_sessions s JOIN f USING(session_id) GROUP BY s.source",
+    "sqlserver": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT s.source,ROUND(100.0*AVG(CAST(f.bought AS DECIMAL(28,8))),2) FROM web_sessions s JOIN f ON s.session_id=f.session_id GROUP BY s.source",
+    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates. Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "A7-4",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Checkout' THEN 1 ELSE 0 END) checkout,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT COUNT(*) FROM f WHERE checkout=1 AND bought=0",
+    "sqlserver": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Checkout' THEN 1 ELSE 0 END) checkout,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT COUNT(*) FROM f WHERE checkout=1 AND bought=0",
+    "note": "Explicit CASE flags replace SQLite numeric predicates."
+  },
+  {
+    "id": "A7-5",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "SELECT campaign_id,COUNT(*),SUM(responded),ROUND(100.0*AVG(responded),2) FROM campaign_contacts GROUP BY campaign_id",
+    "sqlserver": "SELECT campaign_id,COUNT(*),SUM(responded),ROUND(100.0*AVG(CAST(responded AS DECIMAL(28,8))),2) FROM campaign_contacts GROUP BY campaign_id",
+    "note": "Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "A7-6",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT campaign_id,SUM(responded) n FROM campaign_contacts GROUP BY campaign_id) SELECT c.campaign_id,ROUND(1.0*c.budget_cents/NULLIF(t.n,0),2) FROM campaigns c LEFT JOIN t USING(campaign_id)",
+    "sqlserver": "WITH t AS (SELECT campaign_id,SUM(responded) n FROM campaign_contacts GROUP BY campaign_id) SELECT c.campaign_id,ROUND(1.0*c.budget_cents/NULLIF(t.n,0),2) FROM campaigns c LEFT JOIN t ON c.campaign_id=t.campaign_id",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "A7-7",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT c.channel,c.campaign_id,AVG(cc.responded) rate FROM campaigns c JOIN campaign_contacts cc USING(campaign_id) GROUP BY c.channel,c.campaign_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY channel ORDER BY rate DESC,campaign_id) rn FROM t) SELECT channel,campaign_id,ROUND(rate,4) FROM w WHERE rn=1",
+    "sqlserver": "WITH t AS (SELECT c.channel,c.campaign_id,AVG(CAST(cc.responded AS DECIMAL(28,8))) rate FROM campaigns c JOIN campaign_contacts cc ON c.campaign_id=cc.campaign_id GROUP BY c.channel,c.campaign_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY channel ORDER BY rate DESC,campaign_id) rn FROM t) SELECT channel,campaign_id,ROUND(rate,4) FROM w WHERE rn=1",
+    "note": "SQL Server uses explicit ON conditions. Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "A7-8",
+    "module": "A7",
+    "level": "Advanced",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT session_id FROM web_events WHERE event_type='Product view' GROUP BY session_id HAVING COUNT(*)>1) SELECT COUNT(*) FROM t",
+    "sqlserver": "WITH t AS (SELECT session_id FROM web_events WHERE event_type='Product view' GROUP BY session_id HAVING COUNT(*)>1) SELECT COUNT(*) FROM t",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M1-1",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT customer_id,TO_CHAR(MIN(ordered_on),'YYYY-MM') cohort FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT f.cohort,TO_CHAR(o.ordered_on,'YYYY-MM'),COUNT(DISTINCT o.customer_id) FROM orders o JOIN f USING(customer_id) WHERE o.status='Completed' GROUP BY 1,2",
+    "sqlserver": "WITH f AS (SELECT customer_id,CONVERT(VARCHAR(7),MIN(ordered_on),120) cohort FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT f.cohort,CONVERT(VARCHAR(7),o.ordered_on,120),COUNT(DISTINCT o.customer_id) FROM orders o JOIN f ON o.customer_id=f.customer_id WHERE o.status='Completed' GROUP BY f.cohort,CONVERT(VARCHAR(7),o.ordered_on,120)",
+    "note": "SQL Server uses explicit ON conditions. Use typed date formatting for the month key."
+  },
+  {
+    "id": "M1-2",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT customer_id,MIN(ordered_on) first_date FROM orders WHERE status='Completed' GROUP BY customer_id),flags AS (SELECT TO_CHAR(f.first_date,'YYYY-MM') cohort,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=f.customer_id AND o.status='Completed' AND o.ordered_on>=date_trunc('month',f.first_date)+interval '1 month' AND o.ordered_on<date_trunc('month',f.first_date)+interval '2 months') THEN 1 ELSE 0 END retained FROM f WHERE f.first_date<'2025-12-01') SELECT cohort,COUNT(*),SUM(retained) FROM flags GROUP BY cohort",
+    "sqlserver": "WITH f AS (SELECT customer_id,MIN(ordered_on) first_date FROM orders WHERE status='Completed' GROUP BY customer_id),flags AS (SELECT CONVERT(VARCHAR(7),f.first_date,120) cohort,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=f.customer_id AND o.status='Completed' AND o.ordered_on>=DATEADD(day,1,EOMONTH(f.first_date)) AND o.ordered_on<DATEADD(day,1,EOMONTH(f.first_date,1))) THEN 1 ELSE 0 END retained FROM f WHERE f.first_date<'2025-12-01') SELECT cohort,COUNT(*),SUM(retained) FROM flags GROUP BY cohort",
+    "note": "Next calendar month uses half-open date ranges; exclude incomplete December follow-up. Compute existence before aggregation."
+  },
+  {
+    "id": "M1-3",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT customer_id,COUNT(*) n FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT c.segment,COUNT(*),SUM(CASE WHEN t.n>=2 THEN 1 ELSE 0 END),ROUND(100.0*SUM(CASE WHEN t.n>=2 THEN 1 ELSE 0 END)/COUNT(*),2) FROM t JOIN customers c USING(customer_id) GROUP BY c.segment",
+    "sqlserver": "WITH t AS (SELECT customer_id,COUNT(*) n FROM orders WHERE status='Completed' GROUP BY customer_id) SELECT c.segment,COUNT(*),SUM(CASE WHEN t.n>=2 THEN 1 ELSE 0 END),ROUND(100.0*SUM(CASE WHEN t.n>=2 THEN 1 ELSE 0 END)/COUNT(*),2) FROM t JOIN customers c ON t.customer_id=c.customer_id GROUP BY c.segment",
+    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates."
+  },
+  {
+    "id": "M1-4",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT net_cents,ROW_NUMBER() OVER(ORDER BY net_cents,order_id) rn,COUNT(*) OVER() n FROM order_values WHERE status='Completed') SELECT AVG(net_cents) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+    "sqlserver": "WITH t AS (SELECT net_cents,ROW_NUMBER() OVER(ORDER BY net_cents,order_id) rn,COUNT(*) OVER() n FROM order_values WHERE status='Completed') SELECT AVG(CAST(net_cents AS DECIMAL(28,8))) FROM t WHERE rn IN ((n+1)/2,(n+2)/2)",
+    "note": "Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "M1-5",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT customer_id,ordered_on-LAG(ordered_on) OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) gap FROM orders WHERE status='Completed') SELECT customer_id,MAX(gap) FROM t WHERE gap IS NOT NULL GROUP BY customer_id",
+    "sqlserver": "WITH t AS (SELECT customer_id,DATEDIFF(day,LAG(ordered_on) OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id),ordered_on) gap FROM orders WHERE status='Completed') SELECT customer_id,MAX(gap) FROM t WHERE gap IS NOT NULL GROUP BY customer_id",
+    "note": "Day gaps use typed date arithmetic; first order remains NULL."
+  },
+  {
+    "id": "M1-6",
+    "module": "M1",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT customer_id,ordered_on-LAG(ordered_on) OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id) gap FROM orders WHERE status='Completed') SELECT customer_id,COUNT(*) FROM t WHERE gap>=90 GROUP BY customer_id",
+    "sqlserver": "WITH t AS (SELECT customer_id,DATEDIFF(day,LAG(ordered_on) OVER(PARTITION BY customer_id ORDER BY ordered_on,order_id),ordered_on) gap FROM orders WHERE status='Completed') SELECT customer_id,COUNT(*) FROM t WHERE gap>=90 GROUP BY customer_id",
+    "note": "Count consecutive completed-order gaps of at least 90 days."
+  },
+  {
+    "id": "M2-1",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH s AS (SELECT SUM(l.net_cents) revenue FROM line_values l JOIN orders o USING(order_id) WHERE o.status='Completed'),r AS (SELECT COALESCE(SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100),0) returned FROM \"returns\" r JOIN order_lines l USING(line_id)) SELECT revenue,returned,revenue-returned FROM s CROSS JOIN r",
+    "sqlserver": "WITH s AS (SELECT SUM(l.net_cents) revenue FROM line_values l JOIN orders o ON l.order_id=o.order_id WHERE o.status='Completed'),r AS (SELECT COALESCE(SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100),0) returned FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id) SELECT revenue,returned,revenue-returned FROM s CROSS JOIN r",
+    "note": "Quote the returns relation. SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M2-2",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.store_id,SUM(o.net_cents),SUM(COALESCE(p.paid,0)),SUM(o.net_cents-COALESCE(p.paid,0)) FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' GROUP BY o.store_id",
+    "sqlserver": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id) SELECT o.store_id,SUM(o.net_cents),SUM(COALESCE(p.paid,0)),SUM(o.net_cents-COALESCE(p.paid,0)) FROM order_values o LEFT JOIN p ON o.order_id=p.order_id WHERE o.status='Completed' GROUP BY o.store_id",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M2-3",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH r AS (SELECT l.order_id,SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100) returned FROM \"returns\" r JOIN order_lines l USING(line_id) GROUP BY l.order_id) SELECT TO_CHAR(o.ordered_on,'YYYY-MM'),SUM(o.net_cents),SUM(o.net_cents-COALESCE(r.returned,0)) FROM order_values o LEFT JOIN r USING(order_id) WHERE o.status='Completed' GROUP BY 1",
+    "sqlserver": "WITH r AS (SELECT l.order_id,SUM(r.quantity*l.unit_price_cents*(100-l.discount_pct)/100) returned FROM \"returns\" r JOIN order_lines l ON r.line_id=l.line_id GROUP BY l.order_id) SELECT CONVERT(VARCHAR(7),o.ordered_on,120),SUM(o.net_cents),SUM(o.net_cents-COALESCE(r.returned,0)) FROM order_values o LEFT JOIN r ON o.order_id=r.order_id WHERE o.status='Completed' GROUP BY CONVERT(VARCHAR(7),o.ordered_on,120)",
+    "note": "Quote the returns relation. SQL Server uses explicit ON conditions. Use typed date formatting for the month key."
+  },
+  {
+    "id": "M2-4",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT customer_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,revenue,ROUND(100.0*SUM(revenue) OVER(ORDER BY revenue DESC,customer_id ROWS UNBOUNDED PRECEDING)/SUM(revenue) OVER(),2) FROM t",
+    "sqlserver": "WITH t AS (SELECT customer_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY customer_id) SELECT customer_id,revenue,ROUND(100.0*SUM(revenue) OVER(ORDER BY revenue DESC,customer_id ROWS UNBOUNDED PRECEDING)/SUM(revenue) OVER(),2) FROM t",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M2-5",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT o.store_id,p.category_id,SUM(l.net_cents) revenue FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE o.status='Completed' GROUP BY o.store_id,p.category_id) SELECT store_id,category_id,revenue,ROUND(100.0*revenue/SUM(revenue) OVER(PARTITION BY store_id),2) FROM t",
+    "sqlserver": "WITH t AS (SELECT o.store_id,p.category_id,SUM(l.net_cents) revenue FROM line_values l JOIN orders o ON l.order_id=o.order_id JOIN products p ON l.product_id=p.product_id WHERE o.status='Completed' GROUP BY o.store_id,p.category_id) SELECT store_id,category_id,revenue,ROUND(100.0*revenue/SUM(revenue) OVER(PARTITION BY store_id),2) FROM t",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M2-6",
+    "module": "M2",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT p.category_id,SUM(l.net_cents-l.cost_total_cents-COALESCE(r.quantity,0)*(l.unit_price_cents*(100-l.discount_pct)/100-l.unit_cost_cents)) FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) LEFT JOIN \"returns\" r USING(line_id) WHERE o.status='Completed' GROUP BY p.category_id",
+    "sqlserver": "SELECT p.category_id,SUM(l.net_cents-l.cost_total_cents-COALESCE(r.quantity,0)*(l.unit_price_cents*(100-l.discount_pct)/100-l.unit_cost_cents)) FROM line_values l JOIN orders o ON l.order_id=o.order_id JOIN products p ON l.product_id=p.product_id LEFT JOIN \"returns\" r ON l.line_id=r.line_id WHERE o.status='Completed' GROUP BY p.category_id",
+    "note": "Quote the returns relation. SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M3-1",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT p.category_id,SUM(CASE WHEN o.ordered_on>='2024-01-01' AND o.ordered_on<'2025-01-01' THEN l.net_cents ELSE 0 END) y24,SUM(CASE WHEN o.ordered_on>='2025-01-01' AND o.ordered_on<'2026-01-01' THEN l.net_cents ELSE 0 END) y25 FROM line_values l JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE o.status='Completed' GROUP BY p.category_id) SELECT c.category_id,COALESCE(y24,0),COALESCE(y25,0),ROUND(100.0*(y25-y24)/NULLIF(y24,0),2) FROM categories c LEFT JOIN t USING(category_id)",
+    "sqlserver": "WITH t AS (SELECT p.category_id,SUM(CASE WHEN o.ordered_on>='2024-01-01' AND o.ordered_on<'2025-01-01' THEN l.net_cents ELSE 0 END) y24,SUM(CASE WHEN o.ordered_on>='2025-01-01' AND o.ordered_on<'2026-01-01' THEN l.net_cents ELSE 0 END) y25 FROM line_values l JOIN orders o ON l.order_id=o.order_id JOIN products p ON l.product_id=p.product_id WHERE o.status='Completed' GROUP BY p.category_id) SELECT c.category_id,COALESCE(y24,0),COALESCE(y25,0),ROUND(100.0*(y25-y24)/NULLIF(y24,0),2) FROM categories c LEFT JOIN t ON c.category_id=t.category_id",
+    "note": "SQL Server uses explicit ON conditions. Use half-open typed date ranges."
+  },
+  {
+    "id": "M3-2",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT a.product_id,b.product_id,COUNT(DISTINCT a.order_id) n FROM order_lines a JOIN order_lines b ON a.order_id=b.order_id AND a.product_id<b.product_id JOIN orders o ON o.order_id=a.order_id WHERE o.status='Completed' GROUP BY a.product_id,b.product_id ORDER BY n DESC,a.product_id,b.product_id LIMIT 10",
+    "sqlserver": "SELECT TOP (10) a.product_id,b.product_id,COUNT(DISTINCT a.order_id) n FROM order_lines a JOIN order_lines b ON a.order_id=b.order_id AND a.product_id<b.product_id JOIN orders o ON o.order_id=a.order_id WHERE o.status='Completed' GROUP BY a.product_id,b.product_id ORDER BY n DESC,a.product_id,b.product_id",
+    "note": "TOP replaces LIMIT; retain deterministic ordering."
+  },
+  {
+    "id": "M3-3",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH RECURSIVE t(ancestor,descendant) AS (SELECT manager_id,employee_id FROM employees WHERE manager_id IS NOT NULL UNION ALL SELECT t.ancestor,e.employee_id FROM t JOIN employees e ON e.manager_id=t.descendant) SELECT ancestor,COUNT(*) FROM t GROUP BY ancestor",
+    "sqlserver": "WITH t(ancestor,descendant) AS (SELECT manager_id,employee_id FROM employees WHERE manager_id IS NOT NULL UNION ALL SELECT t.ancestor,e.employee_id FROM t JOIN employees e ON e.manager_id=t.descendant) SELECT ancestor,COUNT(*) FROM t GROUP BY ancestor",
+    "note": "SQL Server recursive CTE omits RECURSIVE; retain matching anchor and recursive column types."
+  },
+  {
+    "id": "M3-4",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT TO_CHAR(ordered_on,'YYYY-MM') AS month_key,store_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY 1,2),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY month_key ORDER BY revenue DESC,store_id) rn FROM t) SELECT month_key,store_id,revenue FROM r WHERE rn=1",
+    "sqlserver": "WITH t AS (SELECT CONVERT(VARCHAR(7),ordered_on,120) month,store_id,SUM(net_cents) revenue FROM order_values WHERE status='Completed' GROUP BY CONVERT(VARCHAR(7),ordered_on,120),store_id),r AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY month ORDER BY revenue DESC,store_id) rn FROM t) SELECT month,store_id,revenue FROM r WHERE rn=1",
+    "note": "Use typed date formatting for the month key. Use an explicit month_key alias to avoid PostgreSQL's month keyword."
+  },
+  {
+    "id": "M3-5",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH d AS (SELECT DISTINCT store_id,ordered_on FROM orders WHERE status='Completed'),g AS (SELECT store_id,(ordered_on-DATE '2000-01-01')-ROW_NUMBER() OVER(PARTITION BY store_id ORDER BY ordered_on) grp FROM d),runs AS (SELECT store_id,grp,COUNT(*) n FROM g GROUP BY store_id,grp) SELECT store_id,MAX(n) FROM runs GROUP BY store_id",
+    "sqlserver": "WITH d AS (SELECT DISTINCT store_id,ordered_on FROM orders WHERE status='Completed'),g AS (SELECT store_id,DATEDIFF(day,'20000101',ordered_on)-ROW_NUMBER() OVER(PARTITION BY store_id ORDER BY ordered_on) grp FROM d),runs AS (SELECT store_id,grp,COUNT(*) n FROM g GROUP BY store_id,grp) SELECT store_id,MAX(n) FROM runs GROUP BY store_id",
+    "note": "Convert dates to day offsets before subtracting row numbers; distinct days preserve gaps-and-islands semantics."
+  },
+  {
+    "id": "M3-6",
+    "module": "M3",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id),t AS (SELECT o.customer_id,COUNT(*) n,SUM(o.net_cents) revenue,SUM(COALESCE(p.paid,0)) paid FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed' GROUP BY o.customer_id) SELECT customer_id,n,revenue,paid,revenue-paid FROM t ORDER BY revenue DESC,customer_id LIMIT 20",
+    "sqlserver": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id),t AS (SELECT o.customer_id,COUNT(*) n,SUM(o.net_cents) revenue,SUM(COALESCE(p.paid,0)) paid FROM order_values o LEFT JOIN p ON o.order_id=p.order_id WHERE o.status='Completed' GROUP BY o.customer_id) SELECT TOP (20) customer_id,n,revenue,paid,revenue-paid FROM t ORDER BY revenue DESC,customer_id",
+    "note": "SQL Server uses explicit ON conditions. TOP replaces LIMIT; retain deterministic ordering."
+  },
+  {
+    "id": "M4-1",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,COUNT(*),SUM(CASE WHEN received_on IS NULL OR expected_on IS NULL THEN NULL WHEN received_on<=expected_on THEN 1 ELSE 0 END),ROUND(100.0*AVG(CASE WHEN received_on IS NULL OR expected_on IS NULL THEN NULL WHEN received_on<=expected_on THEN 1 ELSE 0 END),2) FROM purchase_orders WHERE status='Received' GROUP BY supplier_id",
+    "sqlserver": "SELECT supplier_id,COUNT(*),SUM(CASE WHEN received_on IS NULL OR expected_on IS NULL THEN NULL WHEN received_on<=expected_on THEN 1 ELSE 0 END),ROUND(100.0*AVG(CAST(CASE WHEN received_on IS NULL OR expected_on IS NULL THEN NULL WHEN received_on<=expected_on THEN 1 ELSE 0 END AS DECIMAL(28,8))),2) FROM purchase_orders WHERE status='Received' GROUP BY supplier_id",
+    "note": "Explicit CASE flags replace SQLite numeric predicates. Preserve unknown delivery comparisons as NULL; do not treat missing dates as late deliveries."
+  },
+  {
+    "id": "M4-2",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT l.product_id,SUM(l.quantity),ROUND(1.0*SUM(l.quantity*l.unit_cost_cents)/SUM(l.quantity),2) FROM purchase_lines l JOIN purchase_orders po USING(po_id) WHERE po.status='Received' GROUP BY l.product_id",
+    "sqlserver": "SELECT l.product_id,SUM(l.quantity),ROUND(1.0*SUM(l.quantity*l.unit_cost_cents)/SUM(l.quantity),2) FROM purchase_lines l JOIN purchase_orders po ON l.po_id=po.po_id WHERE po.status='Received' GROUP BY l.product_id",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M4-3",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH p AS (SELECT po.store_id,l.product_id,SUM(l.quantity) units FROM purchase_orders po JOIN purchase_lines l USING(po_id) WHERE po.status='Open' GROUP BY po.store_id,l.product_id) SELECT i.store_id,i.product_id,i.stock,COALESCE(p.units,0),i.stock+COALESCE(p.units,0) FROM inventory i LEFT JOIN p USING(store_id,product_id)",
+    "sqlserver": "WITH p AS (SELECT po.store_id,l.product_id,SUM(l.quantity) units FROM purchase_orders po JOIN purchase_lines l ON po.po_id=l.po_id WHERE po.status='Open' GROUP BY po.store_id,l.product_id) SELECT i.store_id,i.product_id,i.stock,COALESCE(p.units,0),i.stock+COALESCE(p.units,0) FROM inventory i LEFT JOIN p ON i.store_id=p.store_id AND i.product_id=p.product_id",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M4-4",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH p AS (SELECT po.store_id,l.product_id,SUM(l.quantity) units FROM purchase_orders po JOIN purchase_lines l USING(po_id) WHERE po.status='Open' GROUP BY po.store_id,l.product_id) SELECT i.store_id,i.product_id,i.reorder_point-i.stock-COALESCE(p.units,0) FROM inventory i LEFT JOIN p USING(store_id,product_id) WHERE i.reorder_point>i.stock+COALESCE(p.units,0)",
+    "sqlserver": "WITH p AS (SELECT po.store_id,l.product_id,SUM(l.quantity) units FROM purchase_orders po JOIN purchase_lines l ON po.po_id=l.po_id WHERE po.status='Open' GROUP BY po.store_id,l.product_id) SELECT i.store_id,i.product_id,i.reorder_point-i.stock-COALESCE(p.units,0) FROM inventory i LEFT JOIN p ON i.store_id=p.store_id AND i.product_id=p.product_id WHERE i.reorder_point>i.stock+COALESCE(p.units,0)",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M4-5",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT supplier_id,ROUND(AVG((received_on-expected_on)),2) FROM purchase_orders WHERE status='Received' GROUP BY supplier_id",
+    "sqlserver": "SELECT supplier_id,ROUND(AVG(CAST(DATEDIFF(day,expected_on,received_on) AS DECIMAL(28,8))),2) FROM purchase_orders WHERE status='Received' GROUP BY supplier_id",
+    "note": "Use native typed calendar-day subtraction. Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "M4-6",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT po.supplier_id,SUM(l.quantity*l.unit_cost_cents) spend FROM purchase_orders po JOIN purchase_lines l USING(po_id) WHERE po.status='Received' GROUP BY po.supplier_id) SELECT supplier_id,spend,ROUND(100.0*SUM(spend) OVER(ORDER BY spend DESC,supplier_id ROWS UNBOUNDED PRECEDING)/SUM(spend) OVER(),2) FROM t",
+    "sqlserver": "WITH t AS (SELECT po.supplier_id,SUM(l.quantity*l.unit_cost_cents) spend FROM purchase_orders po JOIN purchase_lines l ON po.po_id=l.po_id WHERE po.status='Received' GROUP BY po.supplier_id) SELECT supplier_id,spend,ROUND(100.0*SUM(spend) OVER(ORDER BY spend DESC,supplier_id ROWS UNBOUNDED PRECEDING)/SUM(spend) OVER(),2) FROM t",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M4-7",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT s.region_id,po.supplier_id,AVG(CASE WHEN po.received_on IS NULL OR po.expected_on IS NULL THEN NULL WHEN po.received_on<=po.expected_on THEN 1 ELSE 0 END) rate FROM purchase_orders po JOIN suppliers s USING(supplier_id) WHERE po.status='Received' GROUP BY s.region_id,po.supplier_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY region_id ORDER BY rate DESC NULLS LAST,supplier_id) rn FROM t) SELECT region_id,supplier_id,ROUND(rate,4) FROM w WHERE rn=1",
+    "sqlserver": "WITH t AS (SELECT s.region_id,po.supplier_id,AVG(CAST(CASE WHEN po.received_on IS NULL OR po.expected_on IS NULL THEN NULL WHEN po.received_on<=po.expected_on THEN 1 ELSE 0 END AS DECIMAL(28,8))) rate FROM purchase_orders po JOIN suppliers s ON po.supplier_id=s.supplier_id WHERE po.status='Received' GROUP BY s.region_id,po.supplier_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY region_id ORDER BY rate DESC,supplier_id) rn FROM t) SELECT region_id,supplier_id,ROUND(rate,4) FROM w WHERE rn=1",
+    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates. Preserve unknown delivery comparisons as NULL; do not treat missing dates as late deliveries. PostgreSQL defaults to NULL first in descending order, so request NULLS LAST explicitly."
+  },
+  {
+    "id": "M4-8",
+    "module": "M4",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT product_id,MIN(wholesale_cents) low FROM supplier_products GROUP BY product_id) SELECT p.product_id,p.cost_cents,t.low,p.cost_cents-t.low FROM products p JOIN t USING(product_id)",
+    "sqlserver": "WITH t AS (SELECT product_id,MIN(wholesale_cents) low FROM supplier_products GROUP BY product_id) SELECT p.product_id,p.cost_cents,t.low,p.cost_cents-t.low FROM products p JOIN t ON p.product_id=t.product_id",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M5-1",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT session_id,MIN(CASE WHEN event_type='Add to cart' THEN event_no END) cart,MIN(CASE WHEN event_type='Purchase' THEN event_no END) buy FROM web_events GROUP BY session_id) SELECT COUNT(*) FROM f WHERE buy>cart",
+    "sqlserver": "WITH f AS (SELECT session_id,MIN(CASE WHEN event_type='Add to cart' THEN event_no END) cart,MIN(CASE WHEN event_type='Purchase' THEN event_no END) buy FROM web_events GROUP BY session_id) SELECT COUNT(*) FROM f WHERE buy>cart",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M5-2",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT TO_CHAR(s.started_on,'YYYY-MM'),s.device,COUNT(*),SUM(f.bought),ROUND(100.0*AVG(f.bought),2) FROM web_sessions s JOIN f USING(session_id) GROUP BY 1,2",
+    "sqlserver": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) bought FROM web_events GROUP BY session_id) SELECT CONVERT(VARCHAR(7),s.started_on,120),s.device,COUNT(*),SUM(f.bought),ROUND(100.0*AVG(CAST(f.bought AS DECIMAL(28,8))),2) FROM web_sessions s JOIN f ON s.session_id=f.session_id GROUP BY CONVERT(VARCHAR(7),s.started_on,120),s.device",
+    "note": "SQL Server uses explicit ON conditions. Use typed date formatting for the month key. Explicit CASE flags replace SQLite numeric predicates. Cast integer inputs before AVG to retain fractions."
+  },
+  {
+    "id": "M5-3",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY started_on,session_id) rn FROM web_sessions WHERE customer_id IS NOT NULL) SELECT customer_id,session_id,started_on FROM t WHERE rn=1",
+    "sqlserver": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY started_on,session_id) rn FROM web_sessions WHERE customer_id IS NOT NULL) SELECT customer_id,session_id,started_on FROM t WHERE rn=1",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M5-4",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT customer_id,TO_CHAR(MIN(started_on),'YYYY-MM') cohort,COUNT(*) n FROM web_sessions WHERE customer_id IS NOT NULL GROUP BY customer_id) SELECT cohort,COUNT(*),SUM(CASE WHEN n>=2 THEN 1 ELSE 0 END) FROM t GROUP BY cohort",
+    "sqlserver": "WITH t AS (SELECT customer_id,CONVERT(VARCHAR(7),MIN(started_on),120) cohort,COUNT(*) n FROM web_sessions WHERE customer_id IS NOT NULL GROUP BY customer_id) SELECT cohort,COUNT(*),SUM(CASE WHEN n>=2 THEN 1 ELSE 0 END) FROM t GROUP BY cohort",
+    "note": "Use typed date formatting for the month key. Explicit CASE flags replace SQLite numeric predicates."
+  },
+  {
+    "id": "M5-5",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY session_id ORDER BY event_no) rn FROM web_events WHERE event_type='Product view') SELECT product_id,COUNT(*) FROM t WHERE rn=1 GROUP BY product_id",
+    "sqlserver": "WITH t AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY session_id ORDER BY event_no) rn FROM web_events WHERE event_type='Product view') SELECT product_id,COUNT(*) FROM t WHERE rn=1 GROUP BY product_id",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M5-6",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT customer_id,COUNT(*),SUM(responded) FROM campaign_contacts GROUP BY customer_id HAVING COUNT(*)>=3",
+    "sqlserver": "SELECT customer_id,COUNT(*),SUM(responded) FROM campaign_contacts GROUP BY customer_id HAVING COUNT(*)>=3",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M5-7",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT cc.campaign_id,COUNT(*),SUM(CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND cc.contacted_on+30) THEN 1 ELSE 0 END) FROM campaign_contacts cc GROUP BY cc.campaign_id",
+    "sqlserver": "WITH flags AS (SELECT cc.campaign_id,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=cc.customer_id AND o.status='Completed' AND o.ordered_on BETWEEN cc.contacted_on AND DATEADD(day,30,cc.contacted_on)) THEN 1 ELSE 0 END bought FROM campaign_contacts cc) SELECT campaign_id,COUNT(*),SUM(bought) FROM flags GROUP BY campaign_id",
+    "note": "Inclusive 30-day contact window; materialize a flag per contact logically before aggregation in SQL Server."
+  },
+  {
+    "id": "M5-8",
+    "module": "M5",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Add to cart' THEN 1 ELSE 0 END) cart,MAX(CASE WHEN event_type='Checkout' THEN 1 ELSE 0 END) checkout,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) buy FROM web_events GROUP BY session_id) SELECT s.source,COUNT(*),SUM(cart),SUM(checkout),SUM(buy),SUM(CASE WHEN checkout=1 AND buy=0 THEN 1 ELSE 0 END) FROM f JOIN web_sessions s USING(session_id) GROUP BY s.source",
+    "sqlserver": "WITH f AS (SELECT session_id,MAX(CASE WHEN event_type='Add to cart' THEN 1 ELSE 0 END) cart,MAX(CASE WHEN event_type='Checkout' THEN 1 ELSE 0 END) checkout,MAX(CASE WHEN event_type='Purchase' THEN 1 ELSE 0 END) buy FROM web_events GROUP BY session_id) SELECT s.source,COUNT(*),SUM(cart),SUM(checkout),SUM(buy),SUM(CASE WHEN checkout=1 AND buy=0 THEN 1 ELSE 0 END) FROM f JOIN web_sessions s ON f.session_id=s.session_id GROUP BY s.source",
+    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates."
+  },
+  {
+    "id": "M6-1",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on),price_cents FROM price_history",
+    "sqlserver": "SELECT product_id,effective_on,LEAD(effective_on) OVER(PARTITION BY product_id ORDER BY effective_on),price_cents FROM price_history",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M6-2",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT l.line_id,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) FROM order_lines l JOIN orders o USING(order_id) WHERE l.line_id<=100",
+    "sqlserver": "SELECT l.line_id,(SELECT TOP (1) h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC) FROM order_lines l JOIN orders o ON l.order_id=o.order_id WHERE l.line_id<=100",
+    "note": "SQL Server uses explicit ON conditions. TOP (1) preserves correlated latest-effective price lookup."
+  },
+  {
+    "id": "M6-3",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT l.unit_price_cents,(SELECT h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC LIMIT 1) ref FROM order_lines l JOIN orders o USING(order_id)) SELECT COUNT(*),SUM(CASE WHEN ref<>unit_price_cents THEN 1 ELSE 0 END) FROM t",
+    "sqlserver": "WITH t AS (SELECT l.unit_price_cents,(SELECT TOP (1) h.price_cents FROM price_history h WHERE h.product_id=l.product_id AND h.effective_on<=o.ordered_on ORDER BY h.effective_on DESC) ref FROM order_lines l JOIN orders o ON l.order_id=o.order_id) SELECT COUNT(*),SUM(CASE WHEN ref<>unit_price_cents THEN 1 ELSE 0 END) FROM t",
+    "note": "SQL Server uses explicit ON conditions. TOP (1) preserves correlated latest-effective price lookup."
+  },
+  {
+    "id": "M6-4",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT *,LAG(price_cents) OVER(PARTITION BY product_id ORDER BY effective_on) prev FROM price_history) SELECT product_id,effective_on,ROUND(100.0*(price_cents-prev)/NULLIF(prev,0),2) FROM t",
+    "sqlserver": "WITH t AS (SELECT *,LAG(price_cents) OVER(PARTITION BY product_id ORDER BY effective_on) prev FROM price_history) SELECT product_id,effective_on,ROUND(100.0*(price_cents-prev)/NULLIF(prev,0),2) FROM t",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M6-5",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT o.order_id,(e.event_on-o.ordered_on) FROM orders o JOIN shipment_events e USING(order_id) WHERE e.event_type='Delivered'",
+    "sqlserver": "SELECT o.order_id,DATEDIFF(day,o.ordered_on,e.event_on) FROM orders o JOIN shipment_events e ON o.order_id=e.order_id WHERE e.event_type='Delivered'",
+    "note": "SQL Server uses explicit ON conditions. Use native typed calendar-day subtraction."
+  },
+  {
+    "id": "M6-6",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*),SUM(CASE WHEN EXISTS(SELECT 1 FROM support_tickets t WHERE t.order_id=e.order_id AND t.opened_on BETWEEN e.event_on AND e.event_on+14) THEN 1 ELSE 0 END) FROM shipment_events e WHERE e.event_type='Delivered'",
+    "sqlserver": "WITH flags AS (SELECT CASE WHEN EXISTS(SELECT 1 FROM support_tickets t WHERE t.order_id=e.order_id AND t.opened_on BETWEEN e.event_on AND DATEADD(day,14,e.event_on)) THEN 1 ELSE 0 END ticket FROM shipment_events e WHERE e.event_type='Delivered') SELECT COUNT(*),SUM(ticket) FROM flags",
+    "note": "Inclusive 14-day post-delivery window; one flag per delivered event."
+  },
+  {
+    "id": "M6-7",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH m AS (SELECT month,MAX(day) end_day FROM calendar WHERE year=2025 GROUP BY month) SELECT m.month,COUNT(t.ticket_id) FROM m LEFT JOIN support_tickets t ON t.opened_on<=m.end_day AND (t.closed_on IS NULL OR t.closed_on>m.end_day) GROUP BY m.month",
+    "sqlserver": "WITH m AS (SELECT month,MAX(day) end_day FROM calendar WHERE year=2025 GROUP BY month) SELECT m.month,COUNT(t.ticket_id) FROM m LEFT JOIN support_tickets t ON t.opened_on<=m.end_day AND (t.closed_on IS NULL OR t.closed_on>m.end_day) GROUP BY m.month",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M6-8",
+    "module": "M6",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT product_id,effective_on FROM price_history GROUP BY product_id,effective_on HAVING COUNT(*)>1) SELECT COUNT(*) FROM t",
+    "sqlserver": "WITH t AS (SELECT product_id,effective_on FROM price_history GROUP BY product_id,effective_on HAVING COUNT(*)>1) SELECT COUNT(*) FROM t",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M7-1",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH a AS (SELECT SUM(l.net_cents) n FROM line_values l JOIN orders o USING(order_id) WHERE o.status='Completed'),b AS (SELECT SUM(net_cents) n FROM order_values WHERE status='Completed') SELECT a.n,b.n,a.n-b.n FROM a CROSS JOIN b",
+    "sqlserver": "WITH a AS (SELECT SUM(l.net_cents) n FROM line_values l JOIN orders o ON l.order_id=o.order_id WHERE o.status='Completed'),b AS (SELECT SUM(net_cents) n FROM order_values WHERE status='Completed') SELECT a.n,b.n,a.n-b.n FROM a CROSS JOIN b",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M7-2",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id),t AS (SELECT o.net_cents-COALESCE(p.paid,0) d FROM order_values o LEFT JOIN p USING(order_id) WHERE o.status='Completed') SELECT COUNT(*),SUM(CASE WHEN d>0 THEN 1 ELSE 0 END),SUM(CASE WHEN d<0 THEN 1 ELSE 0 END),SUM(d) FROM t",
+    "sqlserver": "WITH p AS (SELECT order_id,SUM(amount_cents) paid FROM payments WHERE status='Settled' GROUP BY order_id),t AS (SELECT o.net_cents-COALESCE(p.paid,0) d FROM order_values o LEFT JOIN p ON o.order_id=p.order_id WHERE o.status='Completed') SELECT COUNT(*),SUM(CASE WHEN d>0 THEN 1 ELSE 0 END),SUM(CASE WHEN d<0 THEN 1 ELSE 0 END),SUM(d) FROM t",
+    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates."
+  },
+  {
+    "id": "M7-3",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*),COUNT(DISTINCT l.line_id) FROM order_lines l JOIN orders o USING(order_id) JOIN payments p USING(order_id) WHERE o.status='Completed' AND p.status='Settled'",
+    "sqlserver": "SELECT COUNT(*),COUNT(DISTINCT l.line_id) FROM order_lines l JOIN orders o ON l.order_id=o.order_id JOIN payments p ON l.order_id=p.order_id WHERE o.status='Completed' AND p.status='Settled'",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M7-4",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM shipment_events d JOIN shipment_events v ON d.order_id=v.order_id WHERE d.event_type='Dispatched' AND v.event_type='Delivered' AND v.event_on<d.event_on",
+    "sqlserver": "SELECT COUNT(*) FROM shipment_events d JOIN shipment_events v ON d.order_id=v.order_id WHERE d.event_type='Dispatched' AND v.event_type='Delivered' AND v.event_on<d.event_on",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  },
+  {
+    "id": "M7-5",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM purchase_lines l JOIN purchase_orders po USING(po_id) LEFT JOIN supplier_products sp ON sp.supplier_id=po.supplier_id AND sp.product_id=l.product_id WHERE sp.product_id IS NULL",
+    "sqlserver": "SELECT COUNT(*) FROM purchase_lines l JOIN purchase_orders po ON l.po_id=po.po_id LEFT JOIN supplier_products sp ON sp.supplier_id=po.supplier_id AND sp.product_id=l.product_id WHERE sp.product_id IS NULL",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M7-6",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "SELECT COUNT(*) FROM campaign_contacts cc JOIN campaigns c USING(campaign_id) WHERE cc.contacted_on<c.start_on OR cc.contacted_on>c.end_on",
+    "sqlserver": "SELECT COUNT(*) FROM campaign_contacts cc JOIN campaigns c ON cc.campaign_id=c.campaign_id WHERE cc.contacted_on<c.start_on OR cc.contacted_on>c.end_on",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M7-7",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH a AS (SELECT SUM(l.quantity) n FROM order_lines l JOIN orders o USING(order_id) WHERE o.status='Completed'),b AS (SELECT SUM(-delta) n FROM stock_movements WHERE reason='Sale') SELECT a.n,b.n,a.n-b.n FROM a CROSS JOIN b",
+    "sqlserver": "WITH a AS (SELECT SUM(l.quantity) n FROM order_lines l JOIN orders o ON l.order_id=o.order_id WHERE o.status='Completed'),b AS (SELECT SUM(-delta) n FROM stock_movements WHERE reason='Sale') SELECT a.n,b.n,a.n-b.n FROM a CROSS JOIN b",
+    "note": "SQL Server uses explicit ON conditions."
+  },
+  {
+    "id": "M7-8",
+    "module": "M7",
+    "level": "Mastery",
+    "status": "implemented",
+    "postgres": "WITH t AS (SELECT session_id,MIN(event_no) first,MAX(event_no) last,COUNT(*) n FROM web_events GROUP BY session_id) SELECT COUNT(*) FROM t WHERE first<>1 OR last<>n",
+    "sqlserver": "WITH t AS (SELECT session_id,MIN(event_no) first,MAX(event_no) last,COUNT(*) n FROM web_events GROUP BY session_id) SELECT COUNT(*) FROM t WHERE first<>1 OR last<>n",
+    "note": "Same query structure and semantics on the native training schema; verify full result multiset and ordering."
+  }
+]
