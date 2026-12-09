@@ -210,3 +210,41 @@ test('active task and query selection persist without affecting another task',()
     assert.equal(n.activeTask,1);assert.equal(n.tasks[1].selected,'q2');
     assert.equal(n.tasks[0].selected,'q1');
 });
+
+test('strict restore accepts complete version 1 and version 2 exports',()=>{
+    const w=environment(),p=projects[0],old={version:1,id:p.id,updated:null,assisted:false,summary:'',
+        tasks:p.tasks.map(()=>({sql:'SELECT 1',notes:'',done:false,results:{standard:sample()}})),
+        checks:p.checks.map(()=>false),marks:p.rubric.map(()=>null)};
+    const migrated=w.validateBackup(p,old);
+    assert.equal(migrated.version,2);
+    assert.equal(w.currentQuery(migrated.tasks[0]).results.standard.row_count,1);
+    const next=w.addQuery(migrated.tasks[0]);next.name='Stock';next.sql='SELECT 2';
+    assert.equal(w.currentQuery(w.validateBackup(p,clone(migrated)).tasks[0]).name,'Stock');
+});
+test('strict restore rejects malformed data rather than silently dropping evidence',()=>{
+    const w=environment(),p=projects[0],base=w.fresh(p);
+    base.tasks[0].queries[0].results.standard=sample();
+    for(const modify of [
+        s=>{s.tasks[0].queries.push(clone(s.tasks[0].queries[0]))},
+        s=>{s.tasks[0].selected='q6'},
+        s=>{s.tasks[0].queries[0].sql='x'.repeat(12001)},
+        s=>{s.tasks[0].queries[0].results.standard.seed=117},
+        s=>{s.tasks[0].queries[0].results.standard.rows=[[1,2]]},
+        s=>{s.tasks[0].queries[0].results.standard.rows=[[{}]]},
+        s=>{s.tasks[0].queries[0].results.standard.rows=[[NaN]];s.tasks[0].queries[0].results.standard.columns=[]},
+        s=>{s.marks[0]=p.rubric[0].marks+1},
+        s=>{s.checks[0]='true'},
+        s=>{s.activeTask=99},
+        s=>{s.tasks[0].queries=[]}
+    ]){
+        const bad=clone(base);modify(bad);
+        assert.throws(()=>w.validateBackup(p,bad),/invalid project data/);
+    }
+    assert.equal(base.tasks[0].queries.length,1);
+    assert.equal(base.tasks[0].queries[0].results.standard.row_count,1);
+});
+test('wrong-project restore has no effect on cached state',()=>{
+    const w=environment(),p=projects[0],entry=w.load(p);entry.state.tasks[0].queries[0].sql='SELECT 10';
+    assert.throws(()=>w.validateBackup(p,w.fresh(projects[1])),/exact project/);
+    assert.equal(w.currentQuery(w.load(p).state.tasks[0]).sql,'SELECT 10');
+});
