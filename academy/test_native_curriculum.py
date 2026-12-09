@@ -23,7 +23,7 @@ def test_exact_course_inventory():
             assert item["module"] == module["id"]
             assert item["level"] == module["level"]
     assert {r["id"] for r in inventory if r["status"] == "implemented"} == {
-        e["id"] for m in curriculum() if m["level"] == "Beginner"
+        e["id"] for m in curriculum() if m["level"] in ("Beginner", "Intermediate")
         for e in m["exercises"]
     }
     assert all(r["status"] in ("implemented", "not_ported") for r in inventory)
@@ -51,3 +51,21 @@ def test_reference_and_port_contract(source, port):
     for dialect in ("postgres","sqlserver"):
         if port[dialect] == port["sqlite"]:
             assert execute(source, port[dialect], GRADE_ROWS) == reference
+
+
+def test_native_reference_api():
+    from academy.app import app
+    with app.test_client() as client:
+        coverage=client.get("/api/course").get_json()["native_coverage"]
+        assert len(coverage)==200
+        assert sum(r["status"]=="implemented" for r in coverage)==100
+        assert all(set(r)=={"id","module","level","status"} for r in coverage)
+        for port in PORTS:
+            for dialect in ("postgres","sqlserver"):
+                response=client.get(f"/api/native/course/{port['id']}/{dialect}")
+                assert response.status_code==200
+                assert response.headers["Cache-Control"]=="no-store"
+                assert response.get_json()=={"id":port["id"],"dialect":dialect,"sql":port[dialect],"note":port["note"]}
+        for url in ("/api/native/course/A1-1/postgres","/api/native/course/B1-1/sqlite",
+                    "/api/native/course/B-X1/postgres","/api/native/course/unknown/sqlserver"):
+            assert client.get(url).status_code==404
