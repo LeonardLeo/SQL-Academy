@@ -93,3 +93,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .project-evidence-row .example{max-width:100%;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .project-evidence-row .scroll{max-height:260px;overflow:auto;background:white}
 .project-progress-grid #project-mark-progress{font-size:18px;overflow-wrap:anywhere}
+
+/* Shared highlighting surface in the independent project workspace. */
+.project-submission .sql-editor-wrap .project-draft-sql{position:relative;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;margin:0;padding:16px;border:1px solid transparent;border-radius:10px;line-height:1.6;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;scrollbar-gutter:stable;resize:vertical}
+.project-submission .sql-editor-wrap .project-draft-sql::placeholder{color:#b8c8db;-webkit-text-fill-color:#b8c8db}
+.project-submission .sql-editor-wrap .sql-highlight{background:#1d2d40;border-color:#1d2d40;color:#f3f5f8;border-radius:10px}
+#project-schema .reference-columns{max-height:250px;overflow:auto;margin-bottom:12px}
+#project-schema .reference-key{overflow-wrap:anywhere}
+#project-get-hint,#project-return-draft{margin:4px 6px 8px 0}
