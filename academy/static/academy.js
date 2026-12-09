@@ -296,7 +296,49 @@ function bindNativeLabs(){
     };
     draw();
 }
-function renderEngines(){const tasks=course.engines.filter(t=>t.level===nativeLevel);const t=tasks.find(x=>x.id===nativeId)||tasks[0];nativeId=t.id;const name=nativeEngine==='postgres'?'PostgreSQL 16':'SQL Server 2022';el('content').innerHTML=heading('Native SQL environments','Try the same business questions on PostgreSQL and SQL Server. Use the command-line checker or your preferred SQL client.',course.engines.length+' cross-engine challenges / '+tasks.length+' per level')+'<div class="project-workspace">'+panel('<h3>Choose a challenge</h3><label class="filter-label">Level<select id="native-level">'+levels.map(v=>'<option '+(v===nativeLevel?'selected':'')+'>'+v+'</option>').join('')+'</select></label><div class="exercise-list">'+tasks.map(x=>'<button class="exercise-button" data-native="'+x.id+'" aria-current="'+(x.id===t.id)+'"><strong>'+esc(x.id+' · '+x.title)+'</strong></button>').join('')+'</div>')+'<div class="stack">'+panel('<div class="eyebrow">'+esc(t.id+' · '+t.level)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.prompt)+'</p><div class="note">'+esc(t.note)+'</div><label class="filter-label">Native engine<select id="native-engine"><option value="postgres" '+(nativeEngine==='postgres'?'selected':'')+'>PostgreSQL</option><option value="sqlserver" '+(nativeEngine==='sqlserver'?'selected':'')+'>SQL Server</option></select></label><h3>'+name+' practice</h3><p>Save your answer as answer.sql. Run the commands from the repository root after configuring local passwords and Docker. For SQL Server, review the licence terms first.</p><pre class="example">'+esc('docker compose -f compose.engines.yml --profile '+nativeEngine+' up -d '+nativeEngine+'\npython -m academy.engines provision '+nativeEngine+'\npython -m academy.engines practice '+nativeEngine+' --file answer.sql --exercise '+t.id)+'</pre><button id="native-solution">'+(nativeReveal?'Hide reference':'Reveal reference SQL')+'</button>'+(nativeReveal?'<pre class="example">'+esc(t[nativeEngine])+'</pre>':''))+nativeCoveragePanel()+nativeLabPanel()+panel('<h3>Engine setup</h3><p>Use the dedicated local instances only. Read the repository guide for passwords, environment variables, the native transaction lab and shutdown instructions.</p><a href="https://github.com/LeonardLeo/SQL-Academy/blob/main/academy/ENGINES.md" target="_blank" rel="noopener noreferrer">Native environment guide</a>')+'</div></div>';el('native-level').onchange=e=>{nativeLevel=e.target.value;nativeReveal=false;renderEngines()};el('native-engine').onchange=e=>{nativeEngine=e.target.value;nativeReveal=false;renderEngines()};el('native-solution').onclick=()=>{nativeReveal=!nativeReveal;renderEngines()};el('content').querySelectorAll('[data-native]').forEach(b=>b.onclick=()=>{nativeId=b.dataset.native;nativeReveal=false;renderEngines()});bindNativeCoverage();bindNativeLabs()}
+let nativeSection='course';
+function renderEngines(){
+    const tasks=course.engines.filter(t=>t.level===nativeLevel);
+    const t=tasks.find(x=>x.id===nativeId)||tasks[0];nativeId=t.id;
+    const name=nativeEngine==='postgres'?'PostgreSQL 16':'SQL Server 2022';
+    const sections=[['course','Course practice'],['challenges','Extra challenges'],['labs','Writable labs'],['setup','Setup']];
+    const tabs='<div class="native-stage-tabs" role="tablist" aria-label="Native learning sections">'+sections.map(([id,label])=>'<button type="button" role="tab" id="native-tab-'+id+'" aria-controls="native-pane-'+id+'" aria-selected="'+(nativeSection===id)+'" tabindex="'+(nativeSection===id?'0':'-1')+'">'+label+'</button>').join('')+'</div>';
+    const pane=(id,body)=>'<section class="native-pane" role="tabpanel" id="native-pane-'+id+'" aria-labelledby="native-tab-'+id+'"'+(nativeSection===id?'':' hidden')+'>'+body+'</section>';
+    const filters=panel('<div class="native-filter-grid"><label class="filter-label" for="native-level">Level<select id="native-level">'+levels.map(v=>'<option '+(v===nativeLevel?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="filter-label" for="native-engine">Native engine<select id="native-engine"><option value="postgres" '+(nativeEngine==='postgres'?'selected':'')+'>PostgreSQL</option><option value="sqlserver" '+(nativeEngine==='sqlserver'?'selected':'')+'>SQL Server</option></select></label></div>','native-filters');
+    const challenge='<div class="project-workspace native-challenge-grid">'+panel('<h3>Choose a challenge</h3><div class="exercise-list">'+tasks.map(x=>'<button class="exercise-button" data-native="'+x.id+'" aria-current="'+(x.id===t.id)+'"><strong>'+esc(x.id+' · '+x.title)+'</strong></button>').join('')+'</div>')+panel('<div class="eyebrow">'+esc(t.id+' · '+t.level)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.prompt)+'</p><div class="note">'+esc(t.note)+'</div><h3>'+name+' practice</h3><p>Complete the environment setup first, then save your answer as answer.sql.</p><pre class="example">'+esc('python -m academy.engines practice '+nativeEngine+' --file answer.sql --exercise '+t.id)+'</pre><button id="native-solution" aria-expanded="'+nativeReveal+'">'+(nativeReveal?'Hide reference':'Reveal reference SQL')+'</button>'+(nativeReveal?'<pre class="example">'+esc(t[nativeEngine])+'</pre>':''))+'</div>';
+    const setup=panel('<h3>Set up '+name+'</h3><p>Use dedicated local database instances only. Configure local passwords and Docker before provisioning. Review SQL Server licence terms if using that engine.</p><pre class="example">'+esc('docker compose -f compose.engines.yml --profile '+nativeEngine+' up -d '+nativeEngine+'\npython -m academy.engines provision '+nativeEngine)+'</pre><p>The read-only course uses the native student account. Writable labs use a separate experimental local learner tool, not this retail database.</p><a href="https://github.com/LeonardLeo/SQL-Academy/blob/main/academy/ENGINES.md" target="_blank" rel="noopener noreferrer">Native environment guide</a>');
+    el('content').innerHTML=heading('Native SQL environments','Choose the database engine and level, then work through course questions, extra challenges or writable references. Native execution uses local command-line tools.','200 original questions / 40 extra challenges / 40 lab references')+filters+tabs+pane('course',nativeCoveragePanel())+pane('challenges',challenge)+pane('labs',nativeLabPanel())+pane('setup',setup);
+    function selectSection(id){
+        nativeSection=id;
+        for(const [key] of sections){
+            const tab=el('native-tab-'+key),selected=key===id;
+            tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
+            el('native-pane-'+key).hidden=!selected;
+        }
+        if(id==='labs')el('native-lab-disclosure').open=true;
+        el('native-tab-'+id).focus();
+    }
+    sections.forEach(([id],index)=>{
+        const tab=el('native-tab-'+id);
+        tab.onclick=()=>selectSection(id);
+        tab.onkeydown=e=>{
+            let next=index;
+            if(e.key==='ArrowRight')next=(index+1)%sections.length;
+            else if(e.key==='ArrowLeft')next=(index+sections.length-1)%sections.length;
+            else if(e.key==='Home')next=0;
+            else if(e.key==='End')next=sections.length-1;
+            else return;
+            e.preventDefault();selectSection(sections[next][0]);
+        };
+    });
+    el('native-level').onchange=e=>{nativeLevel=e.target.value;nativeReveal=false;renderEngines();el('native-level').focus()};
+    el('native-engine').onchange=e=>{nativeEngine=e.target.value;nativeReveal=false;renderEngines();el('native-engine').focus()};
+    el('native-solution').onclick=()=>{nativeReveal=!nativeReveal;renderEngines();el('native-solution').focus()};
+    el('content').querySelectorAll('[data-native]').forEach(b=>b.onclick=()=>{nativeId=b.dataset.native;nativeReveal=false;renderEngines();el('content').querySelector('[data-native="'+nativeId+'"]').focus()});
+    bindNativeCoverage();bindNativeLabs();
+    if(nativeSection==='labs')el('native-lab-disclosure').open=true;
+}
+
 async function call(payload){const response=await fetch('/api/practice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});return response.json()}
 async function action(type){if(busy)return;remember();const id=currentId(),sql=el('editor').value;busy=true;const controls=[...el('content').querySelectorAll('button,select,textarea')];controls.forEach(c=>c.disabled=true);if(type!=='solution'){feedback={ok:true,message:'Executing SQL…'};renderFeedback()}try{const response=await call({action:type,id,sql});if(response.error)throw Error(response.error);if(type==='solution'){solution=response.solution;showSolution=true;if(!stored.passed[id])stored.assisted[id]=true;save()}else if(type==='run'){result=response;feedback={ok:true,message:'Query executed successfully. Run is not an assessed pass.'}}else{if(type==='lab')result=response;else if(response.preview)result=response.preview;stored.attempted[id]=true;save();feedback={ok:response.passed,message:response.message};if(response.passed){stored.passed[id]=true;save()}}}catch(e){feedback={ok:false,message:e.message||'Request failed.'}}finally{busy=false;controls.forEach(c=>c.disabled=false);renderPath();if(mode==='practice'||mode==='labs'){const target=el('feedback');if(target){renderFeedback();el('content').querySelectorAll('[data-exercise],[data-lab]').forEach(b=>{const i=b.dataset.exercise||b.dataset.lab;const s=b.querySelector('.state')||b.lastElementChild;if(s){s.textContent=status(i);s.className='state '+stateClass(i)}})}}}}
 function render(){document.body.dataset.workspace=mode;renderPath();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));({overview:renderOverview,learn:renderLearn,practice:renderPractice,labs:renderLabs,schema:renderSchema,projects:renderProjects,engines:renderEngines,visual:renderVisual})[mode]()}
