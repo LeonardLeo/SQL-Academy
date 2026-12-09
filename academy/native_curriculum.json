@@ -1570,9 +1570,9 @@
     "module": "M4",
     "level": "Mastery",
     "status": "implemented",
-    "postgres": "WITH t AS (SELECT s.region_id,po.supplier_id,AVG(CASE WHEN po.received_on IS NULL OR po.expected_on IS NULL THEN NULL WHEN po.received_on<=po.expected_on THEN 1 ELSE 0 END) rate FROM purchase_orders po JOIN suppliers s USING(supplier_id) WHERE po.status='Received' GROUP BY s.region_id,po.supplier_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY region_id ORDER BY rate DESC,supplier_id) rn FROM t) SELECT region_id,supplier_id,ROUND(rate,4) FROM w WHERE rn=1",
+    "postgres": "WITH t AS (SELECT s.region_id,po.supplier_id,AVG(CASE WHEN po.received_on IS NULL OR po.expected_on IS NULL THEN NULL WHEN po.received_on<=po.expected_on THEN 1 ELSE 0 END) rate FROM purchase_orders po JOIN suppliers s USING(supplier_id) WHERE po.status='Received' GROUP BY s.region_id,po.supplier_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY region_id ORDER BY rate DESC NULLS LAST,supplier_id) rn FROM t) SELECT region_id,supplier_id,ROUND(rate,4) FROM w WHERE rn=1",
     "sqlserver": "WITH t AS (SELECT s.region_id,po.supplier_id,AVG(CAST(CASE WHEN po.received_on IS NULL OR po.expected_on IS NULL THEN NULL WHEN po.received_on<=po.expected_on THEN 1 ELSE 0 END AS DECIMAL(28,8))) rate FROM purchase_orders po JOIN suppliers s ON po.supplier_id=s.supplier_id WHERE po.status='Received' GROUP BY s.region_id,po.supplier_id),w AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY region_id ORDER BY rate DESC,supplier_id) rn FROM t) SELECT region_id,supplier_id,ROUND(rate,4) FROM w WHERE rn=1",
-    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates. Preserve unknown delivery comparisons as NULL; do not treat missing dates as late deliveries."
+    "note": "SQL Server uses explicit ON conditions. Explicit CASE flags replace SQLite numeric predicates. Preserve unknown delivery comparisons as NULL; do not treat missing dates as late deliveries. PostgreSQL defaults to NULL first in descending order, so request NULLS LAST explicitly."
   },
   {
     "id": "M4-8",
