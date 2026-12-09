@@ -6,7 +6,7 @@ from flask import Flask,jsonify,request,render_template
 from .data import build,DATA_VERSION
 from .engine import public_curriculum,exercises,execute,grade,preview,schema_info
 from . import visual
-from .project_answers import project_walkthrough
+from .project_answers import project_walkthrough,project_hint
 from .labs import lab_list,grade_lab,LABS,FIXTURE
 
 app=Flask(__name__)
@@ -26,6 +26,15 @@ def walkthrough(project_id):
         response=jsonify(project_walkthrough(project_id))
     except KeyError:
         return jsonify(error="Unknown project."),404
+    response.headers["Cache-Control"]="no-store"
+    return response
+
+@app.get("/api/projects/<project_id>/hints/<int:task>/<int:step>")
+def hint(project_id,task,step):
+    try:
+        response=jsonify(project_hint(project_id,task,step))
+    except KeyError:
+        return jsonify(error="Unknown project, task or hint."),404
     response.headers["Cache-Control"]="no-store"
     return response
 
