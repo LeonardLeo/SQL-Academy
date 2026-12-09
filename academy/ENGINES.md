@@ -44,11 +44,11 @@ python -m academy.engines practice postgres --file answer.sql --exercise B-X1
 python -m academy.engines practice sqlserver --file answer.sql --exercise B-X1
 ```
 
-The CLI compares the supplied query with the SQLite reference on the matching seed and scale, prints feedback and displays up to 100 result rows. The 40 supplementary native exercises form a separate track. The original assessed curriculum has 200 exercises, and the coverage inventory currently includes implementations for all 50 Beginner and 50 Intermediate exercises; Advanced and Mastery are not yet ported. Implementation counts are not proof of a passing native run. Provision with --seed and --scale and pass the same values to verification and practice if you use a different dataset.
+The CLI compares the supplied query with the SQLite reference on the matching seed and scale, prints feedback and displays up to 100 result rows. The 40 supplementary native exercises form a separate track. All 200 original assessed read-only exercises now have native reference implementations. The [verified native matrix](https://github.com/LeonardLeo/SQL-Academy/actions/runs/48325250901) passed all 200 original questions, 40 supplementary challenges and five mastery audit statements on each engine and dataset: 980 comparisons. Provision with --seed and --scale and pass the same values to verification and practice if you use a different dataset.
 
 ### Original assessed curriculum
 
-The [native coverage inventory](native_curriculum.json) lists all 200 original course exercise IDs. It includes explicit PostgreSQL and SQL Server reference statements for the 100 implemented ports. Unported entries have no SQL. The SQL engines browser screen provides the original question, coverage status, command and deliberately revealed engine reference. Execution remains in the dedicated native CLI rather than a browser-connected database service.
+The [native coverage inventory](native_curriculum.json) lists all 200 original course exercise IDs. It includes explicit PostgreSQL and SQL Server reference statements for all 200 original exercises. This is read-only exercise parity, not writable lab, Chart Studio or browser-native execution parity. The SQL engines browser screen provides the original question, coverage status, command and deliberately revealed engine reference. Execution remains in the dedicated native CLI rather than a browser-connected database service.
 
 For example, after provisioning a matching database:
 
@@ -58,6 +58,16 @@ python -m academy.engines practice sqlserver --file answer.sql --exercise I1-1
 ```
 
 Native references must return the same complete bounded rows as the original assessed SQLite question. Duplicate rows and requested ordering are checked. Date formatting, typed date filters, explicit JOIN conditions, integer AVG and quoted identifiers differ across dialects. The validation workflow provisions fresh isolated databases for seed 42/scale 1 and seed 117/scale 2 on each engine. Check the exact workflow run for the current commit before reporting parity.
+
+### Validation evidence
+
+The standard CI matrix uses both seed 42 / scale 1 and seed 117 / scale 2 on both engines. Each job must pass the full reference inventory and read-only permission check. For a local report after provisioning the matching dataset:
+
+```bash
+python -m academy.engines verify postgres --seed 42 --scale 1 --report native-validation.json
+```
+
+The report records engine and server version, seed, scale, data version, planned and completed counts, per-exercise pass/fail, row counts and permission checks. A failed query or permission check causes a non-zero exit. It is evidence of bounded reference correctness, not a guarantee that arbitrary student queries or all production data will behave identically.
 
 For writable native practice, run `python -m academy.engines lab postgres` or `python -m academy.engines lab sqlserver`. The guided transaction exercise creates a table, writes records, creates an index and rolls back. The function checks that the temporary exercise table is absent afterwards. Read the native_lab function in [engines.py](engines.py) to follow the steps. The 40 assessed SQLite labs have not been ported in full to either native engine.
 
