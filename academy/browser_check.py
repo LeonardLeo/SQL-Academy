@@ -112,6 +112,7 @@ def run():
             page.locator("#project-hint-next").click()
             expect(page.locator("#project-hint-list li")).to_have_count(2)
             expect(page.locator("#project-hint-next")).to_have_attribute("aria-disabled","true")
+            page.screenshot(path=str(ROOT/f"{label}-project-hints.jpg"),type="jpeg",quality=80,full_page=True)
             page.select_option("#project-hint-task","2")
             expect(page.locator("#project-hint-list li")).to_have_count(0)
             expect(page.locator("#project-hint-prompt")).to_contain_text("Count products")
@@ -135,6 +136,15 @@ def run():
             expect(page.locator("#project-answer pre")).to_have_count(0)
             expect(page.locator("#project-hint-list li")).to_have_count(0)
             expect(page.locator("#project-hint-prompt")).to_contain_text("Count customers by segment")
+            hint_route="**/api/projects/B-P2/hints/1/1"
+            page.route(hint_route,lambda route: route.fulfill(status=503,body="Unavailable"))
+            page.locator("#project-hint-next").click()
+            expect(page.locator("#project-hint-status")).to_contain_text("Unable to load the hint")
+            expect(page.locator("#project-hint-list li")).to_have_count(0)
+            page.unroute(hint_route)
+            page.locator("#project-hint-next").click()
+            expect(page.locator("#project-hint-list li")).to_have_count(1)
+            expect(page.locator("#project-hint-list")).to_contain_text("unknown region")
             page.locator("#project-reveal").click()
             expect(page.locator("#project-answer pre")).to_have_count(4)
             expect(page.locator("#project-answer")).to_contain_text("known_region")
@@ -147,6 +157,11 @@ def run():
             page.locator("#project-reveal").click()
             expect(page.locator("#project-answer pre")).to_have_count(5)
             expect(page.locator("#project-answer")).to_contain_text("retention_pct")
+            code=page.locator("#project-answer details[open] pre").first
+            expect(code).to_be_visible()
+            assert code.evaluate("(node)=>node.scrollHeight <= node.clientHeight + 2"), "Reference SQL vertically clipped"
+            if label=="mobile":
+                assert code.evaluate("(node)=>node.scrollWidth <= node.clientWidth + 2"), "Mobile reference SQL not wrapping"
             page.screenshot(path=str(ROOT/f"{label}-project-reference.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator("#project-reveal").click()
             expect(page.locator("#project-answer")).not_to_be_visible()
@@ -172,6 +187,7 @@ def run():
             page.select_option("#native-engine","sqlserver")
             page.locator("#native-solution").click()
             expect(page.locator("#content")).to_contain_text("DATEADD(day,30")
+            page.screenshot(path=str(ROOT/f"{label}-native-mastery.jpg"),type="jpeg",quality=80,full_page=True)
             page.locator('[data-mode="visual"]').click()
             expect(page.locator("#content h2")).to_have_text("Chart Studio")
             expect(page.locator("#visual-target svg")).to_be_visible(timeout=15000)
