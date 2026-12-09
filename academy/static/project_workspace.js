@@ -154,10 +154,10 @@ const ProjectWorkspace=(()=>{
         document.body.appendChild(link);link.click();link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
-    function markup(project){
+    function markup(project,brief,guidance){
         return '<div class="project-submission-head"><div><h3>Your project workspace</h3><p>Write, run and record your own analysis. This is a local portfolio draft, not an automatically graded assignment.</p></div><span id="project-local-state" class="project-local-state"></span></div>'+
             '<p id="project-save-status" role="status" aria-live="polite"></p><div class="project-progress-grid"><div><strong id="project-task-progress"></strong><span>Tasks complete</span></div><div><strong id="project-check-progress"></strong><span>Checks complete</span></div><div><strong id="project-mark-progress"></strong><span>Self-assessed marks</span></div></div>'+
-            '<div class="project-pane" id="project-pane-work" role="tabpanel" aria-labelledby="project-tab-work" hidden><label class="filter-label" for="project-draft-task">Work on task<select id="project-draft-task">'+project.tasks.map((_,i)=>'<option value="'+i+'">Task '+(i+1)+'</option>').join('')+'</select></label>'+
+            '<div class="project-stage-tabs" role="tablist" aria-label="Project workspace sections">'+['brief','work','review','guidance'].map((name,i)=>'<button type="button" role="tab" id="project-tab-'+name+'" aria-selected="'+(i===0)+'" aria-controls="project-pane-'+name+'" tabindex="'+(i===0?'0':'-1')+'"><span class="project-tab-number">0'+(i+1)+'</span><span>'+name[0].toUpperCase()+name.slice(1)+'</span></button>').join('')+'</div><div class="project-pane" id="project-pane-brief" role="tabpanel" aria-labelledby="project-tab-brief">'+brief+'</div><div class="project-pane" id="project-pane-work" role="tabpanel" aria-labelledby="project-tab-work" hidden><label class="filter-label" for="project-draft-task">Work on task<select id="project-draft-task">'+project.tasks.map((_,i)=>'<option value="'+i+'">Task '+(i+1)+'</option>').join('')+'</select></label>'+
             '<p id="project-draft-prompt" class="project-task-prompt"></p><button type="button" id="project-get-hint">Get a hint for this task</button>'+
             '<div class="project-query-bank"><div class="project-query-bank-head"><strong>Query notebook</strong><span id="project-query-count"></span></div><div class="project-query-controls"><label class="filter-label" for="project-query-select">Saved query<select id="project-query-select"></select></label><button type="button" id="project-add-query">Add query</button><button type="button" id="project-delete-query">Delete query</button></div><label class="project-field-label" for="project-query-name">Query name<input id="project-query-name" maxlength="80" placeholder="e.g. Revenue reconciliation"></label></div><label class="project-field-label" for="project-draft-sql">SQL draft</label><textarea id="project-draft-sql" class="editor project-draft-sql" rows="9" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Write one read-only SQL statement to test"></textarea>'+
             '<details class="project-submission-section" id="project-schema"><summary>Database reference</summary><label class="filter-label" for="project-schema-table">Table or view<select id="project-schema-table"></select></label><div id="project-schema-columns"></div></details><div class="project-run-controls"><label class="filter-label" for="project-dataset">Training dataset<select id="project-dataset"><option value="standard">Standard · seed 42 / scale 1</option><option value="alternate">Alternate · seed 117 / scale 2</option></select></label><button type="button" class="primary" id="project-run">Run SQL</button><button type="button" id="project-record" disabled>Record result</button></div>'+
@@ -170,7 +170,7 @@ const ProjectWorkspace=(()=>{
             '<label class="project-field-label" for="project-summary">Final findings and recommendations</label><textarea id="project-summary" rows="5" maxlength="12000" placeholder="Summarise the business findings and limitations"></textarea>'+
             '<p id="project-assistance"></p>'+
             '<div class="project-export-controls"><button type="button" id="project-export" class="primary">Export submission</button><button type="button" id="project-backup">Export backup JSON</button><button type="button" id="project-restore">Restore backup</button><input id="project-import" type="file" accept=".json,application/json" hidden><button type="button" id="project-reset">Clear this project</button></div>'+
-            '<p class="keynote">Saved in this browser only. Export a backup before clearing site data or moving to another device.</p></div>';
+            '<p class="keynote">Saved in this browser only. Export a backup before clearing site data or moving to another device.</p></div><div class="project-pane" id="project-pane-guidance" role="tabpanel" aria-labelledby="project-tab-guidance" hidden>'+guidance+'</div>';
     }
     function bindSchemaReference(schema){
         const select=document.getElementById('project-schema-table'),target=document.getElementById('project-schema-columns');
@@ -224,10 +224,11 @@ const ProjectWorkspace=(()=>{
             persist(project,entry);updateSummary();renderReviewEvidence();
         }
         function renderReviewEvidence(){
-            const target=$('project-review-evidence');target.replaceChildren();
+            const target=$('project-review-evidence');
+            const expanded=new Set([...target.querySelectorAll('details[open]')].map(node=>node.dataset.task));target.replaceChildren();
             entry.state.tasks.forEach((task,index)=>{
                 const group=document.createElement('details'),heading=document.createElement('summary');
-                group.className='project-submission-section project-review-group';
+                group.className='project-submission-section project-review-group';group.dataset.task=String(index);group.open=expanded.has(String(index));
                 const count=task.queries.reduce((n,q)=>n+Object.keys(q.results).length,0);
                 heading.textContent='Task '+(index+1)+' · '+task.queries.length+' queries · '+count+' recorded results';
                 group.appendChild(heading);
@@ -335,7 +336,7 @@ const ProjectWorkspace=(()=>{
                 const body=table.createTBody();
                 data.rows.forEach(row=>{const tr=body.insertRow();row.forEach(v=>{tr.insertCell().textContent=v===null?'NULL':String(v)})});
                 wrap.appendChild(table);output.appendChild(wrap);
-                if(data.truncated){const p=document.createElement('p');p.textContent='Showing the first 100 rows; export or narrow your SQL for detailed analysis.';output.appendChild(p)}
+                if(data.truncated){const p=document.createElement('p');p.textContent='Showing the first 100 rows. Narrow the SQL for detailed inspection; saved evidence contains a bounded preview.';output.appendChild(p)}
                 record.disabled=false;
             }catch(e){if(active()&&revision===version)status.textContent=e.message||'Unable to execute SQL.'}
             finally{pending=false;if(active())run.removeAttribute('aria-disabled')}
