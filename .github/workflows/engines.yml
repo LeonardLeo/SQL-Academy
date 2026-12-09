@@ -32,11 +32,14 @@ jobs:
       - run: python -m academy.engines provision ${{ matrix.engine }} --seed ${{ matrix.dataset.seed }} --scale ${{ matrix.dataset.scale }}
       - run: python -m academy.engines verify ${{ matrix.engine }} --seed ${{ matrix.dataset.seed }} --scale ${{ matrix.dataset.scale }} --report native-validation.json
       - run: python -m academy.engines lab ${{ matrix.engine }}
+      - run: python -m academy.native_labs ${{ matrix.engine }} --report native-lab-validation.json
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: native-report-${{ matrix.engine }}-${{ matrix.dataset.seed }}
-          path: native-validation.json
+          path: |
+            native-validation.json
+            native-lab-validation.json
           if-no-files-found: warn
       - if: failure()
         run: docker compose -f compose.engines.yml logs --tail=80 ${{ matrix.engine }}
